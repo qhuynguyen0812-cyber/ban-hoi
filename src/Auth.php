@@ -1,0 +1,264 @@
+<?php
+declare(strict_types=1);
+namespace BanHoi;
+
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
+
+final class Auth {
+    public const AVATARS=['fox','panda','tiger','owl','frog','rabbit','cat','bear','penguin','koala','dog','chick'];
+    public static function cookie(string $name,string $value,int $until): void {
+        setcookie('bh_'.$name,$value,['path'=>'/','expires'=>$until,'secure'=>str_starts_with(config('url'),'https:'),
+            'samesite'=>'Lax','httponly'=>true]);
+        $_COOKIE['bh_'.$name]=$value;
+    }
+    public static function csrf(): string {
+        $seed=$_COOKIE['bh_csrf']??'';
+        if(!is_string($seed)||!preg_match('/^[\w-]{43}$/D',$seed)){
+            $seed=opaque();
+            self::cookie('csrf',$seed,time()+30*86400);
+        }
+        return hash_hmac('sha256',$seed,keyFor('csrf'));
+    }
+    public static function checkRequest(): void {
+        demand(($_SERVER['HTTP_ORIGIN']??'')===config('url') && hash_equals(self::csrf(),$_SERVER['HTTP_X_CSRF']??''),
+            'Phiên biểu mẫu đã thay đổi. Vui lòng tải lại trang.',403);
+        demand(strtolower(trim(explode(';',$_SERVER['CONTENT_TYPE']??'')[0]))==='application/json','Định dạng không hỗ trợ.',415);
+    }
+    private static function claims(string $type): ?object {
+        try{
+            $c=JWT::decode($_COOKIE['bh_'.$type]??'',new Key(keyFor($type),'HS256'));
+            return $c->iss===config('url') && $c->aud==='banhoi' && $c->typ===$type ? $c : null;
+        }catch(\Throwable){return null;}
+    }
+    public static function current(bool $required=true): ?array {
+        $c=self::claims('access');
+        $u=$c ? row("SELECT u.id,u.username,u.display_name,u.avatar_url,u.role,u.email,u.email_verified_at,u.bio,u.country,u.guest_until,u.created_at,
+            p.sound_on,p.web_on,p.theme,p.email_invites,p.newsletter
+            FROM sessions s JOIN users u ON u.id=s.user_id JOIN preferences p ON p.user_id=u.id
+            WHERE s.id=? AND u.id=? AND s.revoked_at IS NULL AND s.expires_at>NOW(3) AND u.status='active'
+            AND (u.guest_until IS NULL OR u.guest_until>NOW(3))",[$c->sid,$c->sub]) : null;
+        demand(!$required || $u,'Phiên đã hết hạn. Vui lòng đăng nhập lại.',401);
+        return $u;
+    }
+    public static function touch(int $id): void {
+        query('UPDATE users SET last_seen=NOW(3) WHERE id=? AND (last_seen IS NULL OR last_seen<NOW(3)-INTERVAL 4 SECOND)',[$id]);
+    }
+    public static function ticket(?array $u): array {
+        $uid=$u['id']??0;
+        $exp=nowMs()+15*60*1000;
+        $body=rtrim(strtr(base64_encode(encode(compact('uid','exp'))),'+/','-_'),'=');
+        return ['ticket'=>$body.'.'.hash_hmac('sha256',$body,keyFor('ticket')),'origin'=>config('originSocket')];
+    }
+    public static function issue(int $uid,?string $family=null,?int $expires=null): void {
+        $user=row("SELECT id,guest_until FROM users WHERE id=? AND status='active' AND (guest_until IS NULL OR guest_until>NOW(3))",[$uid]);
+        demand($user,'Tài khoản hiện không khả dụng.',401);
+        $now=time();
+        $expires??=$user['guest_until']?strtotime($user['guest_until']):$now+30*86400;
+        $claims=['iss'=>config('url'),'sub'=>(string)$uid,'aud'=>'banhoi','iat'=>$now,'jti'=>opaque()];
+        $refresh=JWT::encode($claims+['typ'=>'refresh','exp'=>$expires],keyFor('refresh'),'HS256');
+        $sid=insert('INSERT INTO sessions(user_id,family_id,refresh_hash,expires_at) VALUES (?,?,?,FROM_UNIXTIME(?))',
+            [$uid,$family??random_bytes(16),digest($refresh),$expires]);
+        $exp=min($expires,$now+900);
+        $access=JWT::encode($claims+['typ'=>'access','sid'=>$sid,'exp'=>$exp],keyFor('access'),'HS256');
+        self::cookie('access',$access,$exp);
+        self::cookie('refresh',$refresh,$expires);
+        self::touch($uid);
+    }
+    public static function refresh(): array {
+        $c=self::claims('refresh');
+        demand($c,'Cần đăng nhập lại.',401);
+        $ok=tx(function()use($c){
+            $s=row("SELECT * FROM sessions WHERE refresh_hash=? AND user_id=? AND expires_at>NOW(3) FOR UPDATE",[digest($_COOKIE['bh_refresh']),$c->sub]);
+            if(!$s)return false;
+            if($s['revoked_at']){
+                // Hai thẻ trình duyệt có thể cùng làm mới. Phát lại muộn thì thu hồi cả chuỗi.
+                if(millis($s['revoked_at'])<nowMs()-5000)
+                    query('UPDATE sessions SET revoked_at=NOW(3) WHERE family_id=? AND revoked_at IS NULL',[$s['family_id']]);
+                return false;
+            }
+            query('UPDATE sessions SET revoked_at=NOW(3) WHERE id=?',[$s['id']]);
+            self::issue((int)$c->sub,$s['family_id'],$c->exp);
+            return true;
+        });
+        demand($ok,'Phiên không còn hợp lệ.',401);
+        return ['refreshed'=>true];
+    }
+    public static function revoke(int $id): void {
+        query('UPDATE sessions SET revoked_at=NOW(3) WHERE user_id=? AND revoked_at IS NULL',[$id]);
+        query('UPDATE users SET last_seen=NULL WHERE id=?',[$id]);
+        queueEvent('account',[$id]);
+    }
+    public static function logout(): array {
+        if(self::claims('refresh')){
+            $f=val('SELECT family_id FROM sessions WHERE refresh_hash=?',[digest($_COOKIE['bh_refresh'])]);
+            if($f)query('UPDATE sessions SET revoked_at=NOW(3) WHERE family_id=? AND revoked_at IS NULL',[$f]);
+        }
+        self::cookie('refresh','',time()-3600);
+        self::cookie('access','',time()-3600);
+        return [];
+    }
+    private static function password(array $a,string $key='password'): string {
+        $s=$a[$key]??null;
+        demand(is_string($s) && !str_contains($s,"\0") && mb_strlen($s)>=8 && strlen($s)<=72 && trim($s)!=='',
+            'Mật khẩu cần ít nhất 8 ký tự và tối đa 72 byte.');
+        return $s;
+    }
+    private static function email(array $a): ?string {
+        $v=mb_strtolower(field($a,'email',0,254,''));
+        demand($v==='' || filter_var($v,FILTER_VALIDATE_EMAIL),'Địa chỉ email chưa hợp lệ.');
+        return $v?:null;
+    }
+    public static function hash(string $password): string { return password_hash($password,PASSWORD_BCRYPT,['cost'=>11]); }
+    private static function checkPassword(array $u,array $a): void {
+        limit('password-check',(string)$u['id'],8,600);
+        $hash=val('SELECT password_hash FROM users WHERE id=?',[$u['id']]);
+        demand($hash && isset($a['current']) && is_string($a['current']) && strlen($a['current'])<=72 && !str_contains($a['current'],"\0")
+            && password_verify($a['current'],$hash),'Mật khẩu hiện tại chưa đúng.',403);
+    }
+    public static function create(string $role,?string $username,string $name,?string $password,?string $email,?int $upgrade=null): int {
+        $av=self::AVATARS[array_rand(self::AVATARS)];
+        if($upgrade){
+            $changed=query("UPDATE users SET role='member',display_name=?,username=?,password_hash=?,email=?,guest_until=NULL WHERE id=? AND role='guest'",
+                [$name,$username,$password,$email,$upgrade]);
+            demand($changed->rowCount()===1,'Tài khoản đã thay đổi.',409);
+            self::revoke($upgrade);
+            $id=$upgrade;
+        }else{
+            $id=insert('INSERT INTO users(role,username,display_name,password_hash,email,avatar_url,guest_until) VALUES (?,?,?,?,?,?,?)',
+                [$role,$username,$name,$password,$email,$av,$role==='guest'?stamp(nowMs()+86400000):null]);
+            query('INSERT INTO preferences(user_id) VALUES (?)',[$id]);
+        }
+        if($role!=='guest'){
+            notify($id,'Chào mừng đến Bàn Hội','Chọn một trò bất kỳ và thử một ván với máy.','#games');
+            if($email)Mail::verification($id,$email,true);
+        }
+        return $id;
+    }
+    public static function login(string $op,array $a,?array $u): array {
+        $ip=$_SERVER['REMOTE_ADDR'];
+        demand(!$u || $u['role']==='guest','Hãy đăng xuất trước khi chuyển tài khoản.',409);
+        if($op==='guest'){
+            if($u)return $u;
+            limit('guest',$ip,150,600);
+            $name=field($a,'name',0,32,'')?:'Khách '.random_int(1000,9999);
+            $id=tx(fn()=>self::create('guest',null,$name,null,null));
+        }else{
+            $username=strtolower(field($a,'username',3,32));
+            demand(preg_match('/^[a-z0-9_]{3,32}$/D',$username),'Tên đăng nhập gồm 3–32 chữ cái không dấu, chữ số hoặc dấu gạch dưới.');
+            if($op==='register'){
+                limit('register',$ip,30,600);
+                $pass=self::hash(self::password($a));
+                $email=self::email($a);
+                $name=field($a,'name',0,60,'')?:$username;
+                $id=tx(fn()=>self::create('member',$username,$name,$pass,$email,$u['id']??null));
+            }else{
+                limit('login',$ip.'|'.$username,8,300);
+                limit('login-ip',$ip,160,300);
+                $p=$a['password']??'';
+                $user=row("SELECT id,password_hash FROM users WHERE username=? AND status='active'",[$username]);
+                $hash=$user['password_hash']??'$2y$11$X.ZZ2xSDg/fz1zK0us90ludnDhiI/8qg8yZV/fNU/OpQhual8Igja';
+                demand(is_string($p) && strlen($p)<=72 && !str_contains($p,"\0") && password_verify($p,$hash) && !empty($user['password_hash']),
+                    'Tên đăng nhập hoặc mật khẩu chưa đúng, hoặc tài khoản đã khóa.',422);
+                $id=$user['id'];
+                query("DELETE FROM rate_limits WHERE scope='login' AND key_hash=?",[digest($ip.'|'.$username)]);
+                if($u){
+                    demand(!val('SELECT 1 FROM room_seats WHERE user_id=?',[$u['id']]),'Hãy rời phòng khách trước khi đăng nhập.',409);
+                    self::logout();
+                }
+            }
+        }
+        self::issue($id);
+        return self::current();
+    }
+    public static function settings(string $op,array $a,array $u): array {
+        $id=$u['id'];
+        if($op==='preferences'){
+            $theme=choice($a['theme']??'', ['system','light','dark']);
+            $flags=[];
+            foreach(['sound_on','web_on','email_invites','newsletter'] as $f)$flags[]=flag($a[$f]??null);
+            demand((!$flags[2]&&!$flags[3]) || $u['email_verified_at'],'Xác thực email trước khi bật nhận thư.');
+            query('UPDATE preferences SET theme=?,sound_on=?,web_on=?,email_invites=?,newsletter=? WHERE user_id=?',[$theme,...$flags,$id]);
+            return self::current();
+        }
+        guardMember($u);
+        if($op==='profile.save'){
+            $name=field($a,'name',1,60);
+            $bio=field($a,'bio',0,320,'');
+            $country=strtoupper(field($a,'country',0,2,''));
+            demand(!$country || preg_match('/^[A-Z]{2}$/D',$country),'Mã quốc gia cần đúng hai chữ cái.');
+            $avatar=choice($a['avatar']??'',self::AVATARS);
+            query('UPDATE users SET display_name=?,avatar_url=?,bio=?,country=? WHERE id=?',[$name,$avatar,$bio,$country?:null,$id]);
+        }elseif($op==='email.resend'){
+            limit('resend',(string)$id,4,3600);
+            demand($u['email']&&!$u['email_verified_at'],'Không có email đang chờ xác thực.');
+            tx(fn()=>Mail::verification($id,$u['email']));
+        }else{
+            self::checkPassword($u,$a);
+            if($op==='password.change'){
+                $hash=self::hash(self::password($a));
+                tx(fn()=>self::changePassword($id,$hash));
+                self::issue($id);
+            }elseif($op==='email.change'){
+                $email=self::email($a);
+                demand($email && !val('SELECT id FROM users WHERE email=?',[$email]),'Email thiếu hoặc đã sử dụng.');
+                tx(fn()=>Mail::verification($id,$email,false,true));
+            }elseif($op==='account.delete'){
+                demand($u['role']!=='admin' && ($a['confirm']??'')===$u['username'],'Không thể xóa tài khoản hoặc tên xác nhận chưa đúng.',403);
+                tx(function()use($id){
+                    row('SELECT id FROM users WHERE id=? FOR UPDATE',[$id]);
+                    demand(!val('SELECT 1 FROM room_seats WHERE user_id=?',[$id]),'Hãy rời phòng trước khi xóa tài khoản.');
+                    self::revoke($id);
+                    query("UPDATE users SET status='deleted',username=NULL,email=NULL,email_verified_at=NULL,password_hash=NULL,display_name='Đã xóa',bio=NULL,country=NULL,avatar_url=NULL WHERE id=?",[$id]);
+                    query("DELETE FROM friendships WHERE low_id=? OR high_id=?",[$id,$id]);
+                    query("DELETE FROM blocks WHERE blocker_id=? OR blocked_id=?",[$id,$id]);
+                    foreach(['identities','notifications','queue_entries','spectators','account_tokens'] as $table)
+                        query("DELETE FROM $table WHERE user_id=?",[$id]);
+                    query("UPDATE comments SET body='Đã xóa',visibility='deleted' WHERE author_id=?",[$id]);
+                    query("UPDATE messages SET body='Đã xóa',hidden_at=NOW(3) WHERE sender_id=?",[$id]);
+                    query("DELETE FROM outbox WHERE recipient_id=?",[$id]);
+                });
+                return self::logout();
+            }
+        }
+        return self::current();
+    }
+    public static function changePassword(int $id,string $hash): void {
+        query('UPDATE users SET password_hash=? WHERE id=?',[$hash,$id]);
+        query("UPDATE account_tokens SET used_at=NOW(3) WHERE user_id=? AND purpose IN('reset_password','change_email') AND used_at IS NULL",[$id]);
+        self::revoke($id);
+    }
+    public static function recover(string $op,array $a): array {
+        limit('recover',$_SERVER['REMOTE_ADDR'],24,900);
+        if($op==='forgot'){
+            $email=self::email($a);
+            demand((bool)$email,'Hãy nhập email.');
+            limit('forgot',$email,4,900);
+            $id=val("SELECT id FROM users WHERE email=? AND status='active' AND email_verified_at IS NOT NULL",[$email]);
+            if($id)tx(fn()=>Mail::reset($id,$email));
+            return [];
+        }
+        $hash=$op==='reset'?self::hash(self::password($a)):null;
+        $token=digest(field($a,'token',43,43));
+        return tx(function()use($op,$hash,$token){
+            $t=row('SELECT * FROM account_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>NOW(3) FOR UPDATE',[$token]);
+            demand($t,'Liên kết đã dùng hoặc hết hạn. Hãy yêu cầu liên kết mới.',410);
+            $uid=$t['user_id'];
+            $user=row("SELECT email FROM users WHERE id=? AND status='active' FOR UPDATE",[$uid]);
+            demand($user,'Tài khoản không khả dụng.',410);
+            if($op==='reset'){
+                demand($t['purpose']==='reset_password' && $t['target_email']===$user['email']);
+                self::changePassword($uid,$hash);
+            }elseif($op==='unsubscribe'){
+                demand($t['purpose']==='unsubscribe' && $t['target_email']===$user['email']);
+                query('UPDATE preferences SET newsletter=0 WHERE user_id=?',[$uid]);
+            }else{
+                demand($t['purpose']==='change_email'||($t['purpose']==='verify_email' && $t['target_email']===$user['email']));
+                query('UPDATE users SET email=?, email_verified_at=NOW(3) WHERE id=?',[$t['target_email'],$uid]);
+                query("UPDATE account_tokens SET used_at=NOW(3) WHERE user_id=? AND purpose IN ('verify_email','change_email','reset_password') AND used_at IS NULL",[$uid]);
+            }
+            query('UPDATE account_tokens SET used_at=NOW(3) WHERE token_hash=?',[$token]);
+            return [];
+        });
+    }
+}

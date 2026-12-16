@@ -1,0 +1,34 @@
+{
+  "url": "http://127.0.0.1:8785",
+  "originSocket": "http://127.0.0.1:8786",
+  "db": {
+    "host": "127.0.0.1",
+    "port": 33357,
+    "schema": "banhoi",
+    "user": "banhoi",
+    "password": ""
+  },
+  "secret": "",
+  "mail": {
+    "mode": "preview",
+    "host": "",
+    "port": 587,
+    "username": "",
+    "password": "",
+    "from": "banhoi@localhost.test",
+    "encryption": "tls"
+  },
+  "oauth": {
+    "google": {
+      "id": "",
+      "secret": ""
+    },
+    "facebook": {
+      "id": "",
+      "secret": "",
+      "version": "v23.0"
+    }
+  },
+  "community": "",
+  "contact": ""
+}

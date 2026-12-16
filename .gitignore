@@ -1,0 +1,9 @@
+/.local/
+/.env
+/node_modules/
+/vendor/
+/public/lib/
+/output/
+/.playwright-cli/
+*.log
+*.pid

@@ -1,0 +1,23 @@
+{
+  "name": "ban-hoi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "assets": "node bin/assets.mjs",
+    "socket": "node bin/realtime.mjs",
+    "test": "node tests/api.mjs",
+    "load": "node tests/load.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.6",
+    "@fontsource/be-vietnam-pro": "^5.2.5",
+    "@fontsource-variable/baloo-2": "^5.2.5",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "lucide": "^0.548.0"
+  }
+}
