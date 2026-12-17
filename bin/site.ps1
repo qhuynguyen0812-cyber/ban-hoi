@@ -1,12 +1,19 @@
 param(
     [ValidateSet('start','stop','restart','status')][string]$Action='start',
-    [ValidateSet('site','qa','trial')][string]$ProfileName='site',
+    [ValidateSet('site','qa','trial','friends')][string]$ProfileName='site',
+    [string]$PublicOrigin='',
     [switch]$Open
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot\..").Path
 Set-Location -LiteralPath $root
-$offset=@{site=0;qa=10;trial=20}[$ProfileName]
+$offset=@{site=0;qa=10;trial=20;friends=30}[$ProfileName]
+$sharing=$ProfileName -eq 'friends'
+if($sharing -and $Action -in @('start','restart')){
+    if($Open -or $PublicOrigin -cnotmatch '^https://[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:8443$'){
+        throw 'Hay dung Mo-cho-ban-be.cmd de nhan dia chi HTTPS.'
+    }
+}elseif($PublicOrigin){throw 'Chi ho so friends nhan dia chi HTTPS.'}
 $web=8785+$offset
 $ws=$web+1
 $port=33357+$offset
@@ -124,7 +131,14 @@ function Invoke-BanHoiAction {
     if(!$mysql -and (Test-Path -LiteralPath "$env:ProgramFiles\MySQL")){$mysql=Get-ChildItem -LiteralPath "$env:ProgramFiles\MySQL" -Filter mysqld.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName}
     if(!$mysql){throw 'Can MySQL Server 8 de chay Ban Hoi.'}
     $node=(Get-Command node.exe).Source
-    & $php bin/local.php setup $web $port
+    if($sharing){
+        foreach($service in 'web','socket','db','worker','mail'){
+            if(Get-BanHoiProcess $service){throw 'Hay tat ho so friends truoc khi doi ten mien.'}
+        }
+        & $php bin/local.php setup $web $port $PublicOrigin
+    }else{
+        & $php bin/local.php setup $web $port
+    }
     if($LASTEXITCODE){throw 'Loi tao cau hinh.'}
     $mysqlArgs=@("--defaults-file=""$data\my.ini""",'--console')
     if(!(Test-Path -LiteralPath "$data\mysql\auto.cnf")){
@@ -136,8 +150,10 @@ function Invoke-BanHoiAction {
     Start-BanHoiProcess 'db' $mysql $mysqlArgs $port
     & $php bin/local.php install
     if($LASTEXITCODE){throw 'Loi cai dat co so du lieu.'}
-    & $node bin/assets.mjs
-    if($LASTEXITCODE){throw 'Loi xuat tai nguyen.'}
+    if(!$sharing -or !(Test-Path -LiteralPath 'public/lib/icons.svg')){
+        & $node bin/assets.mjs
+        if($LASTEXITCODE){throw 'Loi xuat tai nguyen.'}
+    }
     [IO.File]::WriteAllText("$data\workers.state",'run')
     Start-BanHoiProcess 'socket' $node @('bin/realtime.mjs') $ws
     Start-BanHoiProcess 'web' $apache @('-f',"""$data\apache.conf""") $web
@@ -151,6 +167,7 @@ function Invoke-BanHoiAction {
         Start-Sleep -Milliseconds 350
     }
     if(!$healthy){throw "Chua mo duoc Ban Hoi. Kiem tra $data\apache.log, web.err.log va worker.err.log."}
+    if($sharing){Write-Output 'Ban Hoi: friends ready';return}
     Write-Output "Ban Hoi: http://127.0.0.1:$web/"
     if($Open){Start-Process "http://127.0.0.1:$web/"}
 }

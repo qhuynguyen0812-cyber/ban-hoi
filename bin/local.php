@@ -10,6 +10,13 @@ if($task==='setup'){
     $web=num($argv[2],1025,65000);
     $port=num($argv[3],1025,65000);
     $ws=$web+1;
+    $origin=$argv[4]??'';
+    $sharing=$web===8815;
+    if($sharing){
+        demand($port===33387 && basename($dir)==='friends'
+            && preg_match('~^https://[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:8443$~D',$origin),
+            'Địa chỉ chia sẻ không hợp lệ.');
+    }else demand($origin==='' && basename($dir)!=='friends','Hồ sơ cục bộ không nhận tên miền.');
     if(!is_dir($dir)) mkdir($dir,0700,true);
     if(!is_file("$dir/config.json")){
         $c=decode(file_get_contents(ROOT.'/config.example.json'));
@@ -26,7 +33,19 @@ if($task==='setup'){
             "CREATE USER IF NOT EXISTS 'banhoi'@'127.0.0.1' IDENTIFIED BY '{$c['db']['password']}';\n".
             "GRANT SELECT, INSERT, UPDATE, DELETE ON banhoi.* TO 'banhoi'@'127.0.0.1';\n");
     }
-    demand(config('url')==="http://127.0.0.1:$web" && config('originSocket')==="http://127.0.0.1:$ws"
+    if($sharing){
+        // Tách dữ liệu và khóa của đường dẫn HTTPS khỏi bản chạy trên máy.
+        $c=decode(file_get_contents("$dir/config.json"));
+        demand($c['db']['host']==='127.0.0.1' && $c['db']['port']===$port
+            && $c['mail']['mode']==='preview' && !$c['oauth']['google']['id'] && !$c['oauth']['facebook']['id']);
+        $c['url']=$c['originSocket']=$origin;
+        $c['relayOrigin']="http://127.0.0.1:$ws";
+        $c['friendsOnly']=true;
+        $tmp="$dir/config-".opaque(8).'.tmp';
+        demand(file_put_contents($tmp,json_encode($c,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR))!==false
+            && rename($tmp,"$dir/config.json"),'Không thể ghi cấu hình chia sẻ.');
+    }
+    demand(config('url')===($sharing?$origin:"http://127.0.0.1:$web") && config('originSocket')===($sharing?$origin:"http://127.0.0.1:$ws")
         && config('db')['host']==='127.0.0.1' && config('db')['port']===$port,'Địa chỉ khác cấu hình cục bộ.');
     demand($web===8785 || config('mail')['mode']==='preview','Môi trường kiểm tra chỉ được tạo thư thử.');
     $apache=$base.'/.local/xampp/apache';

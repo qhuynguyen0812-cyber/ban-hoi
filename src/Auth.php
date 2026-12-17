@@ -173,7 +173,8 @@ final class Auth {
                 limit('login',$ip.'|'.$username,8,300);
                 limit('login-ip',$ip,160,300);
                 $p=$a['password']??'';
-                $user=row("SELECT id,password_hash FROM users WHERE username=? AND status='active'",[$username]);
+                $user=row("SELECT id,password_hash,role FROM users WHERE username=? AND status='active'",[$username]);
+                if((config()['friendsOnly']??false) && ($user['role']??'')==='admin')$user=null;
                 $hash=$user['password_hash']??'$2y$11$X.ZZ2xSDg/fz1zK0us90ludnDhiI/8qg8yZV/fNU/OpQhual8Igja';
                 demand(is_string($p) && strlen($p)<=72 && !str_contains($p,"\0") && password_verify($p,$hash) && !empty($user['password_hash']),
                     'Tên đăng nhập hoặc mật khẩu chưa đúng, hoặc tài khoản đã khóa.',422);

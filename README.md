@@ -11,7 +11,20 @@ Mở [Đọc trước](Doc-truoc.html) trong trình duyệt để vào bộ tài
 3. Để thử hai người, chọn **Ghép nhanh**. Sao chép mã phòng. Mở cửa sổ riêng tư hoặc trình duyệt khác, vào [Tìm phòng](http://127.0.0.1:8785/#rooms) → **Nhập mã phòng**. Người thứ hai bấm **Sẵn sàng**, chủ phòng bấm **Bắt đầu**.
 4. Khi chơi xong, về phòng để chơi tiếp, rời hoặc đóng bàn. Mở **Lịch sử đấu** trong trình đơn tài khoản để xem lại. Dùng **[Dung-Ban-Hoi.cmd](Dung-Ban-Hoi.cmd)** khi muốn tắt dịch vụ. Đóng thẻ trình duyệt vẫn để máy chủ chạy.
 
-Hai thẻ thường của cùng trình duyệt dùng chung phiên. Địa chỉ `127.0.0.1` chỉ dùng được trên máy đang chạy ứng dụng. Gói này chưa mở Internet hay mạng nội bộ.
+Hai thẻ thường của cùng trình duyệt dùng chung phiên. Địa chỉ `127.0.0.1` chỉ dùng được trên máy đang chạy ứng dụng.
+
+## Chơi cùng bạn ở máy khác
+
+Trên máy chủ đã cấu hình Tailscale Funnel, nháy đúp **[Mo-cho-ban-be.cmd](Mo-cho-ban-be.cmd)**. Nút này mở trang HTTPS có đuôi `:8443/`. Khi dịch vụ đã chạy, nháy lại sẽ mở cùng trang. Có thể sao chép địa chỉ ở thanh trình duyệt hoặc trong tệp `.local/friends-tools/link.txt`. Mọi người có địa chỉ đều có thể vào trang bằng trình duyệt.
+
+1. Chủ phòng và bạn cùng dùng trang HTTPS. Bản cục bộ có tài khoản, phòng và dữ liệu riêng.
+2. Để chơi thử với tư cách khách, chọn **Chơi ngay** → chọn trò → **Ghép nhanh** → **Tiếp tục**. Ghép nhanh có thể đưa bạn vào một bàn đang chờ. Nếu muốn dành riêng chỗ cho bạn bè, đăng ký tài khoản trên trang HTTPS, chọn **Tạo phòng** và đặt quyền vào **Riêng tư · Mã mời**.
+3. Trong phòng chờ, chọn **Mời bạn** → **Tạo liên kết mời** → **Sao chép liên kết**. Tạo một liên kết cho từng người, dùng một lần trong 15 phút. Bạn có thể mở liên kết, nhập tên khách, chọn **Vào phòng** rồi **Sẵn sàng**. Chủ phòng chọn **Bắt đầu**.
+4. Giữ máy chủ bật, có mạng và kết nối Tailscale. Đóng trình duyệt vẫn giữ trang hoạt động. Sau khi kết thúc ván, nháy đúp **[Dung-cho-ban-be.cmd](Dung-cho-ban-be.cmd)** để ngắt chia sẻ. Khi máy vừa khởi động lại, dùng nút mở ở trên.
+
+Hồ sơ `friends` dùng dữ liệu riêng trong `.local/friends`. Chỉ tiến trình chia sẻ đi qua Tailscale Funnel ở cổng 8443. PHP, Socket.IO và MySQL của hồ sơ này lắng nghe trên máy chủ ở các cổng 8815, 8816 và 33387. Trang chia sẻ chặn API quản trị, dùng thư xem trước và tắt đăng nhập mạng xã hội. Không gửi thư mục `.local` cho bạn bè. Nút mở yêu cầu máy đã có Tailscale, đã đăng nhập và được phép dùng Funnel trên cổng 8443.
+
+Nếu đường dẫn không mở được, kiểm tra máy chủ có đang ngủ hay mất mạng. Sau khi mọi người kết thúc ván, có thể bấm nút tắt rồi mở lại và gửi địa chỉ hiện tại kèm cổng 8443. Kỹ thuật viên có thể chạy `node tests/friends.mjs` khi đang chia sẻ để kiểm tra trang, cookie, kết nối WebSocket và các đường dẫn giới hạn. Kiểm tra này không tạo tài khoản hoặc tham gia phòng của người chơi.
 
 ## Tài liệu bàn giao
 
@@ -23,7 +36,7 @@ Hai thẻ thường của cùng trình duyệt dùng chung phiên. Địa chỉ 
 
 Trên máy Windows x64 mới, cần Node.js 20 trở lên kèm npm, MySQL Server 8.0 có `mysqld.exe` và thư viện chạy Visual C++ x64. Giải nén trọn thư mục vào đường dẫn cho phép ghi rồi nháy đúp `Mo-Ban-Hoi.cmd`. Lần đầu có thể cần Internet để tải XAMPP, PHP, Composer và các gói đã khóa phiên bản. Cài đặt tạo dữ liệu MySQL riêng trong `.local/site`. Không cần nhập mật khẩu MySQL của máy.
 
-**Quản trị và thư thử** nằm ngoài thư mục web. Tài khoản riêng `quantri` có mật khẩu khởi tạo ngẫu nhiên trong `.local/site/QUAN-TRI.txt`. Đổi mật khẩu sau khi đăng nhập. Thư xác nhận, đặt lại mật khẩu, mời bạn và bản tin được dựng bằng PHPMailer tại `.local/site/thu-thu`. Không chia sẻ thư mục `.local`. OAuth Google và Facebook tắt mặc định, đã kiểm tra luồng giả lập. Chưa gửi thư, đăng nhập mạng xã hội thật hoặc công bố trang.
+**Quản trị và thư thử** nằm ngoài thư mục web. Tài khoản riêng `quantri` có mật khẩu khởi tạo ngẫu nhiên trong `.local/site/QUAN-TRI.txt`. Đổi mật khẩu sau khi đăng nhập. Thư xác nhận, đặt lại mật khẩu, mời bạn và bản tin được dựng bằng PHPMailer tại `.local/site/thu-thu`. Không chia sẻ thư mục `.local`. OAuth Google và Facebook tắt mặc định, đã kiểm tra luồng giả lập. Chưa gửi thư hoặc đăng nhập mạng xã hội thật.
 
 ## Tìm mã theo giai đoạn
 

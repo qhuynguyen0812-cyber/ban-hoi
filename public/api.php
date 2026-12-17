@@ -66,6 +66,9 @@ function postApi(string $op,array $a): mixed {
 }
 try{
     $op=field($_GET,'op',1,36);
+    if(config()['friendsOnly']??false){
+        demand(!in_array($op,['admin','oauth.begin'],true),'Tính năng này không mở trên đường dẫn chơi chung.',403);
+    }
     $method=$_SERVER['REQUEST_METHOD'];
     if($method==='GET')$data=getApi($op,$_GET);
     elseif($method==='POST'){
