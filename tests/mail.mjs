@@ -42,6 +42,11 @@ try{
   await u.post('join',{code,token:codeKey});
   await u.post('leave',room);
   await u.post('join',{code,token:codeKey},403);
+  await f.post('bot',room);
+  const viewer=(await f.post('invite',{...room,user:u.user.id})).url;
+  assert(viewer.includes('/watch/'));
+  const viewerMail=await eventually(()=>find(next,'invite').find(s=>s.includes(viewer.split('#')[1])),15000);
+  assert(viewerMail.includes('mời bạn xem phòng'));
   await u.post('preferences',{...prefs,email_invites:false});
   await f.post('invite',{...room,user:u.user.id});
 } finally {await f.post('close',room);}
@@ -57,7 +62,7 @@ await anon.post('unsubscribe',{token:unsub},410);
 assert.equal((await u.get('boot')).user.newsletter,0);
 assert.equal((await news('Thử sau khi hủy '+suffix())).count,created.count-1);
 await eventually(async()=>!(await admin.get('admin')).stats.mail,15000);
-assert.equal(find(next,'invite').length,1);
+assert.equal(find(next,'invite').length,2);
 assert.equal(find(next,'newsletter').length,1);
 console.log('Đạt • thư mời đúng người, thoát ký tự HTML, tắt lời mời, hủy bản tin một lần, đối chiếu số thư HTML và EML.');
 const stale=new Client();

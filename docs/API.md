@@ -79,8 +79,8 @@ Các trường kiểu cờ dùng JSON `true` hoặc `false`. Trong bảng, `game
 | `quick` | `game, capacity`, tùy chọn `seconds` và `solo`. `solo=true` lấp ghế còn lại bằng máy và bắt đầu ngay. |
 | `ranked`, `cancel` | `game, capacity` khi tìm trận. Trả `id` nếu ghép được ngay. Hủy không cần tham số. |
 | `join`, `watch` | Luôn gửi `code`. Phòng riêng cần thêm `pin` hoặc `token` một lần từ lời mời. |
-| `ready`, `bot`, `kick`, `start`, `leave`, `close` | `id` phòng. Thêm `ready` kiểu cờ cho trạng thái, `seat` từ 1 cho mời ra khỏi bàn. Chỉ chủ phòng thêm máy, mời ra, mở ván hoặc đóng phòng đang chờ. |
-| `invite` | `id` phòng, tùy chọn `user` là bạn bè. Vé có hạn 15 phút, dùng một lần. Không ghi token vào nhật ký. |
+| `ready`, `bot`, `kick`, `start`, `leave`, `close` | `id` phòng. Thêm `ready` kiểu cờ cho trạng thái, `seat` từ 1 cho `kick` và tùy chọn cho `bot`. Bỏ trống thì máy ngồi ghế đầu còn trống. Chọn ghế đã có người trả 409, chọn ngoài sức chứa trả 422. Chỉ chủ phòng thêm máy, mời ra, mở ván hoặc đóng phòng đang chờ. |
+| `invite` | `id` phòng, tùy chọn `user` là bạn bè. Giao diện gửi `watch: true` để mời xem, kể cả khi ghế vừa trống. Với `watch: false`, nếu phòng vừa đầy hoặc ván đã bắt đầu, máy chủ trả 409 và không tạo vé. Khi bỏ qua `watch`, máy chủ tự xét theo tình trạng bàn. Vé có hạn 15 phút, dùng một lần. Khi bàn đủ ghế hoặc đang chơi và cho phép khán giả, liên kết có dạng `#invite/{code}/watch/{token}`. Vé này chỉ dùng với `watch`. Vé chơi `#invite/{code}/{token}` dùng được với `join` hoặc `watch` nếu được phép. Không ghi token vào nhật ký. |
 | `play` | `match, version, command, action` như ví dụ. Phản hồi `match, version, finished`, thêm `duplicate` nếu máy chủ đã nhận cùng lệnh. |
 | `friend` | `user` và `do` thuộc `request, accept, remove, block, unblock`. |
 | `message` | `body` từ 1–600 ký tự và `room` hoặc `user`. Chỉ bạn bè được gửi tin riêng. |
@@ -89,7 +89,7 @@ Các trường kiểu cờ dùng JSON `true` hoặc `false`. Trong bảng, `game
 | `read` | `id` thông báo hoặc để trống để đánh dấu tất cả. |
 | `admin` | `do, reason` và `id` đối tượng, trừ gửi hàng loạt. Xem nhóm thao tác bên dưới. |
 
-Thời gian mỗi thao tác chọn 15, 30, 45, 60, 90 hoặc 120 giây. Với Cờ vua, giới hạn này và đồng hồ toàn ván cùng có hiệu lực.
+Thời gian mỗi lượt là 15, 30, 45, 60, 90 hoặc 120 giây. `match.deadline` là mốc kết thúc theo mili giây Unix. Trong Phố hội, các thao tác của cùng lượt giữ nguyên hạn. Trong Cờ cá ngựa, tung và chọn ngựa cùng lượt dùng chung hạn, lượt thưởng được cấp hạn mới. Khi hết giờ, worker xử lý các bước bắt buộc, mỗi bước vẫn có phiên bản và sự kiện riêng. Với Cờ vua, giới hạn lượt và đồng hồ toàn ván cùng có hiệu lực. Đề nghị hoặc từ chối hòa không dừng đồng hồ.
 
 | Trò | rules | action.type và trường thêm |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ Tất cả nhận `resign`. Hành động `void` chỉ phát sinh từ quản tr
 
 ## Sự kiện Socket.IO
 
-Trình duyệt tải thư viện cục bộ, mở `io(boot.socket.origin, {transports:['websocket'], auth:{ticket:boot.socket.ticket}})`. Vé có hạn 15 phút. Trình duyệt chủ động thay ở phút 13. Kênh cá nhân do máy chủ suy từ vé. Không có lệnh chọn kênh hay đi quân do trình duyệt gửi qua Socket.IO.
+Trình duyệt tải thư viện từ máy chủ Bàn Hội, mở Socket.IO tại `boot.socket.origin` qua WebSocket và cung cấp `ticket` qua hàm `auth` khi kênh mở. Vé có hạn 15 phút. Trình duyệt chủ động thay ở phút 13. Nếu khách đăng nhập khi kết nối đang mở, trình duyệt dùng vé mới nhất cùng nguồn trước lần xác thực đầu tiên. Sau khi đã gửi vé, đổi tài khoản sẽ tạo kết nối mới. Khi kết nối sẵn sàng, trang đọc lại bàn và tin nhắn để lấy cả thay đổi xảy ra trong lúc chờ. Kênh cá nhân do máy chủ suy từ vé. Không có lệnh chọn kênh hay đi quân do trình duyệt gửi qua Socket.IO.
 
 | Sự kiện | Người nhận | Xử lý |
 | --- | --- | --- |
@@ -119,6 +119,7 @@ Trình duyệt tải thư viện cục bộ, mở `io(boot.socket.origin, {trans
 
 - Với `GET room`, `GET summary` và `GET replay`, khi kết nối bị ngắt và trình duyệt vẫn báo có mạng, giao diện đợi 100 ms và thử đọc lại một lần trong cùng hạn 16 giây. Không thử lại do lỗi mạng khi đã nhận mã lỗi HTTP hay đang gửi lệnh ghi. Lỗi 401 có quy trình làm mới phiên riêng.
 
+- Khi chuyển trang, trình duyệt kiểm tra lại trang và phiên điều hướng trước khi dựng bàn. Phản hồi `replay` đến trễ không được thay đổi quân đang chọn ở ván hiện tại.
 - Khóa hàng trò chơi khi ghép, hàng phòng trước hàng ván khi ghi. Ràng buộc trong MySQL bảo vệ ghế và ván đang mở. Gửi lại cùng mã lệnh của cùng ghế sẽ nhận phiên bản đã ghi. Hai lệnh khác nhau trên cùng phiên bản không thể cùng được áp dụng.
 - Mỗi nước hợp lệ và thông báo chờ phát cùng nằm trong giao dịch. `bin/worker.php` chuyển theo lô tới `POST /events` nội bộ có chữ ký HMAC và giới hạn thời gian. Node chỉ chuyển tín hiệu. Khi tín hiệu trễ, trình duyệt vẫn đọc định kỳ và đồng bộ lại sau khi có mạng.
 - `GET /health.php` kiểm tra PHP và danh mục MySQL. `GET /health` trên cổng Socket.IO trả `banhoi-ws`. Không công khai `/events`. Nhật ký hoạt động hay dữ liệu SQL có thể chứa thông tin riêng, không đưa vào gói chia sẻ.

@@ -87,12 +87,14 @@ final class Rooms {
             self::changed($s['room_id'],[],false);
         }
     }
-    private static function seat(array $r,?int $uid,bool $ready): void {
+    private static function seat(array $r,?int $uid,bool $ready,?int $requested=null): void {
         demand($r['state']==='waiting','Phòng đã vào ván.',409);
         $busy=array_column(rows('SELECT seat_no FROM room_seats WHERE room_id=?',[$r['id']]),'seat_no');
         $free=array_diff(range(1,$r['capacity']),$busy);
         demand($free,'Phòng vừa đủ người. Hãy chọn phòng khác.',409);
-        query('INSERT INTO room_seats(room_id,seat_no,user_id,ready) VALUES (?,?,?,?)',[$r['id'],min($free),$uid,$ready]);
+        $seat=$requested??min($free);
+        demand(in_array($seat,$free,true),'Ghế vừa có người ngồi. Hãy chọn một ghế trống khác.',409);
+        query('INSERT INTO room_seats(room_id,seat_no,user_id,ready) VALUES (?,?,?,?)',[$r['id'],$seat,$uid,$ready]);
     }
     private static function make(array $g,array $a,int $host,bool $quick=false,bool $ranked=false): array {
         [$n,$secs,$rules]=self::options($a,$g,$quick||$ranked);
@@ -198,8 +200,10 @@ final class Rooms {
         self::idle($uid);
         demand(self::compatible($id,$uid),'Không thể tham gia phòng này.',403);
         if(!empty($a['token'])){
-            $token=digest(field($a,'token',43,43));
-            $inv=row('SELECT * FROM invitations WHERE room_id=? AND token_hash=? AND used_at IS NULL AND expires_at>NOW(3) FOR UPDATE',[$id,$token]);
+            $token=field($a,'token',43,43);
+            // Vé chơi có thể dùng để xem. Vé xem chỉ hợp lệ ở thao tác watch, kể cả khi ghế vừa trống.
+            $inv=row('SELECT * FROM invitations WHERE room_id=? AND token_hash IN (?,?) AND used_at IS NULL AND expires_at>NOW(3) FOR UPDATE',
+                [$id,digest($token),$watch?digest('watch:'.$token):null]);
             demand($inv && (!$inv['recipient_id']||$inv['recipient_id']===$uid) && !blocked($inv['sender_id'],$uid),'Lời mời đã dùng, hết hạn hoặc không dành cho bạn.',403);
             query('UPDATE invitations SET used_at=NOW(3) WHERE id=?',[$inv['id']]);
         }elseif($r['access_mode']!=='public'){
@@ -218,15 +222,23 @@ final class Rooms {
     }
     private static function invite(array $r,array $a,array $u): array {
         $id=$r['id'];
-        demand($r['mode']==='casual'&&($r['state']==='waiting'||$r['allow_spectators']),'Phòng không nhận lời mời.');
+        $full=$r['state']==='playing' || val('SELECT COUNT(*) FROM room_seats WHERE room_id=?',[$id])>=$r['capacity'];
+        // Giữ đúng vai trò đã chọn khi mở hộp mời. Bản cũ không gửi watch thì xét trạng thái phòng.
+        $watch=array_key_exists('watch',$a)?flag($a['watch']):$full;
+        demand($r['mode']==='casual','Phòng xếp hạng không nhận lời mời.',409);
+        demand($watch || !$full,$r['allow_spectators']
+            ?'Bàn vừa đủ người hoặc đã bắt đầu. Đóng cửa sổ này rồi chọn Mời xem để mời khán giả.'
+            :'Bàn đã đủ người hoặc đang chơi và không nhận khán giả.',409);
+        demand(!$watch || $r['allow_spectators'],'Phòng không cho phép khán giả.',409);
         $other=empty($a['user'])?null:num($a['user']);
         if($other)demand(friends($u['id'],$other)&&!blocked($u['id'],$other),'Chỉ có thể gửi đến bạn bè.',403);
         $token=opaque();
-        query("INSERT INTO invitations(room_id,sender_id,recipient_id,token_hash,expires_at) VALUES (?,?,?,?,NOW(3)+INTERVAL 15 MINUTE)",[$id,$u['id'],$other,digest($token)]);
-        $link='#invite/'.$r['code'].'/'.$token;
+        query("INSERT INTO invitations(room_id,sender_id,recipient_id,token_hash,expires_at) VALUES (?,?,?,?,NOW(3)+INTERVAL 15 MINUTE)",[$id,$u['id'],$other,digest($watch?'watch:'.$token:$token)]);
+        // Giữ đường dẫn và bản băm của vé chơi cũ. Chế độ xem có đường dẫn riêng.
+        $link='#invite/'.$r['code'].'/'.($watch?'watch/':'').$token;
         if($other){
-            notify($other,'Lời mời chơi cùng',$u['display_name'].' mời bạn vào '.$r['name'],$link,'invite');
-            Mail::invite($other,$u['display_name'],$r['name'],$link);
+            notify($other,$watch?'Lời mời xem bàn':'Lời mời chơi cùng',$u['display_name'].($watch?' mời bạn xem ':' mời bạn vào ').$r['name'],$link,'invite');
+            Mail::invite($other,$u['display_name'],$r['name'],$link,$watch);
         }
         return ['url'=>config('url').'/?room='.$r['code'].$link];
     }
@@ -292,7 +304,7 @@ final class Rooms {
                     self::remove($r,$seat);
                     return [];
                 }
-                if($op==='bot')self::seat($r,null,true);
+                if($op==='bot')self::seat($r,null,true,isset($a['seat'])?num($a['seat'],1,$r['capacity']):null);
                 if($op==='settings'){
                     guardMember($u);
                     [$n,$secs,$rules]=self::options($a,$r);

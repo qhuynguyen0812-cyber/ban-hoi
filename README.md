@@ -19,17 +19,20 @@ Trên máy chủ đã cấu hình Tailscale Funnel, nháy đúp **[Mo-cho-ban-be
 
 1. Chủ phòng và bạn cùng dùng trang HTTPS. Bản cục bộ có tài khoản, phòng và dữ liệu riêng.
 2. Để chơi thử với tư cách khách, chọn **Chơi ngay** → chọn trò → **Ghép nhanh** → **Tiếp tục**. Ghép nhanh có thể đưa bạn vào một bàn đang chờ. Nếu muốn dành riêng chỗ cho bạn bè, đăng ký tài khoản trên trang HTTPS, chọn **Tạo phòng** và đặt quyền vào **Riêng tư · Mã mời**.
-3. Trong phòng chờ, chọn **Mời bạn** → **Tạo liên kết mời** → **Sao chép liên kết**. Tạo một liên kết cho từng người, dùng một lần trong 15 phút. Bạn có thể mở liên kết, nhập tên khách, chọn **Vào phòng** rồi **Sẵn sàng**. Chủ phòng chọn **Bắt đầu**.
+3. Trong phòng chờ, chọn **Mời bạn** → **Tạo liên kết mời** → **Sao chép liên kết**. Tạo một liên kết cho từng người, dùng một lần trong 15 phút. Bạn có thể mở liên kết, nhập tên khách, chọn **Vào phòng** rồi **Sẵn sàng**. Chủ phòng chọn **Bắt đầu**. Khi đủ ghế hoặc đang chơi, **Mời xem** tạo vé chỉ dành cho khán giả nếu phòng cho phép. Để chừa ghế cho bạn, chọn **Thêm máy** đúng ở ghế khác.
 4. Giữ máy chủ bật, có mạng và kết nối Tailscale. Đóng trình duyệt vẫn giữ trang hoạt động. Sau khi kết thúc ván, nháy đúp **[Dung-cho-ban-be.cmd](Dung-cho-ban-be.cmd)** để ngắt chia sẻ. Khi máy vừa khởi động lại, dùng nút mở ở trên.
 
 Hồ sơ `friends` dùng dữ liệu riêng trong `.local/friends`. Chỉ tiến trình chia sẻ đi qua Tailscale Funnel ở cổng 8443. PHP, Socket.IO và MySQL của hồ sơ này lắng nghe trên máy chủ ở các cổng 8815, 8816 và 33387. Trang chia sẻ chặn API quản trị, dùng thư xem trước và tắt đăng nhập mạng xã hội. Không gửi thư mục `.local` cho bạn bè. Nút mở yêu cầu máy đã có Tailscale, đã đăng nhập và được phép dùng Funnel trên cổng 8443.
 
 Nếu đường dẫn không mở được, kiểm tra máy chủ có đang ngủ hay mất mạng. Sau khi mọi người kết thúc ván, có thể bấm nút tắt rồi mở lại và gửi địa chỉ hiện tại kèm cổng 8443. Kỹ thuật viên có thể chạy `node tests/friends.mjs` khi đang chia sẻ để kiểm tra trang, cookie, kết nối WebSocket và các đường dẫn giới hạn. Kiểm tra này không tạo tài khoản hoặc tham gia phòng của người chơi.
 
+Phố hội dùng một đồng hồ cho cả lượt tung, mua, xây và bán. Cờ cá ngựa dùng chung thời gian tung và chọn ngựa, lượt thưởng sau số 6 có đồng hồ mới.
+
 ## Tài liệu bàn giao
 
+- [Rà soát bản trực tuyến ngày 18/12/2026](docs/Ra-soat.html) ghi kết quả kiểm tra sau khi sửa luật, giao diện, vé mời và kết nối chậm. Báo cáo giữ cả lần tải gián đoạn và các lần có cảnh báo. Kiểm tra các số liệu kèm theo bằng `python -X utf8 tests/audit.py`.
 - [Đối chiếu 27 yêu cầu của nhóm](docs/Doi-chieu.html) nêu rõ phần đã thử, phần dành cho buổi hẹn và các tích hợp chưa xác nhận.
-- [Báo cáo có ảnh và số liệu kiểm thử](docs/Bao-cao.html) mở được ngay cả khi tắt máy chủ.
+- [Báo cáo đợt trước có ảnh và số liệu kiểm thử](docs/Bao-cao.html) mở được ngay cả khi tắt máy chủ.
 - [Hướng dẫn chơi và kịch bản trình diễn](docs/Bat-dau.html) có luật từng trò, cách dùng phòng riêng, xem lại và xếp hạng.
 - [Cài mới, vận hành, kiểm thử và triển khai](docs/Van-hanh.html) ghi điều kiện máy, các cổng, cách xử lý lỗi và giới hạn bên ngoài.
 - [API và sự kiện Socket.IO](docs/API.html) liệt kê lệnh, dữ liệu, quyền, đồng bộ và mã lỗi.

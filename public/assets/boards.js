@@ -32,7 +32,7 @@ function cardLabel(c){return (faceNames[c.slice(1)]||c.slice(1))+' · '+suitName
 function card(c,k=-1,active=false){
  const face=c.slice(1),mark={s:'circle-slash',r:'refresh-cw',w:'rainbow'}[face]
  const center=mark?icon(mark,36):h(face==='2+'?'+2':face==='4+'?'+4':face)
- const attrs=k<0?'':`data-action="card" data-index="${k}" ${active?'':'disabled'}`
+ const attrs=k<0?'role="img"':`data-action="card" data-index="${k}" ${active?'':'disabled'}`
  const tag=k<0?'div':'button'
  return `<${tag} class="color-card suit-${c[0]==='*'?'wild':c[0]} ${active?'playable':''}" title="${cardLabel(c)}" aria-label="${cardLabel(c)}" ${attrs}><span>${icon(suitSym[c[0]],16)}</span><b>${center}</b><small>${faceNames[face]||suitNames[c[0]]}</small></${tag}>`
 }
@@ -76,30 +76,32 @@ function ludo(s,me,can,replay){
  return `<div class="ludo-board">${content}</div><div class="actions center board-actions">${die(s.lastDie)}
  ${replay?'':playBtn('roll','Tung xúc xắc','dices',can&&!s.die)}
  ${can&&s.die?Object.keys(s.legal).map(k=>playBtn('horse','Ngựa '+(+k+1),'',true,`data-horse="${k}"`,'pale mini')).join(''):''}</div>
- <p class="hint text-center mt-2">${s.die?'Chọn quân sáng để tiến '+s.die+' ô.':h(s.note)} ${s.safe?'· Có vạch an toàn':''}</p>`
+ <p class="hint text-center mt-2">${s.die&&can?'Chọn quân sáng để tiến '+s.die+' ô.':h(s.note)} ${s.safe?'· Có vạch an toàn':''}</p>`
 }
+const onLot=(s,j)=>s.pos.flatMap((pos,i)=>pos===j&&!s.out.includes(i)?[i]:[])
 function town(s,me,can,replay){
  const points=Array.from({length:40},(_,j)=>j<10?[10-j,10]:j<20?[0,20-j]:j<30?[j-20,0]:[10,j-30])
  const place=s.map[s.pos[s.turn]]
  const cells=s.map.map((p,j)=>{
   const c=s.owner[j],selected=s.pos[s.turn]===j
-  const current=s.pos.map((pos,i)=>pos===j&&!s.out.includes(i)?`<i data-token="${i}" style="background:${palette[i]}">${i+1}</i>`:'').join('')
+  const here=onLot(s,j)
+  const current=here.map(i=>`<i data-token="${i}" style="background:${palette[i]}">${i+1}</i>`).join('')
   const title=p.name+' · '+(p.cost?(c===null?fmt(p.cost)+' xu':'Thuê '+p.rent[s.level[j]]+' xu'):'Sự kiện')
-  return `<button class="lot ${selected?'here':''} ${p.cost?'':'event'}" data-action="lot" data-number="${j+1}" data-lot="${j}" ${cellAt(points[j],c===null?districts[p.district]:palette[c])} title="${h(title)}" aria-label="Ô ${j+1} · ${h(title)}">${p.cost?`<span class="district">${c===null?'':(c+1)+' '+'▮'.repeat(s.level[j])}</span>`:icon(specials[p.type],14)}<span class="lot-name">${h(p.name)}</span><small>${p.cost?c===null?p.cost:p.rent[s.level[j]]:''}</small><div>${current}</div></button>`
+  return `<button class="lot ${selected?'here':''} ${p.cost?'':'event'} ${here.length?'has-token':''} ${here.length>2?'crowded':''}" data-action="lot" data-number="${j+1}" data-lot="${j}" ${cellAt(points[j],c===null?districts[p.district]:palette[c])} title="${h(title)}" aria-label="Ô ${j+1} · ${h(title)}${here.length?' · Quân '+here.map(i=>i+1).join(', '):''}">${p.cost?`<span class="district">${c===null?'':(c+1)+' '+'▮'.repeat(s.level[j])}</span>`:icon(specials[p.type],14)}<span class="lot-name">${h(p.name)}</span><small>${p.cost?c===null?p.cost:p.rent[s.level[j]]:''}</small><div>${current}</div></button>`
  }).join('')
  return `<div class="town-board">${cells}<section class="town-center">
  <small>PHỐ HỘI · VÒNG ${s.round}/${s.limit}</small><h2>${s.pos[s.turn]+1} · ${h(place.name)}</h2>
  <div class="actions center">${(s.dice||[0,0]).map(die).join('')}</div>
  <p>${h(s.note)}</p>
  ${s.phase==='buy'?`<b>Mua ${fmt(place.cost)} xu · Thuê ${place.rent[0]} xu</b>`:''}
- ${s.debt?`<b class="red">Nợ ${s.debt} xu · Bán tài sản trong sổ đất</b>`:''}
+ ${s.debt?`<b class="red">Nợ ${s.debt} xu${can?' · Bán tài sản trong sổ đất':''}</b>`:''}
  ${s.jail[s.turn]?`<small>Tạm giữ · còn ${s.jail[s.turn]} lượt</small>`:''}
  </section></div>
  <div class="actions center board-actions">${!replay&&can&&s.phase==='roll'?playBtn('roll','Tung xúc xắc','dices')+(s.jail[me]?playBtn('bail','Ra trạm · 60','key-round',s.coins[me]>=60,'','soft'):''):''}
  ${!replay&&can&&s.phase==='buy'?playBtn('buy','Mua · '+place.cost+' xu','store',s.coins[me]>=place.cost):''}
  ${!replay&&can&&['buy','manage'].includes(s.phase)?playBtn('end',s.phase==='buy'?'Bỏ qua':'Hết lượt','skip-forward',true,'',s.phase==='buy'?'soft':'primary'):''}
  ${action('properties','Sổ đất','book-open','soft')}</div>
- <p class="hint text-center mt-2">Chọn ô để xem giá, xây tầng hoặc bán đất.</p>`
+ <p class="hint text-center mt-2">${can?'Chọn ô để xem giá, xây tầng hoặc bán đất.':'Chọn ô để xem giá, chủ đất và vị trí các quân.'}</p>`
 }
 export function lotModal(index=null){
  const {s,me,can,people}=selection
@@ -107,7 +109,9 @@ export function lotModal(index=null){
   if(index===null?s.owner[j]!==me||me===null:index!==j)return ''
   const own=s.owner[j],mine=own===me&&me!==null,lv=s.level[j]
   const refund=Math.floor((lv?p.build:p.cost)*7/10)
+  const occupants=onLot(s,j)
   return `<article class="lot-info"><h3>${j+1}. ${h(p.name)}</h3>
+  ${occupants.length?'<p class="lot-visitors">Đang đứng tại đây · '+occupants.map(i=>(i+1)+' – '+(me===i?'Bạn':h(userName(people[i])))).join(', ')+'</p>':''}
   ${p.cost?`<p>${own===null?'Chưa có chủ':h(userName(people[own]))+' · '+lv+' tầng'} · Giá đất ${p.cost} xu</p><small>Tiền thuê 0–3 tầng · ${p.rent.join(' / ')} xu</small>
   ${mine&&can?`<div class="actions mt-2">${playBtn('build','Xây · '+p.build,'house-plus',s.phase!=='debt'&&lv<3&&s.coins[me]>=p.build&&s.actions<6,`data-lot="${j}"`,'pale mini')}
   ${playBtn('sell',(lv?'Bán tầng':'Bán đất')+' · '+refund,'coins',true,`data-lot="${j}"`,'soft mini')}</div>`:''}`:`<p>${h({start:'Đi qua nhận 180 xu.',fee:'Đóng phí cho quỹ phố.',station:'Trạm gác, có thể ghé thăm.',jail:'Vào trạm gác và bị tạm giữ.',fair:'Nhận 100 xu.',train:'Nhận 50 xu.',gift:'Nhận thẻ Quà phố.',news:'Nhận thẻ Tin chợ.'}[p.type])}</p>`}</article>`
@@ -124,7 +128,7 @@ export function board(slug,match,replay=false){
  selection={s,me,people,can,replay,slug,match}
  const key=[match.id,match.version,match.seq].join('/')
  if(key!==latestKey){chosen=null;declared=false;latestKey=key}
- const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${icon(can?'sparkles':replay?'history':'hourglass',17)} ${replay?'Xem lại':me===null?'Khán giả':s.out.includes(me)?'Đã rời ván':can?'Lượt của bạn':'Lượt '+h(userName(people[s.turn]))}</b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
+ const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${icon(can?'sparkles':replay?'history':'hourglass',17)} <span>${replay?'Xem lại':me===null?'Khán giả':s.out.includes(me)?'Đã rời ván':can?'Lượt của bạn':'Lượt '+h(userName(people[s.turn]))}</span></b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
  const row=`<div class="player-strip">${people.map((p,i)=>{
   const extra=slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4'
   return `<div class="board-player ${s.turn===i?'current':''} ${s.out.includes(i)?'out':''}" style="--team:${palette[i]}">

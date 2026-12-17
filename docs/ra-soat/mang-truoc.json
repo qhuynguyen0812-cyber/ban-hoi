@@ -1,0 +1,37 @@
+{
+  "source": "Ghi lại từ kết quả chạy trên cửa sổ kiểm thử trước khi bật nhật ký thời điểm mở kết nối. Tệp này là ghi chép thủ công, vì quy trình dừng ở bước kiểm tra lỗi sau khi đã đóng phòng.",
+  "trial": "2026-12-17T18:23:25Z",
+  "physicalDevices": 1,
+  "guestClients": [
+    "Chrome",
+    "Edge"
+  ],
+  "readySeconds": [
+    2.75,
+    3.47
+  ],
+  "checkmate": true,
+  "reloadAfter": 2,
+  "seatChange": true,
+  "closed": true,
+  "wsConnections": [
+    2,
+    6
+  ],
+  "wsFramesSent": [
+    3,
+    5
+  ],
+  "events": [
+    18,
+    14
+  ],
+  "issues": [
+    {
+      "client": "Edge",
+      "message": "WebSocket is closed before the connection is established."
+    }
+  ],
+  "cause": "Chưa xác định. Hai bên nhận đúng kết quả. Lần chạy độc lập sau đó có ghi mốc mở kết nối và chờ trạng thái trực tiếp trước khi gửi biểu mẫu.",
+  "ok": false
+}

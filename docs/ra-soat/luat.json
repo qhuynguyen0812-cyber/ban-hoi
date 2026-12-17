@@ -1,0 +1,11 @@
+{
+  "oracle": "1.11.2",
+  "cases": {
+    "special": 6,
+    "random": 18566,
+    "endgame": 2709
+  },
+  "positions": 21281,
+  "mismatches": {},
+  "examples": {}
+}

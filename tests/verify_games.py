@@ -16,6 +16,13 @@ def check_games(reports,db):
         assert row['version']==row['total']==game['commands']
         assert row['first']==1 and row['last']==row['sequences']==row['total']
         solo='size' not in game
+        # Bản đối chiếu cũ chỉ có số đếm. Bản mới còn lưu lý do và kết quả từng ghế.
+        if 'outcomes' in row:
+            assert row['reason']==game['reason']
+            assert len(row['outcomes'])==(2 if solo else game['size'])
+            assert all(o in ('win','loss','draw') for o in row['outcomes'])
+            if solo:assert row['outcomes'][0]==game['result']
+            else:assert row['outcomes']==game['outcomes']
         seats=[game['actions']] if solo else game['actions']
         actual=[{} for _ in seats]
         bots=0
@@ -52,7 +59,9 @@ if __name__=='__main__':
     echo encode(tx(static function()use($ids){
         $data=[];
         foreach($ids as $id){
-            $m=row("SELECT m.id,m.state,m.version,g.slug FROM matches m JOIN games g ON g.id=m.game_id WHERE m.id=?",[$id]);
+            $m=row("SELECT m.id,m.state,m.version,g.slug,JSON_UNQUOTE(JSON_EXTRACT(m.server_state,'$.reason')) AS reason
+                FROM matches m JOIN games g ON g.id=m.game_id WHERE m.id=?",[$id]);
+            $m['outcomes']=array_column(rows("SELECT outcome FROM match_players WHERE match_id=? ORDER BY seat_no",[$id]),'outcome');
             $totals=row("SELECT MIN(seq) AS first,MAX(seq) AS last,COUNT(DISTINCT seq) AS sequences,COUNT(*) AS total FROM match_events WHERE match_id=?",[$id]);
             $m['types']=rows("SELECT seat_no,source,event_type,COUNT(*) AS n FROM match_events WHERE match_id=?
                 GROUP BY seat_no,source,event_type ORDER BY seat_no,source,event_type",[$id]);

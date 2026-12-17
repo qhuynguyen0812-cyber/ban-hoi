@@ -238,7 +238,9 @@ def assert_data():
     assert combos==576 and all(d['navChecks']==38 for d in layouts.values())
 
 def document(file,title,body,report=False):
-    nav=[('Bat-dau','Cách chơi'),('Bao-cao','Kiểm thử'),('Doi-chieu','Đặc tả'),('Van-hanh','Cài đặt'),('API','API')]
+    # Giữ nguyên liên kết khi dựng lại bản báo cáo lưu trữ.
+    report_link='Bao-cao' if file=='Bao-cao' else 'Ra-soat'
+    nav=[('Bat-dau','Cách chơi'),(report_link,'Kiểm thử'),('Doi-chieu','Đặc tả'),('Van-hanh','Cài đặt'),('API','API')]
     anchors=''.join('<a href="'+key+'.html"'+(' aria-current="page"' if key==file else '')+'>'+label+'</a>' for key,label in nav)
     if not report:
         content=markdown.markdown(body,extensions=['tables','fenced_code','toc','sane_lists'])

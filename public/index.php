@@ -49,6 +49,10 @@ if(is_string($_GET['profile']??null) && ctype_digit($_GET['profile'])){
 <link rel="stylesheet" href="assets/play.css">
 <link rel="stylesheet" href="assets/people.css">
 <link rel="preload" href="lib/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<?php // Tải song song các mô-đun luôn dùng, kể cả khi mở phòng qua đường truyền chậm. ?>
+<?php foreach(['ui','browse','account','room','boards','motion','admin'] as $module): ?>
+<link rel="modulepreload" href="assets/<?=$module?>.js">
+<?php endforeach ?>
 <script src="lib/socket.io.min.js" defer></script>
 <script type="module" src="assets/app.js"></script>
 </head>

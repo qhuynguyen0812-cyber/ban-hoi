@@ -1,0 +1,159 @@
+{
+  "ok": false,
+  "started": "2026-12-17T17:49:05.363807+00:00",
+  "ended": "2026-12-17T17:58:21.326925+00:00",
+  "smoke": false,
+  "target": "http://127.0.0.1:8795/",
+  "browser": "Chrome 159.0.8154.59",
+  "network": {
+    "offline": false,
+    "latency": 50,
+    "downloadThroughput": 1250000,
+    "uploadThroughput": 250000
+  },
+  "contextsPerBrowser": 60,
+  "timeoutMs": 12000,
+  "cache": false,
+  "cpuThrottle": false,
+  "viewports": {
+    "desktop": [
+      1366,
+      768
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "samples": 292,
+  "definition": "navigationStart đến sau khi có nội dung, ảnh giải mã, font sẵn sàng và 2 khung hình. Phòng chờ cần kết nối Socket.IO.",
+  "results": {
+    "desktop": {
+      "home": {
+        "count": 25,
+        "p50": 993,
+        "p95": 1398,
+        "max": 1439,
+        "under3000": 25,
+        "ok": false
+      },
+      "games": {
+        "count": 25,
+        "p50": 861,
+        "p95": 1047,
+        "max": 1507,
+        "under3000": 25,
+        "ok": false
+      },
+      "rooms": {
+        "count": 25,
+        "p50": 802,
+        "p95": 1101,
+        "max": 1226,
+        "under3000": 25,
+        "ok": false
+      },
+      "ranking": {
+        "count": 25,
+        "p50": 873,
+        "p95": 1219,
+        "max": 1690,
+        "under3000": 25,
+        "ok": false
+      },
+      "game/chess": {
+        "count": 24,
+        "p50": 866.0,
+        "p95": 1003,
+        "max": 1030,
+        "under3000": 24,
+        "ok": false
+      },
+      "lobby": {
+        "count": 24,
+        "p50": 932.0,
+        "p95": 1561,
+        "max": 1767,
+        "under3000": 24,
+        "ok": false
+      }
+    },
+    "mobile": {
+      "home": {
+        "count": 24,
+        "p50": 946.0,
+        "p95": 1160,
+        "max": 1411,
+        "under3000": 24,
+        "ok": false
+      },
+      "games": {
+        "count": 24,
+        "p50": 868.0,
+        "p95": 1633,
+        "max": 1793,
+        "under3000": 24,
+        "ok": false
+      },
+      "rooms": {
+        "count": 24,
+        "p50": 797.0,
+        "p95": 1031,
+        "max": 1039,
+        "under3000": 24,
+        "ok": false
+      },
+      "ranking": {
+        "count": 24,
+        "p50": 881.0,
+        "p95": 1326,
+        "max": 1522,
+        "under3000": 24,
+        "ok": false
+      },
+      "game/chess": {
+        "count": 24,
+        "p50": 895.5,
+        "p95": 1267,
+        "max": 1886,
+        "under3000": 24,
+        "ok": false
+      },
+      "lobby": {
+        "count": 24,
+        "p50": 971.0,
+        "p95": 1322,
+        "max": 1447,
+        "under3000": 24,
+        "ok": false
+      }
+    }
+  },
+  "errors": [
+    [
+      "desktop",
+      "game/chess",
+      25,
+      "TimeoutError",
+      "navigation",
+      12047,
+      [
+        "/assets/account.js",
+        "/assets/admin.js",
+        "/assets/app.js",
+        "/assets/boards.js",
+        "/assets/browse.js",
+        "/assets/logo.svg",
+        "/assets/motion.js",
+        "/assets/people.css",
+        "/assets/play.css",
+        "/assets/room.js",
+        "/assets/style.css",
+        "/assets/ui.js",
+        "/lib/be-vietnam-pro-latin-400-normal.woff2",
+        "/lib/bootstrap.min.css",
+        "/lib/socket.io.min.js"
+      ]
+    ]
+  ]
+}

@@ -99,3 +99,4 @@ try{
  await play(b,done,{type:'resign'});
  await a.post('close',timer);
 } finally {sock.close();}
+await import('./turns.mjs');

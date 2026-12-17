@@ -44,6 +44,7 @@ export async function dmPage(uid){
  if(rel?.status!=='accepted')return empty('Chưa thể nhắn tin','Cần kết bạn trước khi nhắn tin riêng.','lock-keyhole',link('#profile/'+uid,'Xem hồ sơ'))
  return `<div class="narrow wide-chat">${top(person.display_name,person.online?'Đang online':'Ngoại tuyến',link('#friends','Bạn bè','users'))}${chatShell(null,uid)}</div>`
 }
+const inviteToWatch=r=>r.state==='playing'||r.seats.length>=r.capacity
 const isHost=r=>r.host_id===state.user?.id
 const me=r=>r.seats.find(p=>p.user_id===state.user?.id)
 const canStart=r=>r.seats.length>=2 && r.seats.every(p=>p.ready&&(p.online||!p.user_id))
@@ -59,7 +60,7 @@ export function roomHead(r){
  <h1>${h(r.name)}</h1></div></div>
  <div class="actions"><span class="connection ${state.live?'ok':''}">${icon(state.live?'wifi':'wifi-off',16)} ${state.live?'Trực tiếp':'Đang nối lại'}</span>
  ${action('copy',h(r.code),'copy','soft code',`data-url="${h(r.code)}" title="Sao chép mã phòng"`)}
- ${!ranked&&!r.watching&&(!live||r.allow_spectators)?action('invite','Mời bạn','user-plus','pale'):''}
+ ${!ranked&&!r.watching&&(!inviteToWatch(r)||r.allow_spectators)?action('invite',inviteToWatch(r)?'Mời xem':'Mời bạn','user-plus','pale'):''}
  ${only('rules','Luật chơi','book-open')}
  ${!live&&isHost(r)&&member()?only('room-edit','Cài đặt phòng','sliders-horizontal'):''}
  ${!live||r.watching?only('leave','Rời phòng','log-out'):''}</div></div>`
@@ -71,7 +72,7 @@ function slots(r){
  <div class="tags">${[r.turn_seconds+' giây mỗi lượt',ruleText(r),r.allow_spectators?'Cho phép xem':'Không khán giả'].map(t=>`<span class="tag">${h(t)}</span>`).join('')}</div>
  <div class="seat-grid">${Array.from({length:r.capacity},(_,i)=>{
    const p=r.seats.find(t=>t.seat_no===i+1)
-   if(!p)return `<div class="seat vacant"><span>${icon('armchair',34)}</span><strong>Ghế ${i+1} đang trống</strong>${isHost(r)?action('bot','Thêm máy','bot','soft mini'):'<small>Chờ người chơi…</small>'}</div>`
+   if(!p)return `<div class="seat vacant"><span>${icon('armchair',34)}</span><strong>Ghế ${i+1} đang trống</strong>${isHost(r)?action('bot','Thêm máy','bot','soft mini',`data-seat="${i+1}" aria-label="Thêm máy vào ghế ${i+1}"`):'<small>Chờ người chơi…</small>'}</div>`
    const host=r.host_id===p.user_id,self=state.user.id===p.user_id
    return `<div class="seat ${p.ready?'is-ready':''}">
    <div class="seat-tools">${!self&&p.user_id?reportBtn(p.user_id):''}${isHost(r)&&!self?only('kick','Mời ra khỏi phòng','user-minus',`data-seat="${p.seat_no}"`):''}</div>
@@ -125,15 +126,18 @@ export function redrawTable(r){
 }
 export function playersDialog(){
  const m=state.table.match
- modal('Người chơi',m.people.map(p=>`<div class="person">${avatar({...p,avatar_url:p.avatar_url||'bot'})}<div class="grow"><strong>${p.user_id?profileLink(p):h(userName(p))}</strong><small>Ghế ${p.seat_no} · ${p.controller==='bot'?'Máy':'Người chơi'}</small></div>${p.user_id&&p.user_id!==state.user.id?reportBtn(p.user_id,`data-match="${m.id}"`):''}</div>`).join(''))
+ modal('Người chơi',m.people.map((p,i)=>`<div class="person">${avatar({...p,avatar_url:p.avatar_url||'bot'})}<div class="grow"><strong>${p.user_id?profileLink(p):h(userName(p))}</strong><small>Ghế ${p.seat_no} · ${state.table.slug!=='chess'?'Số '+(i+1)+' · ':''}${p.controller==='bot'?'Máy':'Người chơi'}</small></div>${p.user_id&&p.user_id!==state.user.id?reportBtn(p.user_id,`data-match="${m.id}"`):''}</div>`).join(''))
 }
 export async function inviteDialog(){
  const r=state.table
  const list=member()?(await get('friends')).list.filter(p=>p.status==='accepted'&&!r.seats.some(q=>q.user_id===p.id)):[]
- modal('Mời bạn vào bàn',`<div class="stack"><div class="line"><span>Mã phòng</span>${action('copy',h(r.code),'copy','soft code',`data-url="${h(r.code)}"`)}</div>
+ if(state.table?.id!==r.id||!$('#board-zone'))return
+ // Khóa vai trò theo hộp mời đang hiển thị, kể cả khi ghế thay đổi trong lúc chờ.
+ const watch=inviteToWatch(r),attrs=`data-room="${r.id}" data-watch="${watch?1:0}"`
+ modal(watch?'Mời bạn xem bàn':'Mời bạn vào bàn',`<div class="stack">${watch?'<p>Bàn đã đủ người hoặc đang chơi. Liên kết sẽ mở ở chế độ khán giả.</p>':''}<div class="line"><span>Mã phòng</span>${action('copy',h(r.code),'copy','soft code',`data-url="${h(r.code)}"`)}</div>
  <p>${r.access_mode==='public'?'Chia sẻ mã phòng hoặc tạo một liên kết mời.':'Khi dùng mã phòng, người vào cần thêm mã bảo vệ. Dùng liên kết mời để bỏ qua bước nhập mã.'}</p>
- ${action('invite-link','Tạo liên kết mời','link','primary')}<p class="hint">Liên kết chỉ dùng một lần và hết hạn sau 15 phút.</p>
- ${list.length?`<h3>Mời trực tiếp</h3><div>${list.map(p=>`<div class="person">${avatar(p)}<div class="grow"><b>${h(p.display_name)}</b></div>${action('invite-user','Mời','send','soft mini',`data-user="${p.id}"`)}</div>`).join('')}</div>`:''}</div>`)
+ ${action('invite-link','Tạo liên kết mời','link','primary',attrs)}<p class="hint">Liên kết chỉ dùng một lần và hết hạn sau 15 phút.</p>
+ ${list.length?`<h3>Mời trực tiếp</h3><div>${list.map(p=>`<div class="person">${avatar(p)}<div class="grow"><b>${h(p.display_name)}</b></div>${action('invite-user','Mời','send','soft mini',`${attrs} data-user="${p.id}"`)}</div>`).join('')}</div>`:''}</div>`)
 }
 export function ruleDialog(slug){
  const g=game(slug)
@@ -147,8 +151,8 @@ export function finalBox(o,summary=false){
  <div class="actions center mt-3">${self?link('#replay/'+o.id,'Xem lại','history','primary'):''}${action('share','Chia sẻ','share-2','soft',`data-url="${location.origin}/?result=${o.id}#result/${o.id}"`)}
  ${!summary?action('dismiss','Đóng','','plain'):link('#game/'+o.slug,'Xem trò chơi','gamepad-2','pale')}</div>`
 }
-export async function replayPage(id,seq=0){
- const m=await get('replay',{id,seq})
+export function replayPage(m){
+ const id=m.id
  state.replay=m
  const mark=`<div id="replay-tools"><div class="line"><b>Lượt ${m.seq} / ${m.version}</b><small>${h(m.snapshot.note)}</small></div>
  <input type="range" min="0" max="${m.version}" value="${m.seq}" aria-label="Chọn lượt" id="time-control">

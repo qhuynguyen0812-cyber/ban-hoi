@@ -1,0 +1,240 @@
+[
+  {
+    "game": "chess",
+    "browser": "firefox",
+    "version": "119.0",
+    "width": 1366,
+    "match": 45,
+    "commands": 160,
+    "actions": {
+      "move": 80
+    },
+    "result": "loss",
+    "reason": "Chiếu hết",
+    "duration": 156.5,
+    "issues": []
+  },
+  {
+    "game": "sac",
+    "browser": "webkit",
+    "version": "17.4",
+    "width": 390,
+    "match": 51,
+    "commands": 22,
+    "actions": {
+      "card": 10,
+      "wild": 3,
+      "announce": 1
+    },
+    "result": "win",
+    "reason": "Đánh hết bài",
+    "duration": 38.2,
+    "issues": []
+  },
+  {
+    "game": "ludo",
+    "browser": "chrome",
+    "version": "159.0.8154.59",
+    "width": 360,
+    "match": 63,
+    "commands": 293,
+    "actions": {
+      "roll": 76,
+      "horse": 65
+    },
+    "result": "loss",
+    "reason": "Đưa đủ bốn ngựa về đích",
+    "duration": 245.2,
+    "issues": []
+  },
+  {
+    "game": "pho",
+    "browser": "msedge",
+    "version": "159.0.4402.55",
+    "width": 390,
+    "match": 52,
+    "commands": 97,
+    "actions": {
+      "roll": 18,
+      "buy": 7,
+      "build": 5,
+      "sell": 1,
+      "end": 16
+    },
+    "result": "win",
+    "reason": "Hết 18 vòng · so tổng tài sản",
+    "duration": 89.5,
+    "issues": []
+  },
+  {
+    "game": "sac",
+    "size": 6,
+    "match": 72,
+    "commands": 38,
+    "actions": [
+      {
+        "wild": 1,
+        "card": 4,
+        "draw": 2
+      },
+      {
+        "wild": 1,
+        "card": 6,
+        "announce": 1,
+        "draw": 2
+      },
+      {
+        "card": 5,
+        "draw": 2
+      },
+      {
+        "card": 4,
+        "draw": 2
+      },
+      {
+        "card": 6,
+        "wild": 1,
+        "announce": 1
+      },
+      {
+        "card": 5,
+        "wild": 2
+      }
+    ],
+    "outcomes": [
+      "loss",
+      "loss",
+      "loss",
+      "loss",
+      "win",
+      "loss"
+    ],
+    "reason": "Đánh hết bài",
+    "versions": {
+      "chrome": "159.0.8154.59",
+      "webkit": "17.4",
+      "firefox": "119.0",
+      "msedge": "159.0.4402.55"
+    },
+    "widths": [
+      1366,
+      390,
+      820,
+      412,
+      360,
+      1280
+    ],
+    "privacyChecks": 228,
+    "syncChecks": 228,
+    "seconds": 46.14,
+    "issues": []
+  },
+  {
+    "game": "pho",
+    "size": 4,
+    "match": 77,
+    "commands": 201,
+    "actions": [
+      {
+        "roll": 18,
+        "end": 18,
+        "buy": 5,
+        "build": 7,
+        "sell": 1
+      },
+      {
+        "roll": 18,
+        "end": 18,
+        "buy": 5,
+        "build": 5,
+        "sell": 1,
+        "bail": 1
+      },
+      {
+        "roll": 18,
+        "buy": 5,
+        "build": 7,
+        "sell": 8,
+        "end": 18,
+        "bail": 1
+      },
+      {
+        "roll": 18,
+        "buy": 3,
+        "build": 7,
+        "sell": 1,
+        "end": 18
+      }
+    ],
+    "outcomes": [
+      "win",
+      "loss",
+      "loss",
+      "loss"
+    ],
+    "reason": "Hết 18 vòng · so tổng tài sản",
+    "versions": {
+      "chrome": "159.0.8154.59",
+      "webkit": "17.4",
+      "firefox": "119.0",
+      "msedge": "159.0.4402.55"
+    },
+    "widths": [
+      1366,
+      390,
+      820,
+      412
+    ],
+    "privacyChecks": 0,
+    "syncChecks": 804,
+    "seconds": 188.28,
+    "issues": []
+  },
+  {
+    "game": "ludo",
+    "size": 4,
+    "match": 44,
+    "commands": 521,
+    "actions": [
+      {
+        "roll": 75,
+        "horse": 67
+      },
+      {
+        "roll": 70,
+        "horse": 64
+      },
+      {
+        "roll": 65,
+        "horse": 35
+      },
+      {
+        "roll": 74,
+        "horse": 71
+      }
+    ],
+    "outcomes": [
+      "win",
+      "loss",
+      "loss",
+      "loss"
+    ],
+    "reason": "Đưa đủ bốn ngựa về đích",
+    "versions": {
+      "chrome": "159.0.8154.59",
+      "webkit": "17.4",
+      "firefox": "119.0",
+      "msedge": "159.0.4402.55"
+    },
+    "widths": [
+      1366,
+      390,
+      820,
+      412
+    ],
+    "privacyChecks": 0,
+    "syncChecks": 2084,
+    "seconds": 305.44,
+    "issues": []
+  }
+]

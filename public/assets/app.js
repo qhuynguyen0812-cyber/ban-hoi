@@ -5,6 +5,7 @@ import {tableMarkup,redrawTable,loadChat,sendChat,inviteDialog,ruleDialog,player
 import {ticks,boardOps,boardClick} from './boards.js'
 import {dashboard,manage,adminSubmit} from './admin.js'
 let navigation=0,tableSeq=0,replayTimer=null,socketTimer=null,pulseTime=0,homeTimer=0,searchTimer=0,latestResult=0,queuedBefore=false,bootSeq=0,connectedOnce=false,authContinuation=null
+let openingTicket=null
 // Các thẻ cùng trình duyệt dùng chung cookie. Chỉ phát tín hiệu, không truyền thông tin đăng nhập.
 const sessions=typeof BroadcastChannel==='function'?new BroadcastChannel('banhoi-session'):null
 sessions?.addEventListener('message',()=>bootstrap().catch(error))
@@ -33,11 +34,21 @@ function wire(t){
  clearTimeout(socketTimer)
  state.socket?.removeAllListeners().disconnect()
  state.live=false
+ openingTicket=null
  if(!window.io)return
- const socket=state.socket=window.io(t.origin,{auth:{ticket:t.ticket},transports:['websocket'],forceNew:true,reconnectionDelay:750,reconnectionDelayMax:4000})
+ // Socket.IO chỉ hỏi vé khi đường truyền đã mở. Từ lúc gửi vé, mỗi lần đổi người phải nối lại.
+ openingTicket=t
+ const socket=state.socket=window.io(t.origin,{
+  auth:send=>{
+   if(openingTicket===t)openingTicket=null
+   send({ticket:t.ticket})
+  },
+  transports:['websocket'],forceNew:true,reconnectionDelay:750,reconnectionDelayMax:4000
+ })
  socket.on('connect',()=>{
   state.live=true;syncBadge()
-  if(connectedOnce){pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})}
+  // Tin nhắn và nước đi có thể đến trong lúc mở kết nối đầu tiên.
+  if(connectedOnce || (state.user && (is('room')||is('dm')))){pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})}
   connectedOnce=true
  })
  const renew=async()=>{
@@ -85,7 +96,10 @@ async function bootstrap(draw=true,renew=true){
  Object.assign(state,data)
  theme(state.user?.theme||localStorage.getItem('banhoi-theme'))
  if(!state.socket||was!==state.user?.id||state.socketIdentity!==state.user?.id){
-   state.socketIdentity=state.user?.id;wire(socket)
+   state.socketIdentity=state.user?.id
+   // Khi chưa gửi vé, giữ nguyên kết nối đang mở và dùng vé mới nhất của cùng máy chủ.
+   if(state.socket?.active && openingTicket?.origin===socket.origin)openingTicket.ticket=socket.ticket
+   else wire(socket)
  }
  header()
  if(draw)await navigate()
@@ -94,7 +108,7 @@ function expired(){
  if(!state.user)return
  ++navigation;++tableSeq;clearTimeout(socketTimer);clearTimeout(replayTimer)
  state.user=null;state.room=null;state.queued=null;state.table=null;state.unread=0
- state.socket?.removeAllListeners().disconnect();state.socket=null
+ state.socket?.removeAllListeners().disconnect();state.socket=null;openingTicket=null;state.live=false
  close();header()
  setMain(empty('Phiên đã kết thúc','Đăng nhập lại để tiếp tục.','user',action('login','Đăng nhập','log-in','primary')))
 }
@@ -145,7 +159,8 @@ async function syncTable(){
   if(seq!==tableSeq||!is('room')||+route()[1]!==id||state.closing===id)return
   const last=state.table?.match?.id
   redrawTable(r)
-  if(last && !r.match && r.last?.id===last)await finished(last,true)
+  // Khán giả không có lịch sử riêng. Chỉ lấy kết quả ván vừa xem khi bàn chuyển về phòng chờ.
+  if(last && state.table===r && !r.match && (r.watching || r.last?.id===last))await finished(last,true)
  }catch(e){
    if(state.closing===id||!is('room')||+route()[1]!==id||seq!==tableSeq)return
    if((e.status===403||e.status===404)&&seq===tableSeq && is('room')&&+route()[1]===id){
@@ -176,7 +191,8 @@ async function afterMove(res){
 }
 async function navigate(reset=true){
  const token=++navigation
- const [name='home',id,inv]=route(),page=name||'home'
+ const [name='home',id,mode,watchToken]=route(),page=name||'home'
+ const watch=mode==='watch',inv=watch?watchToken:mode
  if(page!=='replay'||reset){state.autoplay=false;clearTimeout(replayTimer)}
  if(reset && $('#modal').open)close()
  if(reset)header()
@@ -218,9 +234,16 @@ async function navigate(reset=true){
     case 'dm':html=await dmPage(id);break
     case 'settings':html=settings();break
     case 'signup':html=signup();break
-    case 'replay':html=await replayPage(id,params().seq||0);break
+    case 'replay':{
+     const snapshot=await get('replay',{id,seq:params().seq||0})
+     // Tránh ghi đè bàn đang chơi khi phản hồi xem lại của trang cũ đến trễ.
+     if(token!==navigation||started!==location.hash)return
+     if(snapshot.seq>=snapshot.version)state.autoplay=false
+     html=replayPage(snapshot)
+     break
+    }
     case 'result':html=`<div class="panel narrow">${finalBox(await get('summary',{id}),true)}</div>`;break
-    case 'invite':html=!/^\d{6}$/.test(id)||!/^[\w-]{43}$/.test(inv)?empty('Liên kết mời không hợp lệ','Hãy xin chủ phòng một liên kết mới.','mail',link('#rooms','Tìm phòng')):empty('Lời mời vào phòng #'+id,'Liên kết có hiệu lực trong 15 phút.','mail',action('open-invite','Nhận lời mời','door-open','primary'));break
+    case 'invite':html=!/^\d{6}$/.test(id)||!/^[\w-]{43}$/.test(inv)?empty('Liên kết mời không hợp lệ','Hãy xin chủ phòng một liên kết mới.','mail',link('#rooms','Tìm phòng')):empty((watch?'Lời mời xem phòng #':'Lời mời vào phòng #')+id,'Liên kết có hiệu lực trong 15 phút.','mail',action('open-invite','Nhận lời mời','door-open','primary'));break
     case 'verify':case 'reset':case 'unsubscribe':html=tokenPage(page,id);break
     case 'admin':html=await dashboard();break
     case 'guide':case 'terms':case 'contact':html=guide(page);break
@@ -231,10 +254,9 @@ async function navigate(reset=true){
   if(reset)scrollTo(0,0)
   livebar();ticks()
   if($('#chat'))loadChat().catch(error)
-  if(page==='invite'&&/^\d{6}$/.test(id)&&/^[\w-]{43}$/.test(inv))enterRoom(id,'invite',false,inv)
+  if(page==='invite'&&/^\d{6}$/.test(id)&&/^[\w-]{43}$/.test(inv))enterRoom(id,'invite',watch,inv)
   if(page==='replay'&&state.autoplay){
-   if(state.replay.seq>=state.replay.version)state.autoplay=false
-   else replayTimer=setTimeout(()=>seek(state.replay.seq+1,true),1050)
+   replayTimer=setTimeout(()=>seek(state.replay.seq+1,true),1050)
   }
  }catch(e){
   if(token!==navigation)return
@@ -277,15 +299,23 @@ async function runAction(b){
  case 'create':return requireMember(()=>arrangeRoom(null,d.game))
  case 'code':return enterRoom()
  case 'enter-room':return enterRoom(d.code,d.access,d.watch==='1')
- case 'open-invite':return enterRoom(route()[1],'invite',false,route()[2])
+ case 'open-invite':{
+   const [,code,mode,token]=route()
+   return enterRoom(code,'invite',mode==='watch',mode==='watch'?token:mode)
+ }
  case 'play-options':return playOptions(d.game,d.mode)
  case 'home-filter':return filterHome(d.game)
  case 'copy':return copy(d.url)
  case 'cancel':await post('cancel');state.queued=null;close();await pulse();toast('Đã hủy tìm trận');break
  case 'room-edit':return arrangeRoom(r)
  case 'invite':return inviteDialog()
- case 'invite-link':return share((await post('invite',{id:r.id})).url)
- case 'invite-user':await post('invite',{id:r.id,user:d.user});b.textContent='Đã mời';b.dataset.sent='1';break
+ case 'invite-link':case 'invite-user':{
+   if(!r||+d.room!==r.id)return
+   const invite=await post('invite',{id:r.id,watch:d.watch==='1',user:d.user})
+   if(!b.isConnected||!$('#modal').open||state.table?.id!==r.id)return
+   if(op==='invite-link')return share(invite.url)
+   b.textContent='Đã mời';b.dataset.sent='1';break
+ }
  case 'rules':return ruleDialog(r.slug)
  case 'players':return playersDialog()
  case 'kick':case 'close-room':case 'leave':{
@@ -301,7 +331,9 @@ async function runAction(b){
  }
  case 'bot':case 'ready':case 'start':{
    const mine=r.seats.find(x=>x.user_id===state.user.id)
-   await post(op,{id:r.id,ready:!mine?.ready});return syncTable()
+   try{await post(op,{id:r.id,...(op==='bot'?{seat:+d.seat}:{ready:!mine?.ready})})}
+   finally{await syncTable()}
+   return
  }
  case 'react':return sendChat(d.text)
  case 'older':return loadChat(d.id)

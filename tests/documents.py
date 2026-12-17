@@ -8,7 +8,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'output'/'playwright'
 DOC=ROOT/'docs'
-PAGES=[ROOT/'Doc-truoc.html',*(DOC/(f+'.html') for f in ('Bao-cao','Doi-chieu','Bat-dau','Van-hanh','API'))]
+PAGES=[ROOT/'Doc-truoc.html',*(DOC/(f+'.html') for f in ('Bao-cao','Doi-chieu','Bat-dau','Van-hanh','API','Ra-soat'))]
 PDF=ROOT/'output'/'pdf'/'Nhom-5-Ban-Hoi-Kiem-thu.pdf'
 PROFILES=(320,390,640,720,910,1024,1366)
 def check_docs(page):
@@ -20,6 +20,13 @@ def check_docs(page):
         page.locator('img').evaluate_all('imgs => Promise.all(imgs.map(i=>i.decode()))')
         ids[path]=set(page.locator('[id]').evaluate_all('a=>a.map(i=>i.id)'))
         assert page.locator('h1').count()==1
+        if path.stem=='Ra-soat':
+            assert page.locator('section.audit').count()==3
+            assert page.locator('.shot img').count()==4
+            assert page.locator('nav a[aria-current][href="Ra-soat.html"]').count()==1
+            assert [table.locator('tbody tr').count() for table in page.locator('table').all()]==[7,3,6]
+            assert '$' not in page.locator('body').inner_text()
+            assert 'gián đoạn' in page.locator('#hieu-nang').inner_text()
         if path.stem=='Bao-cao':
             assert page.locator('.chart circle').count()==40
             assert page.locator('.shot img').count()==4
@@ -66,6 +73,27 @@ def check_docs(page):
     for target,frag in local:
         if frag:assert frag in ids[target],(target.name,frag)
     print(f'{len(PAGES)*len(PROFILES)} bố cục và {len(local)} đích liên kết cục bộ đều đạt.')
+
+def print_audit(page):
+    pdf=PDF.with_name('Nhom-5-Ban-Hoi-Ra-soat.pdf')
+    pdf.parent.mkdir(parents=True,exist_ok=True)
+    page.goto((DOC/'Ra-soat.html').as_uri())
+    page.emulate_media(media='print')
+    page.set_viewport_size({'width':794,'height':1123})
+    page.evaluate("document.querySelectorAll('a').forEach(a=>a.removeAttribute('href'))")
+    page.evaluate('document.fonts.ready')
+    page.locator('img').evaluate_all('imgs=>Promise.all(imgs.map(i=>i.decode()))')
+    # Đo đúng chiều rộng in sau khi trừ lề 14 mm hai bên.
+    page.add_style_tag(content='main.report{width:182mm}')
+    gaps=page.locator('section.audit').evaluate_all("""pages=>pages.map(s=>{
+        const foot=s.querySelector('.row').getBoundingClientRect()
+        const last=Math.max(...[...s.children].filter(el=>!el.matches('.row')&&el.offsetHeight).map(el=>el.getBoundingClientRect().bottom))
+        return Math.floor(foot.top-last)
+    })""")
+    print('Khoảng cách còn lại trước chân trang rà soát',gaps)
+    assert len(gaps)==3 and min(gaps)>=4,gaps
+    page.pdf(path=str(pdf),format='A4',prefer_css_page_size=True,print_background=True)
+    print('Đã xuất',pdf.name)
 
 def print_report(page):
     PDF.parent.mkdir(parents=True,exist_ok=True)
@@ -144,5 +172,7 @@ if __name__=='__main__':
         if '--pdf' in sys.argv:
             print_report(page)
             print_spec(page)
+        if '--pdf' in sys.argv or '--audit' in sys.argv:
+            print_audit(page)
         assert not errors,errors
         browser.close()

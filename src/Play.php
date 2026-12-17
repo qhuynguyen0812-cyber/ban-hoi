@@ -120,7 +120,11 @@ final class Play {
         if(!$timer)return $engine::bot($s);
         return match($engine){
             Colors::class=>['type'=>'draw'],
-            Town::class=>in_array($s['phase'],['buy','manage'],true)?['type'=>'end']:$engine::bot($s),
+            Town::class=>match($s['phase']){
+                'roll'=>['type'=>'roll'], // Không tự trả phí ra trạm thay người hết giờ.
+                'debt'=>$engine::bot($s),
+                default=>['type'=>'end']
+            },
             default=>$engine::bot($s)
         };
     }
@@ -155,7 +159,11 @@ final class Play {
         $deadline=$wake=null;
         if(!$finished){
             [$deadline,$wake]=self::timing($s,$people,$r['turn_seconds'],$time);
-            if($sameDeadline){
+            // Một lượt gồm nhiều bước. Chỉ đặt lại giờ sau khi đổi lượt hoặc được thưởng.
+            // Nếu đã hết hạn, worker xử lý nốt từng bước bắt buộc ở lần quét kế tiếp.
+            $inTurn=($engine===Town::class && $s['turn']===$turn)
+                || ($engine===Ludo::class && $type==='roll' && $s['die']!==0);
+            if($sameDeadline || $inTurn){
                 $deadline=$m['deadline_at'];$wake=min($deadline,$wake);
             }
         }

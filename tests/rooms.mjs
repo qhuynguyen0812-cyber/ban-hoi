@@ -47,6 +47,49 @@ await guest.post('bot',r1);
 await guest.post('close',r1);
 console.log('Đạt • '+races+'/6 tranh ghế cuối, mã 6 số, vé một lần, khán giả, phân quyền, đổi luật, chuyển chủ và ghép nhanh đồng thời.');
 
+// Khi phòng còn nhiều ghế, máy phải ngồi đúng ghế chủ đã chọn.
+const fixed=await a.post('create',{...options,game:'sac',capacity:4,rules:{hand:6},spectators:false});
+try{
+  await a.post('invite',{...fixed,watch:true},409);
+  await a.post('invite',{...fixed,watch:'false'},422);
+  await a.post('bot',{...fixed,seat:5},422);
+  await a.post('bot',{...fixed,seat:4});
+  await a.post('bot',{...fixed,seat:4},409);
+  assert.deepEqual((await a.get('room',fixed)).seats.map(p=>p.seat_no),[1,4]);
+  await a.post('bot',fixed);
+  assert.deepEqual((await a.get('room',fixed)).seats.map(p=>p.seat_no),[1,2,4]);
+  await a.post('bot',{...fixed,seat:3});
+  await a.post('invite',fixed,409);
+  console.log('Đạt • chọn ghế máy, từ chối ghế bận hoặc ngoài sức chứa và chặn mời khi đã đủ người, không nhận khán giả.');
+}finally{await a.post('close',fixed);}
+
+// Vé xem không thể trở thành vé chơi khi phòng riêng vừa trống ghế.
+{
+ const privateTable=await a.post('create',options);
+ try{
+   const {code}=await a.get('room',privateTable);
+   const playTicket=(await a.post('invite',privateTable)).url.split('/').pop();
+   await a.post('bot',{...privateTable,seat:2});
+   await a.post('invite',{...privateTable,watch:false},409);
+   const viewerUrl=(await a.post('invite',privateTable)).url;
+   assert(viewerUrl.includes('#invite/'+code+'/watch/'));
+   const token=viewerUrl.split('/').pop();
+   await a.post('kick',{...privateTable,seat:2});
+   const stillWatching=(await a.post('invite',{...privateTable,watch:true})).url;
+   assert(stillWatching.includes('#invite/'+code+'/watch/'));
+   await d.post('join',{code,token:stillWatching.split('/').pop()},403);
+   await d.post('join',{code,token},403);
+   await d.post('watch',{code,token});
+   assert((await d.get('room',privateTable)).watching);
+   await d.post('leave',privateTable);
+   await c.post('watch',{code,token},403);
+   await b.post('watch',{code,token:playTicket});
+   assert((await b.get('room',privateTable)).watching);
+   assert.equal((await a.get('room',privateTable)).seats.length,1);
+   console.log('Đạt • vé xem chỉ dùng một lần để xem, kể cả khi có ghế trống. Người được mời chơi có thể chọn xem.');
+ }finally{await a.post('close',privateTable);}
+}
+
 // Danh mục trộn cột mã ASCII với tên hiển thị utf8mb4. Thử cả giao diện tìm chung và quản trị.
 const reader=await new Client().open('anon');
 const admin=await new Client().open('admin');

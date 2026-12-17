@@ -31,9 +31,11 @@ final class Mail {
         $key=self::token($id,$to,'reset_password',1800);
         self::add($id,$to,'reset','Đặt lại mật khẩu Bàn Hội','Liên kết có hiệu lực 30 phút. Nếu bạn không yêu cầu thay đổi, hãy bỏ qua thư này.','Chọn mật khẩu mới','#reset/'.$key);
     }
-    public static function invite(int $id,string $sender,string $room,string $link): void {
+    public static function invite(int $id,string $sender,string $room,string $link,bool $watch=false): void {
         $to=val('SELECT email FROM users JOIN preferences p ON p.user_id=users.id WHERE users.id=? AND email_verified_at IS NOT NULL AND p.email_invites=1',[$id]);
-        if($to)self::add($id,$to,'invite','Có bạn mời chơi cùng',"$sender mời bạn vào phòng “{$room}”. Liên kết dùng một lần trong 15 phút.",'Xem lời mời',$link);
+        $role=$watch?'xem':'vào';
+        if($to)self::add($id,$to,'invite',$watch?'Có bạn mời xem bàn':'Có bạn mời chơi cùng',
+            "$sender mời bạn $role phòng “{$room}”. Liên kết dùng một lần trong 15 phút.",'Xem lời mời',$link);
     }
     public static function broadcast(string $title,string $body): int {
         $count=0;

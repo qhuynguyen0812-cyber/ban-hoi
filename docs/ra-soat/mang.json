@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-17T18:57:20.573899+00:00",
+  "https": true,
+  "wss": true,
+  "games": 4,
+  "assets": 5,
+  "assetSHA256": {
+    "/assets/app.js": "66046ed1b43c0c0870dae97a419e7f26f3c5d1d8b4e3bbee62a0b7278a3573fe",
+    "/assets/boards.js": "9bbdccf2fb3cf6a88c4325c9e7789af7950cdbdd9c5366d9427d4672df8cff28",
+    "/assets/room.js": "fef0f51a86628864ff8c095fffd21eb74b35a324144d5b6f590a936c0914c1e5",
+    "/assets/browse.js": "8633dc450a833aa3b6dadf2c791b8e1e9e00d66ec5de8d343c562bdeddad493e",
+    "/assets/play.css": "eee42e59160ccac43a8500615ccfdc8dea7d3dece7974a3d8c582aa41a5577ee"
+  },
+  "clients": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.59",
+      "seconds": 3.05,
+      "tls": "TLS 1.3"
+    },
+    {
+      "browser": "msedge",
+      "version": "159.0.4402.55",
+      "seconds": 3.08,
+      "tls": "TLS 1.3"
+    }
+  ],
+  "events": [
+    20,
+    17
+  ],
+  "players": 2,
+  "physicalDevices": 1,
+  "versions": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "checkmate": true,
+  "oneUse": true,
+  "watch": true,
+  "seatChange": true,
+  "reconnect": true,
+  "checks": [
+    "chrome · HTTPS công cộng, bốn trò, ảnh, phông chữ và WebSocket · 3.05 giây",
+    "msedge · HTTPS công cộng, bốn trò, ảnh, phông chữ và WebSocket · 3.08 giây",
+    "Hai khách vào cùng bàn Cờ vua qua liên kết dùng một lần. Khi đủ hai ghế, nút mời chuyển sang Mời xem.",
+    "Liên kết khán giả, tin nhắn có dấu, nút sẵn sàng và đồng bộ bắt đầu.",
+    "Bốn nước, tải lại giữa ván, cả hai thấy chiếu hết và kết quả trái ngược đúng màu cờ. Hai phía nhận sự kiện WebSocket.",
+    "Vé xem tạo sau khi đối thủ vừa rời ghế vẫn giữ vai trò khán giả.",
+    "Vé người chơi đã dùng bị từ chối khi đã có ghế trống.",
+    "Vé xem vẫn đưa vào vị trí khán giả khi bàn có chỗ trống.",
+    "Đã đóng phòng kiểm tra do hai khách vừa tạo."
+  ],
+  "issues": [],
+  "note": "Chrome và Edge dùng hai phiên khách trên cùng máy, kết nối qua HTTPS và WebSocket công cộng. Thời gian từ lúc mở trang đến khi có đủ bốn trò, ảnh, phông chữ và kênh trực tiếp lần lượt là 3,05 và 3,08 giây. Cả hai thấy chiếu hết sau bốn nước, kể cả khi tải lại sau nước thứ hai. Vé đã dùng bị từ chối."
+}

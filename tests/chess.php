@@ -23,6 +23,11 @@ function line(array $s,string $steps): array {
     foreach(explode(' ',$steps) as $m)Chess::act($s,$s['turn'],['type'=>'move','move'=>$m]);
     return $s;
 }
+$bishop=fen('7k/8/8/8/8/8/8/K1B3r1 w - -')['board'];
+test(Chess::noForce($bishop,0) && !Chess::noForce($bishop,1) && !Chess::noForce($bishop),'Hết giờ khi bên còn giờ chỉ có tượng đối đầu xe');
+test(Chess::noForce(fen('7k/8/8/8/8/8/4Q3/K1b5 b - -')['board'],1),'Hết giờ khi bên còn giờ chỉ có tượng đối đầu hậu');
+test(!Chess::noForce(fen('7k/8/8/8/8/8/3p4/K1B5 w - -')['board'],0),'Đối phương còn tốt có thể chặn đường thoát của vua');
+test(!Chess::noForce(fen('7k/8/8/8/8/8/8/K1BB4 w - -')['board'],0),'Hai tượng khác màu ô đủ lực chiếu hết');
 $s=Chess::init(2,['clock'=>300]);
 test(countMoves($s,1)===20&&countMoves($s,2)===400&&countMoves($s,3)===8902&&countMoves($s,4)===197281,'Cây nước đi vị trí đầu tới độ sâu 4');
 $kiwi=fen('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -');

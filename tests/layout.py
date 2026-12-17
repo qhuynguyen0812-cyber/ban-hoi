@@ -3,7 +3,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'output/playwright'
@@ -23,6 +23,8 @@ def view(page,selector,width,height=900,name=None):
     page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
     page.evaluate('document.fonts.ready')
     page.locator('img').evaluate_all('images=>Promise.all(images.map(img=>img.decode().catch(()=>false)))')
+    # Quân cờ di chuyển qua nhiều ô. Đợi nó đáp xuống rồi đo nhãn và kiểm tra tràn.
+    expect(page.locator('.moving')).to_have_count(0,timeout=3000)
     info=page.evaluate("""()=>({overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),
       nav:[...document.querySelectorAll('.navigation>a,.navigation>button')].filter(el=>{
         const box=el.getBoundingClientRect()

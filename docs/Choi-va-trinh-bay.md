@@ -5,11 +5,18 @@ Mở **Mo-Ban-Hoi.cmd** trong thư mục gốc. Trình duyệt sẽ mở [trang 
 ## Thử ngay một ván
 
 - **Chơi một mình.** Trong thẻ trò chơi, chọn **Chơi ngay** → **Chơi với máy**, đặt tổng số người rồi chọn **Tiếp tục**. Máy đi sau khoảng một giây khi đến lượt. Tên khách có hiệu lực tối đa 24 giờ. Có thể đăng ký từ trình đơn ảnh đại diện của khách để giữ cùng định danh và ghế.
-- **Tìm người cùng chơi.** Chọn **Ghép nhanh** để tìm bàn công khai cùng trò, số ghế, giới hạn lượt và luật mặc định. Khi chưa có bàn phù hợp, người đầu tiên là chủ phòng. Chủ có thể thêm máy, mời bạn hoặc khởi động khi có ít nhất hai người và các ghế đã ngồi đều sẵn sàng.
+- **Tìm người cùng chơi.** Chọn **Ghép nhanh** để tìm bàn công khai cùng trò, số ghế, giới hạn lượt và luật mặc định. Khi chưa có bàn phù hợp, người đầu tiên là chủ phòng. Chủ chọn **Thêm máy** ngay tại ghế muốn dành cho máy. Khi có ít nhất hai người và tất cả ghế đã có người đều sẵn sàng, chủ bấm **Bắt đầu**.
 - **Tìm đủ ghế.** Trong **Tìm phòng**, gõ tên bàn, tên trò có dấu hoặc mã sáu số. **Sức chứa** tính cả chủ phòng. **Chỗ trống** chỉ tìm bàn đang chờ có đúng số ghế còn lại. Bàn có một người trong ba ghế hiện khi chọn hai chỗ trống.
 - **Chơi riêng.** Đăng ký thành viên rồi chọn [Tìm phòng](http://127.0.0.1:8785/#rooms) → **Tạo phòng**. Tên và mã phòng giúp tìm bàn. Mã bảo vệ là dãy sáu chữ số riêng, giữ được số 0 ở đầu. Chọn quyền khán giả, thời gian và luật. Chủ sửa cài đặt thì người khác phải sẵn sàng lại.
 - **Mời bạn.** Nhấn **Mời bạn** để gửi đến bạn bè hoặc tạo liên kết riêng. Mỗi vé sử dụng một lần trong 15 phút. Vé đích danh cần đúng người nhận. Vào bằng mã phòng riêng vẫn cần mã bảo vệ. Chia sẻ mạng xã hội bị vô hiệu hóa khi chạy cục bộ.
+- **Mời xem.** Khi bàn đủ ghế hoặc đang chơi và cho phép khán giả, nút **Mời xem** tạo vé chỉ dành cho người xem. Vé vẫn chỉ dùng để xem khi có người vừa rời ghế. Nếu bạn mở hộp mời người chơi rồi ghế cuối bị lấp, trang sẽ báo hết chỗ. Hãy đóng hộp mời và chọn **Mời xem** nếu muốn mời khán giả. Muốn mời người đó vào chơi, đợi đến phòng chờ còn ghế rồi gửi vé mới.
 - **Xem và trò chuyện.** Khách và thành viên vào phòng với tùy chọn khán giả khi chủ cho phép. Khán giả được đọc chat, theo dõi và báo cáo, không thể đi quân hoặc nhắn gợi ý. Trên điện thoại dùng **Chat** và **Về bàn** để chuyển nhanh.
+
+### Hai máy khác nhau
+
+Nếu máy chủ đã cấu hình Tailscale Funnel, dùng `Mo-cho-ban-be.cmd`. Cả hai cùng mở địa chỉ HTTPS có đuôi `:8443/` hiện trên máy chủ. Để chủ động giữ ghế, đăng ký trên trang HTTPS, tạo phòng riêng và gửi mỗi bạn một liên kết. Mời dưới dạng khách bằng **Ghép nhanh** có thể đưa bạn đến một bàn công khai sẵn có. Tài khoản và phòng trên địa chỉ cục bộ thuộc bộ dữ liệu riêng.
+
+Giữ máy chủ có mạng và tránh để máy ngủ. Sau khi chơi xong, kết thúc ván trước khi bấm `Dung-cho-ban-be.cmd`. Xem thêm [hướng dẫn vận hành](Van-hanh.html).
 
 ## Kịch bản trình bày trên lớp
 
@@ -26,6 +33,8 @@ Mở **Mo-Ban-Hoi.cmd** trong thư mục gốc. Trình duyệt sẽ mở [trang 
 Mẹo khi không thấy người thứ hai vào phòng — hai thẻ thường dùng chung cookie. Hãy dùng phiên riêng tư hoặc trình duyệt khác. Khi đang có ghế, chọn **Về bàn** rồi rời phòng đó trước khi tìm bàn mới.
 
 ## Luật bốn trò
+
+Một lượt dùng chung một đồng hồ cho tất cả các bước. Ví dụ, với lượt 30 giây, nếu mất 8 giây để tung xúc xắc ở Phố hội, bạn còn khoảng 22 giây để mua đất, xây, bán và kết thúc lượt. Máy chủ quyết định thời điểm hết giờ. Khi xem lại, thanh trượt đi theo từng thao tác đã ghi.
 
 ### Cờ vua · 2 người
 
@@ -46,15 +55,17 @@ Bộ 105 lá mang bốn chất **Lá, Nắng, Sóng, Đào**, phân biệt bằn
 
 ### Cờ cá ngựa · 2–4 người
 
-Tung 6 để xuất ngựa hoặc đi ngựa đã có trên đường. Tung 6 được thêm lượt. Chọn ngựa sáng trên bàn hoặc nút mang số ngựa. Mỗi người có bốn ngựa, đi qua đường chung 52 ô rồi vào đường về sáu bậc riêng.
+Tung 6 để xuất ngựa hoặc đi ngựa đã có trên đường. Tung và chọn ngựa dùng chung thời gian. Tung 6 được thêm lượt với đồng hồ mới, kể cả khi không đi được ngựa nào. Chọn ngựa sáng trên bàn hoặc nút mang số ngựa. Mỗi người có bốn ngựa, đi qua đường chung 52 ô rồi vào đường về sáu bậc riêng.
 
 Đáp đúng vị trí đối thủ sẽ đá ngựa đó về sân. Nếu bật **Vạch an toàn**, không thể đáp vào ô xuất phát đang có đối thủ. Không được đứng cùng ô với ngựa của mình, trừ đích. Cần vừa đủ số bước để vào đích. Đưa cả bốn ngựa về trước để thắng. Nếu đạt 1.800 lần đổ mà chưa có người thắng, ván hòa.
 
 ### Phố hội · 2–4 người
 
-Bàn gồm 40 ô với địa danh và thẻ sự kiện riêng. Mỗi người khởi đầu có 1.500 xu. Tung hai xúc xắc, đi qua Bến Gió nhận 180 xu. Chạm từng ô để xem tên, giá và tiền thuê. Điện thoại dùng số ô để tiết kiệm chỗ.
+Bàn gồm 40 ô với địa danh và thẻ sự kiện riêng. Mỗi người khởi đầu có 1.500 xu. Tung hai xúc xắc, đi qua Bến Gió nhận 180 xu. Điện thoại dùng số ô để tiết kiệm chỗ.
 
 - Đến lô trống, chọn mua hoặc bỏ qua. Đến đất người khác, máy chủ chuyển tiền thuê. Mở **Sổ đất** để so tài sản, xây tối đa ba tầng mỗi lô và bán lại. Mỗi lượt được xây tối đa sáu lần. Giá thanh lý mỗi tầng hoặc lô bằng 70% giá ban đầu làm tròn xuống.
+- Chạm vào một ô để xem tên, giá, tiền thuê, chủ đất và các quân đang đứng ở đó. Trên màn hình nhỏ, ô có nhiều quân ưu tiên hiển thị các quân.
+- Khi hết giờ, máy chủ xử lý những bước còn bắt buộc như tung, bán tài sản để trả nợ và kết thúc lượt. Máy chủ bỏ qua cơ hội mua đất và không tự trả phí ra trạm cho người hết giờ.
 - Nếu thiếu tiền, bán tầng rồi bán đất để trả nợ. Nếu tổng giá thanh lý vẫn thiếu thì phá sản. Thẻ **Tin chợ** và **Quà phố** có thể tăng hoặc giảm tiền. Khi bị tạm giữ, nộp 60 xu trước khi tung hoặc thử tung đôi. Sau hai lần không thành công, lượt tiếp theo tự do.
 - Người cuối cùng chưa phá sản thắng. Hết 8, 12, 18, 25 hoặc 40 vòng thì so tiền mặt cộng giá thanh lý trừ nợ. Các bên cùng đứng đầu hòa. Xu trong ván không đổi ra tiền.
 

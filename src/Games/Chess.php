@@ -141,6 +141,10 @@ final class Chess {
         $all=array_merge($pieces[0]??[],$pieces[1]??[]);
         if($side!==null){
             if(empty($pieces[$side]))return true;
+            // Khi bên kia hết giờ, chỉ xét khả năng chiếu hết của bên còn giờ.
+            // Tượng cùng màu ô không thể chiếu hết nếu chỉ còn vua, xe, hậu và các tượng cùng màu ô.
+            if(!array_diff($pieces[$side],['b']) && count(array_unique($bishops))===1
+                && !array_intersect($all,['p','n']))return true;
             if($pieces[$side]===['n'] && !array_diff($pieces[1-$side]??[],['q']))return true;
         }
         return !$all || ($all===['n']) || (count($bishops)===count($all) && count(array_unique($bishops))===1);

@@ -1,0 +1,174 @@
+{
+  "started": "2026-12-17T18:54:03.637Z",
+  "target": "http://127.0.0.1:8795",
+  "mail": "preview",
+  "checks": [
+    {
+      "file": "chess.php",
+      "ok": true,
+      "ms": 2545,
+      "results": [
+        "Đạt • Hết giờ khi bên còn giờ chỉ có tượng đối đầu xe",
+        "Đạt • Hết giờ khi bên còn giờ chỉ có tượng đối đầu hậu",
+        "Đạt • Đối phương còn tốt có thể chặn đường thoát của vua",
+        "Đạt • Hai tượng khác màu ô đủ lực chiếu hết",
+        "Đạt • Cây nước đi vị trí đầu tới độ sâu 4",
+        "Đạt • Thế Kiwipete có 97.862 nhánh ở độ sâu 3",
+        "Đạt • Cây tàn cuộc xe tốt",
+        "Đạt • Chiếu hết",
+        "Đạt • Lặp thế ba lần",
+        "Đạt • Nhập thành hai phía",
+        "Đạt • Không nhập thành qua ô bị chiếu",
+        "Đạt • Không được bắt qua đường làm lộ vua",
+        "Đạt • Bắt tốt qua đường",
+        "Đạt • Phong cấp q",
+        "Đạt • Phong cấp r",
+        "Đạt • Phong cấp b",
+        "Đạt • Phong cấp n",
+        "Đạt • Hết nước không bị chiếu",
+        "Đạt • 50 nước",
+        "Đạt • Thiếu lực",
+        "Đạt • Chấp nhận hòa"
+      ]
+    },
+    {
+      "file": "games.php",
+      "ok": true,
+      "ms": 1454,
+      "results": [
+        "Đạt • Bộ bài 105 lá, 6 người",
+        "Đạt • Bão +4 bị chặn khi có lá cùng màu",
+        "Đạt • Đổi màu cần chọn chất",
+        "Đạt • Đổi màu",
+        "Đạt • Đảo chiều hai người và phạt quên báo",
+        "Đạt • Báo lá cuối và phạt rút bốn",
+        "Đạt • Chấm điểm theo lá còn lại",
+        "Đạt • Giữ lá trên cùng khi xào lại",
+        "Đạt • Khán giả không nhìn thấy lá riêng",
+        "Đạt • Không xuất ngựa với 5",
+        "Đạt • Đổ sáu xuất quân và thêm lượt",
+        "Đạt • Đá đối thủ",
+        "Đạt • Vạch an toàn",
+        "Đạt • Không vượt đích",
+        "Đạt • Đúng đích đủ bốn ngựa",
+        "Đạt • Rút khỏi bàn ba người trả quân và điểm, không giữ lượt",
+        "Đạt • Bốn mươi ô và ngăn mua trước khi đến",
+        "Đạt • Máy chủ định giá đất",
+        "Đạt • Giới hạn xây ba tầng",
+        "Đạt • Bán lại với giá 70%",
+        "Đạt • Chuyển tiền thuê theo tầng",
+        "Đạt • Yêu cầu bán tài sản trả nợ",
+        "Đạt • Tất toán khoản nợ",
+        "Đạt • Tạm giữ",
+        "Đạt • Phá sản",
+        "Đạt • Số trùng cả chất và giá trị cho thêm lượt",
+        "Đạt • Mưa +2 bỏ qua ghế đã rời rồi phạt đúng người kế",
+        "Đạt • Xoay đổi chiều khi còn ba người",
+        "Đạt • Hết bài để rút đủ một vòng, bỏ qua ghế đã rời",
+        "Đạt • Không đè quân mình, được rẽ vào đường về riêng",
+        "Đạt • Vào đường về không đá quân ở đường chung",
+        "Đạt • Đá quân qua mốc cuối đường chung và sang vòng mới",
+        "Đạt • Phá sản trả đúng tiền mặt và giá thanh lý, bỏ quyền sở hữu",
+        "Đạt • Hết vòng, hai người còn chơi đồng tài sản cùng hòa",
+        "Đạt • Vượt Bến Gió nhận 180 xu trước khi xử lý ô đến",
+        "Đạt • Trả phí ra trạm đúng một lần, vẫn cần tung",
+        "Đạt • 60 ván BanHoi\\Games\\Colors · 2593 lệnh đến khi kết thúc",
+        "Đạt • 60 ván BanHoi\\Games\\Ludo · 30908 lệnh đến khi kết thúc",
+        "Đạt • 60 ván BanHoi\\Games\\Town · 9888 lệnh đến khi kết thúc"
+      ]
+    },
+    {
+      "file": "auth.mjs",
+      "ok": true,
+      "ms": 4531,
+      "results": [
+        "Đạt • khách, nâng cấp, kiểm tra đầu vào, CSRF, phiên, email một lần, hồ sơ, tùy chọn, thu hồi mật khẩu, xóa tài khoản và giới hạn đăng nhập."
+      ]
+    },
+    {
+      "file": "rooms.mjs",
+      "ok": true,
+      "ms": 3995,
+      "results": [
+        "Đạt • 6/6 tranh ghế cuối, mã 6 số, vé một lần, khán giả, phân quyền, đổi luật, chuyển chủ và ghép nhanh đồng thời.",
+        "Đạt • chọn ghế máy, từ chối ghế bận hoặc ngoài sức chứa và chặn mời khi đã đủ người, không nhận khán giả.",
+        "Đạt • vé xem chỉ dùng một lần để xem, kể cả khi có ghế trống. Người được mời chơi có thể chọn xem.",
+        "Đạt • tìm tiếng Việt, mã sáu số, quản trị, ký tự đặc biệt, lọc ghế trống, phân biệt 0 với ô trống, vào trùng và chặn vào bàn đang chơi.",
+        "Đạt • 11 bàn trên hai trang, kiểm tra đủ 1–5 chỗ trống, bàn 6 ghế cập nhật khi vào và rời.",
+        "Đạt • 120 lần đọc trang chủ qua 12 chu kỳ vào và rời ghế cuối. Khớp 60 lần bàn đầy và 60 lần bàn mở."
+      ]
+    },
+    {
+      "file": "play.mjs",
+      "ok": true,
+      "ms": 51276,
+      "results": [
+        "Đạt • xác thực lượt, lệnh trùng và cũ, WebSocket, chiếu hết, lưu ván và phát lại.",
+        "Đạt • che bài từng ghế, khán giả và phát lại.",
+        "Đạt • máy chủ bỏ qua giá trị xúc xắc và ví tiền từ máy khách.",
+        "Đạt • ghép hạng, biến động Elo và bảng tuần, tháng, mọi thời đại.",
+        "Đạt • bot đi và WebSocket báo phiên bản kế.",
+        "Đạt • rút tự động sau 15178 ms.",
+        "Đạt • Phố hội giữ hạn khi tung, chênh 0 ms",
+        "Đạt • Mua đất không cộng thêm giờ",
+        "Đạt • Xây tầng không cộng thêm giờ",
+        "Đạt • Bán tầng không cộng thêm giờ",
+        "Đạt • Người kế có đồng hồ mới",
+        "Đạt • Cá ngựa giữ hạn khi chọn quân, chênh 0 ms",
+        "Đạt • Thêm lượt sau khi đổ sáu có đồng hồ mới",
+        "Đạt • Hết giờ chọn ngựa, máy xuất quân rồi trả lượt thưởng",
+        "Đạt • Xin và từ chối hòa không dừng đồng hồ",
+        "Đạt • Phố hội tự tung và khép lượt hết giờ, không chờ thêm lượt thứ hai"
+      ]
+    },
+    {
+      "file": "renewal.mjs",
+      "ok": true,
+      "ms": 2178,
+      "results": [
+        "Đạt • đổi kết nối khi gói cũ còn trên đường, nhận đủ 6 nước và 1 kết quả từ máy chủ."
+      ]
+    },
+    {
+      "file": "presence.mjs",
+      "ok": true,
+      "ms": 74453,
+      "results": [
+        "Đạt • ngắt kết nối, máy đi thay sau 31718 ms, trả quyền sau 725 ms, hai bên tiếp tục ván.",
+        "Đạt • rời sau khi bị loại, chuyển chủ, ngồi bàn mới trong khi bàn cũ kết thúc, bảo toàn lịch sử.",
+        "Đạt • hủy hàng chờ, ván hạng không dùng máy, sau 31748 ms xử thua đúng người, cộng trừ Elo và mở huy hiệu."
+      ]
+    },
+    {
+      "file": "mail.mjs",
+      "ok": true,
+      "ms": 10186,
+      "results": [
+        "Đạt • địa chỉ chỉ đổi khi xác nhận, dùng liên kết một lần, chặn bật thư trước xác thực.",
+        "Đạt • thư mời đúng người, thoát ký tự HTML, tắt lời mời, hủy bản tin một lần, đối chiếu số thư HTML và EML.",
+        "Đạt • xoay phiên, từ chối mã đã dùng, thu hồi chuỗi phiên khi mã cũ được phát lại muộn."
+      ]
+    },
+    {
+      "file": "community.mjs",
+      "ok": true,
+      "ms": 1930,
+      "results": [
+        "Đạt • khán giả báo cáo được tin tại bàn, không gửi được gợi ý hoặc báo cáo tin riêng của người khác, không báo cáo lại tin đã ẩn.",
+        "Đạt • bạn bè, chat riêng, lọc từ, báo cáo, ẩn tin, đánh giá, phản hồi, thích, mời đích danh, chặn, hủy ván.",
+        "Đạt • quyền quản trị, khóa và mở, nâng và hạ quyền, bật tắt trò, thông báo, số liệu 14 ngày và nhật ký."
+      ]
+    },
+    {
+      "file": "oauth.php",
+      "ok": true,
+      "ms": 1491,
+      "results": [
+        "Đạt • Google và Facebook mô phỏng, tắt mặc định, phiên, state một lần, PKCE, xác minh ứng dụng, đăng ký, liên kết lại và thu hồi. Không có HTTP ra ngoài."
+      ]
+    }
+  ],
+  "ok": true,
+  "syntax": 53,
+  "ended": "2026-12-17T18:56:43.402Z"
+}

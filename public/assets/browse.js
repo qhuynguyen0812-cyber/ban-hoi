@@ -145,13 +145,13 @@ export function playOptions(slug='',mode=''){
  ${submit('Tiếp tục','arrow-right')}<div class="actions center">${action('code','Nhập mã phòng','hash','plain')}${action('create','Tạo phòng','plus','plain')}</div></form>`)
 }
 export function enterRoom(code='',access='ask',watch=false,token=''){
- const pin=!token && access!=='public',prompt=access==='ask'
- modal(token?'Bạn được mời vào bàn':watch?'Xem ván đấu':'Vào phòng',`<form class="stack" data-form="join">
+ const pin=!token && access!=='public',prompt=access==='ask',viewOnly=token && route()[2]==='watch'
+ modal(watch?'Xem ván đấu':token?'Bạn được mời vào bàn':'Vào phòng',`<form class="stack" data-form="join">
  ${field('code','Mã phòng',code,'required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 chữ số" '+(code?'readonly':''))}
  ${pin?field('pin',prompt?'Mã bảo vệ (nếu có)':access==='pin'?'Mật khẩu phòng':'Mã mời','','inputmode="numeric" maxlength="6" pattern="[0-9]{6}" '+(prompt?'':'required'),'password'):''}
  ${token?`<input type="hidden" name="token" value="${h(token)}"><p class="hint">Liên kết dùng một lần. Với lời mời đích danh, hãy đăng nhập đúng tài khoản trước khi vào.</p>`:''}
  ${!state.user?field('name','Tên khách (tùy chọn)','','maxlength="32"')+action('login','Đăng nhập bằng tài khoản','user-round','plain'):''}
- ${toggle('watch','Vào xem với tư cách khán giả',watch)}${submit('Vào phòng','door-open')}</form>`)
+ ${viewOnly?'<input type="hidden" name="watch" value="1"><p>Vé này chỉ dành cho khán giả. Bạn có thể xem ván đấu và đọc trò chuyện.</p>':toggle('watch','Vào xem với tư cách khán giả',watch)}${submit(viewOnly?'Vào xem':'Vào phòng',viewOnly?'eye':'door-open')}</form>`)
 }
 export function guide(name){
  const guide=name==='guide',terms=name==='terms'

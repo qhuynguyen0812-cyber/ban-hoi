@@ -1,0 +1,1506 @@
+{
+  "engines": {
+    "chrome": {
+      "chess": {
+        "engine": "chrome",
+        "version": "159.0.8154.59",
+        "checks": [
+          "Bắt tốt qua đường và xóa đúng tốt đối thủ",
+          "Nhập thành đưa đồng thời cả vua và xe tới ô mới",
+          "Phong mã khi bắt xe, chọn một trong bốn quân",
+          "Tự hòa khi cùng thế cờ xuất hiện lần thứ ba"
+        ],
+        "issues": []
+      },
+      "invites": {
+        "engine": "chrome",
+        "version": "159.0.8154.59",
+        "full": 409,
+        "freed": 200,
+        "onlyWatch": true,
+        "empty": 1,
+        "issues": []
+      },
+      "edges": {
+        "checks": [
+          "Mời người chơi vào bàn đang chờ",
+          "Bấm ghế 4 thì máy ngồi đúng ghế 4, để trống ghế 3",
+          "Phòng chờ với hai tên dài ở 320 px",
+          "Tiêu đề chat và nút về bàn ở cùng một dòng trên màn 320 px",
+          "Lời mời trong ván chỉ cho phép xem",
+          "Khán giả không thấy bài, không điều khiển hay nhắn gợi ý",
+          "Bàn bài với tên dài ở 320 px []",
+          "Bàn bài với tên dài ở 360 px []",
+          "Bàn bài với tên dài ở 390 px []",
+          "Bàn bài với tên dài ở 568 px []",
+          "Bàn bài với tên dài ở 768 px []",
+          "Bàn bài với tên dài ở 820 px []",
+          "Bàn bài với tên dài ở 1024 px []",
+          "Bàn bài với tên dài ở 1366 px []"
+        ],
+        "issues": []
+      },
+      "navigation": {
+        "browser": "chrome",
+        "initial": 268,
+        "legal": 1,
+        "issues": []
+      },
+      "layout": {
+        "engine": "chrome",
+        "version": "159.0.8154.59",
+        "widths": [
+          320,
+          360,
+          390,
+          412,
+          620,
+          768,
+          800,
+          851,
+          980,
+          1024,
+          1200,
+          1440
+        ],
+        "pages": 8,
+        "boards": 4,
+        "navChecks": 38,
+        "issues": []
+      },
+      "lot": {
+        "engine": "chrome",
+        "checks": 1600,
+        "issues": []
+      }
+    },
+    "msedge": {
+      "chess": {
+        "engine": "msedge",
+        "version": "159.0.4402.55",
+        "checks": [
+          "Bắt tốt qua đường và xóa đúng tốt đối thủ",
+          "Nhập thành đưa đồng thời cả vua và xe tới ô mới",
+          "Phong mã khi bắt xe, chọn một trong bốn quân",
+          "Tự hòa khi cùng thế cờ xuất hiện lần thứ ba"
+        ],
+        "issues": []
+      },
+      "invites": {
+        "engine": "msedge",
+        "version": "159.0.4402.55",
+        "full": 409,
+        "freed": 200,
+        "onlyWatch": true,
+        "empty": 1,
+        "issues": []
+      },
+      "edges": {
+        "checks": [
+          "Mời người chơi vào bàn đang chờ",
+          "Bấm ghế 4 thì máy ngồi đúng ghế 4, để trống ghế 3",
+          "Phòng chờ với hai tên dài ở 320 px",
+          "Tiêu đề chat và nút về bàn ở cùng một dòng trên màn 320 px",
+          "Lời mời trong ván chỉ cho phép xem",
+          "Khán giả không thấy bài, không điều khiển hay nhắn gợi ý",
+          "Bàn bài với tên dài ở 320 px []",
+          "Bàn bài với tên dài ở 360 px []",
+          "Bàn bài với tên dài ở 390 px []",
+          "Bàn bài với tên dài ở 568 px []",
+          "Bàn bài với tên dài ở 768 px []",
+          "Bàn bài với tên dài ở 820 px []",
+          "Bàn bài với tên dài ở 1024 px []",
+          "Bàn bài với tên dài ở 1366 px []"
+        ],
+        "issues": []
+      },
+      "navigation": {
+        "browser": "msedge",
+        "initial": 270,
+        "legal": 1,
+        "issues": []
+      },
+      "layout": {
+        "engine": "msedge",
+        "version": "159.0.4402.55",
+        "widths": [
+          320,
+          360,
+          390,
+          412,
+          620,
+          768,
+          800,
+          851,
+          980,
+          1024,
+          1200,
+          1440
+        ],
+        "pages": 8,
+        "boards": 4,
+        "navChecks": 38,
+        "issues": []
+      },
+      "lot": {
+        "engine": "msedge",
+        "checks": 1600,
+        "issues": []
+      }
+    },
+    "firefox": {
+      "chess": {
+        "engine": "firefox",
+        "version": "119.0",
+        "checks": [
+          "Bắt tốt qua đường và xóa đúng tốt đối thủ",
+          "Nhập thành đưa đồng thời cả vua và xe tới ô mới",
+          "Phong mã khi bắt xe, chọn một trong bốn quân",
+          "Tự hòa khi cùng thế cờ xuất hiện lần thứ ba"
+        ],
+        "issues": []
+      },
+      "invites": {
+        "engine": "firefox",
+        "version": "119.0",
+        "full": 409,
+        "freed": 200,
+        "onlyWatch": true,
+        "empty": 1,
+        "issues": []
+      },
+      "edges": {
+        "checks": [
+          "Mời người chơi vào bàn đang chờ",
+          "Bấm ghế 4 thì máy ngồi đúng ghế 4, để trống ghế 3",
+          "Phòng chờ với hai tên dài ở 320 px",
+          "Tiêu đề chat và nút về bàn ở cùng một dòng trên màn 320 px",
+          "Lời mời trong ván chỉ cho phép xem",
+          "Khán giả không thấy bài, không điều khiển hay nhắn gợi ý",
+          "Bàn bài với tên dài ở 320 px []",
+          "Bàn bài với tên dài ở 360 px []",
+          "Bàn bài với tên dài ở 390 px []",
+          "Bàn bài với tên dài ở 568 px []",
+          "Bàn bài với tên dài ở 768 px []",
+          "Bàn bài với tên dài ở 820 px []",
+          "Bàn bài với tên dài ở 1024 px []",
+          "Bàn bài với tên dài ở 1366 px []"
+        ],
+        "issues": []
+      },
+      "navigation": {
+        "browser": "firefox",
+        "initial": 272,
+        "legal": 1,
+        "issues": []
+      },
+      "layout": {
+        "engine": "firefox",
+        "version": "119.0",
+        "widths": [
+          320,
+          360,
+          390,
+          412,
+          620,
+          768,
+          800,
+          851,
+          980,
+          1024,
+          1200,
+          1440
+        ],
+        "pages": 8,
+        "boards": 4,
+        "navChecks": 38,
+        "issues": []
+      },
+      "lot": {
+        "engine": "firefox",
+        "checks": 1600,
+        "issues": []
+      }
+    },
+    "webkit": {
+      "chess": {
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          "Bắt tốt qua đường và xóa đúng tốt đối thủ",
+          "Nhập thành đưa đồng thời cả vua và xe tới ô mới",
+          "Phong mã khi bắt xe, chọn một trong bốn quân",
+          "Tự hòa khi cùng thế cờ xuất hiện lần thứ ba"
+        ],
+        "issues": []
+      },
+      "invites": {
+        "engine": "webkit",
+        "version": "17.4",
+        "full": 409,
+        "freed": 200,
+        "onlyWatch": true,
+        "empty": 1,
+        "issues": []
+      },
+      "edges": {
+        "checks": [
+          "Mời người chơi vào bàn đang chờ",
+          "Bấm ghế 4 thì máy ngồi đúng ghế 4, để trống ghế 3",
+          "Phòng chờ với hai tên dài ở 320 px",
+          "Tiêu đề chat và nút về bàn ở cùng một dòng trên màn 320 px",
+          "Lời mời trong ván chỉ cho phép xem",
+          "Khán giả không thấy bài, không điều khiển hay nhắn gợi ý",
+          "Bàn bài với tên dài ở 320 px []",
+          "Bàn bài với tên dài ở 360 px []",
+          "Bàn bài với tên dài ở 390 px []",
+          "Bàn bài với tên dài ở 568 px []",
+          "Bàn bài với tên dài ở 768 px []",
+          "Bàn bài với tên dài ở 820 px []",
+          "Bàn bài với tên dài ở 1024 px []",
+          "Bàn bài với tên dài ở 1366 px []"
+        ],
+        "issues": []
+      },
+      "navigation": {
+        "browser": "webkit",
+        "initial": 274,
+        "legal": 1,
+        "issues": []
+      },
+      "layout": {
+        "engine": "webkit",
+        "version": "17.4",
+        "widths": [
+          320,
+          360,
+          390,
+          412,
+          620,
+          768,
+          800,
+          851,
+          980,
+          1024,
+          1200,
+          1440
+        ],
+        "pages": 8,
+        "boards": 4,
+        "navChecks": 38,
+        "issues": []
+      },
+      "lot": {
+        "engine": "webkit",
+        "checks": 1600,
+        "issues": []
+      }
+    }
+  },
+  "multi": {
+    "checks": [
+      "Tài khoản, hồ sơ, hiển thị an toàn và tùy chọn sau tải lại",
+      "Gợi ý tìm kiếm, kết bạn, tin riêng và biểu cảm đồng bộ",
+      "Phòng riêng, liên kết mời, mã sáu số, chat và khán giả",
+      "Hai trình duyệt chơi đến chiếu hết, tải lại giữa ván, người xem thấy kết quả",
+      "Chơi lại, xin hòa, đồng ý, rời và đóng phòng",
+      "Ghép hạng thời gian thực và cộng trừ Elo",
+      "Đánh giá, thích và trả lời",
+      "Báo lỗi, quản trị trả lời, biểu đồ 14 ngày và thông báo"
+    ],
+    "issues": [],
+    "versions": {
+      "chromium0": "159.0.8154.59",
+      "chromium1": "159.0.4402.55",
+      "firefox2": "119.0"
+    }
+  },
+  "network": {
+    "checks": [
+      "Khách đăng ký khi đang giữ ghế, thẻ thứ hai cập nhật đúng tài khoản và phòng",
+      "Liên kết mời mở trong phiên riêng, xóa vé khỏi thanh địa chỉ, OAuth và chia sẻ ra ngoài tắt",
+      "Hai thẻ làm mới đồng thời chỉ xoay mã một lần và tiếp tục ván",
+      "Đọc lại một lần khi rớt kết nối, không lặp lỗi 403 hoặc tự gửi lại nước đi",
+      "Trở lại sau mất mạng, đồng bộ cả nước đi lẫn chat, tải lại vẫn ngồi đúng ghế",
+      "Ván hòa khi khách mất mạng, kết nối lại thấy đúng kết quả và trở về phòng chờ",
+      "Khán giả mất mạng lúc hòa vẫn thấy kết quả khi trở lại, không có quyền xem lại",
+      "Đăng xuất ở một thẻ kết thúc phiên hiển thị ở thẻ còn lại"
+    ],
+    "browser": "Chrome 159.0.8154.59",
+    "recoveryMs": 859,
+    "externalRequests": 0,
+    "issues": [],
+    "httpAttempts": {
+      "room": 2,
+      "replay": 2,
+      "summary": 2,
+      "denied": 1,
+      "write": 1
+    }
+  },
+  "install": {
+    "profile": "qa",
+    "versions": [
+      "159.0.8154.59",
+      "159.0.4402.55"
+    ],
+    "checks": [
+      "Bốn trò, PHP, MySQL và Socket.IO sẵn sàng",
+      "Đăng ký, thư chào HTML và EML, xác thực và mở tùy chọn nhận thư",
+      "Quên mật khẩu, mở nút trong thư thử và đăng nhập bằng mật khẩu mới",
+      "Thành viên và khách vào bằng mã phòng, sẵn sàng và cùng thấy chiếu hết sau 4 lượt",
+      "Đóng phòng, lưu lịch sử và mở bảng quản trị riêng"
+    ],
+    "externalRequests": 0,
+    "issues": [],
+    "mail": "preview"
+  },
+  "spec": {
+    "at": "2026-12-17T18:54:02.386261+00:00",
+    "checks": [
+      "Trang chủ khi trống có tìm kiếm, bốn trò và danh sách phòng",
+      "Khách mở đủ bốn trang trò chơi, tải ảnh và xem đủ thông tin danh mục",
+      "Mật khẩu bcrypt và mã khôi phục lưu dạng băm, hạn 30 phút. Quá hạn trả 410",
+      "Chặn khách tạo tùy chỉnh, đánh giá, đấu hạng và từ chối sức chứa vượt mức của trò",
+      "Tìm theo tên bàn, trò, sức chứa, trạng thái và quyền vào. Chủ đã chiếm một ghế",
+      "Thanh điều hướng luôn có Tạo phòng dù danh sách trống hoặc có bàn",
+      "Gợi ý tìm thấy trò, phòng và người có tên hiển thị tiếng Việt",
+      "Bàn 1/3 còn 2 chỗ xuất hiện với sức chứa 3 và biến mất khi lọc 2",
+      "Chọn 2 chỗ trống thấy đúng bàn 1/3 sau cả khi tải lại",
+      "Vé mời lưu băm, hạn 15 phút. Vé đã hết hạn trả 403",
+      "Khách có tên tạm vào ngay, nhắn tin được, gửi yêu cầu ba lần vẫn chỉ một ghế",
+      "Chặn người không phải chủ đóng hoặc sửa bàn, chặn người ngoài gửi tin",
+      "Phòng đầy 2/2 vô hiệu vé cũ, chặn người mới và báo rõ khi không nhận khán giả",
+      "Rời trước ván sẽ trả ghế và đưa phòng từ đầy về đang chờ",
+      "Phòng đã đóng không xuất hiện trong kết quả và từ chối mã cũ",
+      "Thẻ trò và danh sách khớp số bàn chờ khi tạo, đủ người, trả ghế và đóng phòng"
+    ],
+    "observations": {
+      "openLudo": [
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "createIfEmpty": 1,
+      "resetRemainingSeconds": 1798,
+      "activeFilters": [
+        "q",
+        "game",
+        "players",
+        "free",
+        "state",
+        "access"
+      ],
+      "createFields": [
+        "name",
+        "game",
+        "capacity",
+        "seconds",
+        "clock",
+        "access",
+        "spectators"
+      ],
+      "createIfWaiting": 1,
+      "desktopNav": [
+        "Trang chủ",
+        "Trò chơi",
+        "Tạo phòng",
+        "Tìm phòng",
+        "Xếp hạng"
+      ],
+      "capacity3free2foundForPlayers2": false,
+      "inviteRemainingSeconds": 899
+    },
+    "issues": []
+  },
+  "scans": [
+    {
+      "page": "home",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 23,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".hero-kicker",
+            "h1",
+            "em",
+            ".hero-copy > p",
+            ".sun",
+            ".ghost",
+            "#stats > span:nth-child(1)",
+            "span:nth-child(1) > b",
+            "#stats > span:nth-child(2)",
+            "span:nth-child(2) > b",
+            "a[aria-label=\"Xem Cờ vua\"] > span",
+            "a[aria-label=\"Xem Sắc màu\"] > span",
+            "a[aria-label=\"Xem Cờ cá ngựa\"] > span",
+            "a[aria-label=\"Xem Phố hội\"] > span"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "home",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 20,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".hero-kicker",
+            "h1",
+            "em",
+            ".hero-copy > p",
+            ".sun",
+            ".ghost",
+            "#stats > span:nth-child(1)",
+            "span:nth-child(1) > b",
+            "#stats > span:nth-child(2)",
+            "span:nth-child(2) > b",
+            "a[aria-label=\"Xem Cờ vua\"] > span",
+            "a[aria-label=\"Xem Sắc màu\"] > span",
+            "a[aria-label=\"Xem Cờ cá ngựa\"] > span",
+            "a[aria-label=\"Xem Phố hội\"] > span"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "rooms",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 24,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "select[name=\"game\"]",
+            "select[name=\"players\"]",
+            "select[name=\"free\"]",
+            "select[name=\"state\"]",
+            "select[name=\"access\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "rooms",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 23,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "select[name=\"game\"]",
+            "select[name=\"players\"]",
+            "select[name=\"free\"]",
+            "select[name=\"state\"]",
+            "select[name=\"access\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "games",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 24,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "select[name=\"players\"]",
+            "select[name=\"level\"]",
+            "select[name=\"duration\"]",
+            "a[aria-label=\"Xem Cờ vua\"] > span",
+            "a[aria-label=\"Xem Sắc màu\"] > span",
+            "a[aria-label=\"Xem Cờ cá ngựa\"] > span",
+            "a[aria-label=\"Xem Phố hội\"] > span"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "games",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 23,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "select[name=\"players\"]",
+            "select[name=\"level\"]",
+            "select[name=\"duration\"]",
+            "a[aria-label=\"Xem Cờ vua\"] > span",
+            "a[aria-label=\"Xem Sắc màu\"] > span",
+            "a[aria-label=\"Xem Cờ cá ngựa\"] > span",
+            "a[aria-label=\"Xem Phố hội\"] > span"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "game/pho",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 23,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "game/pho",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 20,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "ranking",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 24,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "select[name=\"game\"]",
+            "select[name=\"period\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "ranking",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 22,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "select[name=\"game\"]",
+            "select[name=\"period\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "search",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 24,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "a[aria-label=\"Xem Cờ vua\"] > span",
+            "a[aria-label=\"Xem Sắc màu\"] > span",
+            "a[aria-label=\"Xem Cờ cá ngựa\"] > span",
+            "a[aria-label=\"Xem Phố hội\"] > span"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "search",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 23,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "a[aria-label=\"Xem Cờ vua\"] > span",
+            "a[aria-label=\"Xem Sắc màu\"] > span",
+            "a[aria-label=\"Xem Cờ cá ngựa\"] > span",
+            "a[aria-label=\"Xem Phố hội\"] > span"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "guide",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 25,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "guide",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 22,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "contact",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 23,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "contact",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 20,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "login",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 15,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".field:nth-child(1) > span",
+            "input[name=\"username\"]",
+            ".field:nth-child(2) > span",
+            "input[type=\"password\"]",
+            "button[type=\"submit\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "login",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 15,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            "input[type=\"password\"]",
+            "button[data-action=\"forgot\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "register",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 15,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".stack > p",
+            ".field:nth-child(2) > span",
+            "input[name=\"username\"]",
+            ".field:nth-child(3) > span",
+            "input[type=\"email\"]",
+            ".field:nth-child(4) > span",
+            "input[name=\"password\"]",
+            ".field:nth-child(5) > span"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "register",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 15,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".stack > p",
+            ".field:nth-child(4) > span",
+            "input[name=\"password\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "play-options",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 17,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".chosen > span",
+            "label:nth-child(2) > span",
+            "label:nth-child(3) > span",
+            ".pick-games > label:nth-child(4) > span",
+            ".chosen > .grow > strong",
+            ".chosen > .grow > small",
+            "label:nth-child(2) > .grow > strong",
+            "label:nth-child(2) > .grow > small",
+            "label:nth-child(3) > .grow > strong",
+            "label:nth-child(3) > .grow > small",
+            "#capacity > .field > span",
+            "select",
+            ".stack > .field > span",
+            ".form-control",
+            "button[type=\"submit\"]",
+            "button[data-action=\"code\"]",
+            ".plain[data-action=\"create\"][type=\"button\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "play-options",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 17,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".chosen > span",
+            "label:nth-child(2) > span",
+            "label:nth-child(3) > span",
+            ".pick-games > label:nth-child(4) > span",
+            ".chosen > .grow > strong",
+            ".chosen > .grow > small",
+            "label:nth-child(2) > .grow > strong",
+            "label:nth-child(2) > .grow > small",
+            "label:nth-child(3) > .grow > strong",
+            "label:nth-child(3) > .grow > small",
+            "#capacity > .field > span",
+            "select",
+            ".stack > .field > span",
+            ".form-control",
+            "button[type=\"submit\"]",
+            "button[data-action=\"code\"]",
+            ".plain[data-action=\"create\"][type=\"button\"]"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "pho",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 27,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".town-center > small",
+            ".town-center > h2",
+            ".town-center > p"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "pho",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 27,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".town-center > small",
+            ".town-center > h2",
+            ".town-center > p"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "chess",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 26,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "chess",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 26,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "sac",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 27,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".deck > b",
+            ".deck > small",
+            ".active-suit > small",
+            "div[title=\"7 · Sóng\"] > b",
+            "div[title=\"7 · Sóng\"] > small",
+            ".centered",
+            ".suit-wild > small"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "sac",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 27,
+      "review": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            ".deck > b",
+            ".deck > small",
+            ".active-suit > small",
+            "div[title=\"7 · Sóng\"] > b",
+            "div[title=\"7 · Sóng\"] > small",
+            ".centered",
+            ".suit-wild > small"
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "page": "ludo",
+      "mode": "light",
+      "width": 1366,
+      "version": "4.10.3",
+      "passed": 27,
+      "review": [],
+      "issues": []
+    },
+    {
+      "page": "ludo",
+      "mode": "dark",
+      "width": 360,
+      "version": "4.10.3",
+      "passed": 27,
+      "review": [],
+      "issues": []
+    }
+  ],
+  "contrast": {
+    "light": [
+      {
+        "label": "Số người chơi",
+        "color": "#ed5745",
+        "ratio": 7.22,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#268bdd",
+        "ratio": 6.95,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#109765",
+        "ratio": 7.14,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#ebac26",
+        "ratio": 4.75,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#9b66e3",
+        "ratio": 7.46,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#e062ac",
+        "ratio": 6.75,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#ed5745",
+        "ratio": 5.25,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#ed5745",
+        "ratio": 5.25,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#ed5745",
+        "ratio": 5.25,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#268bdd",
+        "ratio": 5.05,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#268bdd",
+        "ratio": 5.05,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#268bdd",
+        "ratio": 5.05,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#109765",
+        "ratio": 4.89,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#109765",
+        "ratio": 4.89,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#109765",
+        "ratio": 4.89,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#ebac26",
+        "ratio": 9.08,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#ebac26",
+        "ratio": 9.08,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#ebac26",
+        "ratio": 9.08,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "",
+        "ratio": 5.46,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "shade",
+        "ratio": 5.63,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "last",
+        "ratio": 5.14,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "shade last",
+        "ratio": 8.82,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "selected",
+        "ratio": 9.14,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "shade selected",
+        "ratio": 9.14,
+        "ok": true
+      }
+    ],
+    "dark": [
+      {
+        "label": "Số người chơi",
+        "color": "#ed5745",
+        "ratio": 7.22,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#268bdd",
+        "ratio": 6.95,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#109765",
+        "ratio": 7.14,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#ebac26",
+        "ratio": 4.75,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#9b66e3",
+        "ratio": 7.46,
+        "ok": true
+      },
+      {
+        "label": "Số người chơi",
+        "color": "#e062ac",
+        "ratio": 6.75,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#ed5745",
+        "ratio": 5.25,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#ed5745",
+        "ratio": 5.25,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#ed5745",
+        "ratio": 5.25,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#268bdd",
+        "ratio": 5.05,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#268bdd",
+        "ratio": 5.05,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#268bdd",
+        "ratio": 5.05,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#109765",
+        "ratio": 4.89,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#109765",
+        "ratio": 4.89,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#109765",
+        "ratio": 4.89,
+        "ok": true
+      },
+      {
+        "label": "Quân về đích",
+        "color": "#ebac26",
+        "ratio": 9.08,
+        "ok": true
+      },
+      {
+        "label": "Số quân trên đất",
+        "color": "#ebac26",
+        "ratio": 9.08,
+        "ok": true
+      },
+      {
+        "label": "Chủ đất",
+        "color": "#ebac26",
+        "ratio": 9.08,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "",
+        "ratio": 5.46,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "shade",
+        "ratio": 5.63,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "last",
+        "ratio": 5.14,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "shade last",
+        "ratio": 8.82,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "selected",
+        "ratio": 9.14,
+        "ok": true
+      },
+      {
+        "label": "Tọa độ cờ vua",
+        "color": "shade selected",
+        "ratio": 9.14,
+        "ok": true
+      }
+    ]
+  },
+  "touch": {
+    "chrome": {
+      "profile": "qa",
+      "engine": "chrome",
+      "version": "159.0.8154.59",
+      "checks": [
+        {
+          "slug": "chess",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 14,
+          "first": 1,
+          "last": 3,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        },
+        {
+          "slug": "sac",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 12,
+          "first": 1,
+          "last": 3,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        },
+        {
+          "slug": "ludo",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 12,
+          "first": 1,
+          "last": 2,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        },
+        {
+          "slug": "pho",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 14,
+          "first": 1,
+          "last": 2,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        }
+      ],
+      "issues": []
+    },
+    "webkit": {
+      "profile": "qa",
+      "engine": "webkit",
+      "version": "17.4",
+      "checks": [
+        {
+          "slug": "chess",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 14,
+          "first": 1,
+          "last": 3,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        },
+        {
+          "slug": "sac",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 12,
+          "first": 1,
+          "last": 3,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        },
+        {
+          "slug": "ludo",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 12,
+          "first": 1,
+          "last": 2,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        },
+        {
+          "slug": "pho",
+          "sizes": [
+            [
+              360,
+              800
+            ],
+            [
+              800,
+              360
+            ],
+            [
+              320,
+              568
+            ],
+            [
+              568,
+              320
+            ],
+            [
+              390,
+              844
+            ]
+          ],
+          "taps": 14,
+          "first": 1,
+          "last": 2,
+          "chat": true,
+          "reload": true,
+          "closed": true
+        }
+      ],
+      "issues": []
+    }
+  }
+}

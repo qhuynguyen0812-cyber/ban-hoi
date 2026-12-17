@@ -1,0 +1,249 @@
+{
+  "before": {
+    "scenarios": {
+      "guest": [
+        [
+          156,
+          "open"
+        ],
+        [
+          750,
+          "guest"
+        ],
+        [
+          781,
+          "error"
+        ],
+        [
+          797,
+          "join"
+        ],
+        [
+          797,
+          "closed"
+        ],
+        [
+          828,
+          "open"
+        ],
+        [
+          2109,
+          "welcome"
+        ],
+        [
+          2438,
+          "ready"
+        ],
+        [
+          3109,
+          "play"
+        ],
+        [
+          4141,
+          "leave"
+        ]
+      ],
+      "cancel": [
+        [
+          171,
+          "open"
+        ],
+        [
+          1484,
+          "welcome"
+        ]
+      ],
+      "member": [
+        [
+          125,
+          "open"
+        ],
+        [
+          563,
+          "login"
+        ],
+        [
+          766,
+          "error"
+        ],
+        [
+          781,
+          "closed"
+        ],
+        [
+          813,
+          "open"
+        ],
+        [
+          1000,
+          "join"
+        ],
+        [
+          2125,
+          "welcome"
+        ],
+        [
+          2750,
+          "leave"
+        ]
+      ],
+      "home": [
+        [
+          125,
+          "open"
+        ],
+        [
+          609,
+          "guest"
+        ],
+        [
+          671,
+          "error"
+        ],
+        [
+          703,
+          "closed"
+        ],
+        [
+          718,
+          "open"
+        ],
+        [
+          2046,
+          "welcome"
+        ]
+      ]
+    },
+    "issues": [
+      [
+        "guest",
+        "closed before opening"
+      ],
+      [
+        "member",
+        "closed before opening"
+      ],
+      [
+        "home",
+        "closed before opening"
+      ]
+    ],
+    "source": "Đo trên Edge trước khi sửa. Mỗi lần mở kết nối được giữ chậm 1.300 ms. Mốc tính bằng ms kể từ khi tạo trang thử.",
+    "appSHA256": "a2c346fbe68fd3ce0eeb06b3e9fb26a780703e9696cce6ba33c53e3ec0f29454"
+  },
+  "after": {
+    "version": "159.0.4402.55",
+    "minimumDelayMs": 1300,
+    "checks": [
+      "Khách nhận tin nhắn gửi khi đang kết nối, đồng bộ hai nước cờ và thấy kết quả.",
+      "Bỏ qua lời mời và mở trang chủ vẫn nhận kết nối trực tiếp.",
+      "Đăng nhập từ lời mời quay lại đúng phòng, đúng tài khoản.",
+      "Đổi sang khách khi trang chủ vừa mở."
+    ],
+    "scenarios": {
+      "guest": [
+        [
+          125,
+          "open"
+        ],
+        [
+          938,
+          "guest"
+        ],
+        [
+          985,
+          "join"
+        ],
+        [
+          1328,
+          "chatStored"
+        ],
+        [
+          1422,
+          "welcome"
+        ],
+        [
+          1516,
+          "ready"
+        ],
+        [
+          1969,
+          "match"
+        ],
+        [
+          2250,
+          "play"
+        ],
+        [
+          2297,
+          "match"
+        ],
+        [
+          2750,
+          "match"
+        ],
+        [
+          3344,
+          "leave"
+        ]
+      ],
+      "cancel": [
+        [
+          188,
+          "open"
+        ],
+        [
+          391,
+          "home"
+        ],
+        [
+          1469,
+          "welcome"
+        ]
+      ],
+      "member": [
+        [
+          141,
+          "open"
+        ],
+        [
+          562,
+          "login"
+        ],
+        [
+          1016,
+          "join"
+        ],
+        [
+          1437,
+          "welcome"
+        ],
+        [
+          1609,
+          "chat"
+        ],
+        [
+          1953,
+          "leave"
+        ]
+      ],
+      "home": [
+        [
+          140,
+          "open"
+        ],
+        [
+          562,
+          "guest"
+        ],
+        [
+          1453,
+          "welcome"
+        ]
+      ]
+    },
+    "issues": [],
+    "appSHA256": "66046ed1b43c0c0870dae97a419e7f26f3c5d1d8b4e3bbee62a0b7278a3573fe",
+    "source": "Đo lại trên Edge. Vẫn chờ ít nhất 1.300 ms, giữ kênh đến khi thao tác cần thử đã xong. chatStored đánh dấu khi chủ phòng đã thấy tin nhắn gửi đi."
+  }
+}

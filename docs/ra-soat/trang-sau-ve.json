@@ -1,0 +1,133 @@
+{
+  "ok": true,
+  "started": "2026-12-17T18:29:16.891696+00:00",
+  "ended": "2026-12-17T18:34:52.193932+00:00",
+  "smoke": false,
+  "target": "http://127.0.0.1:8795/",
+  "browser": "Chrome 159.0.8154.59",
+  "network": {
+    "offline": false,
+    "latency": 50,
+    "downloadThroughput": 1250000,
+    "uploadThroughput": 250000
+  },
+  "contextsPerBrowser": 60,
+  "timeoutMs": 12000,
+  "cache": false,
+  "cpuThrottle": false,
+  "viewports": {
+    "desktop": [
+      1366,
+      768
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "samples": 360,
+  "definition": "navigationStart đến sau khi có nội dung, ảnh giải mã, font sẵn sàng và 2 khung hình. Phòng chờ cần kết nối Socket.IO.",
+  "results": {
+    "desktop": {
+      "home": {
+        "count": 30,
+        "p50": 713.5,
+        "p95": 917,
+        "max": 920,
+        "under3000": 30,
+        "ok": true
+      },
+      "games": {
+        "count": 30,
+        "p50": 683.0,
+        "p95": 741,
+        "max": 758,
+        "under3000": 30,
+        "ok": true
+      },
+      "rooms": {
+        "count": 30,
+        "p50": 654.5,
+        "p95": 769,
+        "max": 781,
+        "under3000": 30,
+        "ok": true
+      },
+      "ranking": {
+        "count": 30,
+        "p50": 672.0,
+        "p95": 808,
+        "max": 865,
+        "under3000": 30,
+        "ok": true
+      },
+      "game/chess": {
+        "count": 30,
+        "p50": 671.5,
+        "p95": 747,
+        "max": 747,
+        "under3000": 30,
+        "ok": true
+      },
+      "lobby": {
+        "count": 30,
+        "p50": 673.0,
+        "p95": 737,
+        "max": 740,
+        "under3000": 30,
+        "ok": true
+      }
+    },
+    "mobile": {
+      "home": {
+        "count": 30,
+        "p50": 707.0,
+        "p95": 772,
+        "max": 829,
+        "under3000": 30,
+        "ok": true
+      },
+      "games": {
+        "count": 30,
+        "p50": 680.5,
+        "p95": 739,
+        "max": 756,
+        "under3000": 30,
+        "ok": true
+      },
+      "rooms": {
+        "count": 30,
+        "p50": 658.5,
+        "p95": 745,
+        "max": 745,
+        "under3000": 30,
+        "ok": true
+      },
+      "ranking": {
+        "count": 30,
+        "p50": 680.5,
+        "p95": 800,
+        "max": 808,
+        "under3000": 30,
+        "ok": true
+      },
+      "game/chess": {
+        "count": 30,
+        "p50": 673.5,
+        "p95": 761,
+        "max": 772,
+        "under3000": 30,
+        "ok": true
+      },
+      "lobby": {
+        "count": 30,
+        "p50": 676.5,
+        "p95": 802,
+        "max": 824,
+        "under3000": 30,
+        "ok": true
+      }
+    }
+  },
+  "errors": []
+}
