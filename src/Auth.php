@@ -212,7 +212,7 @@ final class Auth {
                 query('UPDATE users SET display_name=?,avatar_url=?,bio=?,country=?,experience=? WHERE id=?',[$name,$avatar,$bio,$country?:null,$experience?:null,$id]);
                 query('DELETE f FROM user_favorites f JOIN games g ON g.id=f.game_id WHERE user_id=? AND g.enabled=1',[$id]);
                 foreach($favorites as $slug){
-                    demand(is_string($slug));
+                    $slug=gameSlug($slug);
                     $gameId=val('SELECT id FROM games WHERE slug=? AND enabled=1',[$slug]);
                     demand($gameId,'Trò yêu thích không hợp lệ.');
                     query('INSERT IGNORE INTO user_favorites(user_id,game_id) VALUES (?,?)',[$id,$gameId]);

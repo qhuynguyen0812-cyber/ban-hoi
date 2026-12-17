@@ -18,11 +18,14 @@ final class Admin {
             return compact('stats','days','mailMode');
         }
         [$size,$skip,$page]=pageArgs($a,15);
-        $q=pattern(field($a,'q',0,80,''));
+        $term=field($a,'q',0,80,'');
+        $q=pattern($term);
+        $login=preg_match('/^[a-z0-9_]*$/iD',$term)?$q:null;
+        $roomCode=preg_match('/^[0-9]{0,6}$/D',$term)?$q:null;
         [$select,$from,$params,$sort]=match($type){
-            'users'=>['id,username,display_name,avatar_url,role,status,last_seen,created_at',"FROM users WHERE status<>'deleted' AND (username LIKE ? ESCAPE '!' OR display_name LIKE ? ESCAPE '!')",[$q,$q],'id DESC'],
+            'users'=>['id,username,display_name,avatar_url,role,status,last_seen,created_at',"FROM users WHERE status<>'deleted' AND (username LIKE ? ESCAPE '!' OR display_name LIKE ? ESCAPE '!')",[$login,$q],'id DESC'],
             'rooms'=>['r.id,r.name,r.code,r.mode,r.state,g.name AS game,v.occupied,r.capacity,r.touched_at',
-                "FROM rooms r JOIN games g ON g.id=r.game_id JOIN room_availability v ON v.room_id=r.id WHERE r.state<>'closed' AND (r.name LIKE ? ESCAPE '!' OR r.code LIKE ? ESCAPE '!')",[$q,$q],'r.id DESC'],
+                "FROM rooms r JOIN games g ON g.id=r.game_id JOIN room_availability v ON v.room_id=r.id WHERE r.state<>'closed' AND (r.name LIKE ? ESCAPE '!' OR r.code LIKE ? ESCAPE '!' OR g.name LIKE ? ESCAPE '!')",[$q,$roomCode,$q],'r.id DESC'],
             'games'=>['id,name,slug,default_rules,enabled,rules_version','FROM games',[],'id ASC'],
             'reports'=>['r.id,r.target_id,r.reason,r.reply_text,r.status,r.reporter_id,r.match_id,r.message_id,r.comment_id,r.created_at,a.display_name AS reporter,b.display_name AS target,c.body AS comment_body,m.body AS message_body',
                 "FROM reports r JOIN users a ON a.id=r.reporter_id LEFT JOIN users b ON b.id=r.target_id LEFT JOIN comments c ON c.id=r.comment_id LEFT JOIN messages m ON m.id=r.message_id WHERE (r.reason LIKE ? ESCAPE '!' OR b.display_name LIKE ? ESCAPE '!')",[$q,$q],"r.status='pending' DESC,r.id DESC"],

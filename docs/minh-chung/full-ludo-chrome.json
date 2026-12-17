@@ -3,14 +3,14 @@
   "browser": "chrome",
   "version": "159.0.8154.59",
   "width": 390,
-  "match": 272,
-  "commands": 445,
+  "match": 231,
+  "commands": 360,
   "actions": {
-    "roll": 122,
-    "horse": 103
+    "roll": 94,
+    "horse": 89
   },
   "result": "win",
   "reason": "Đưa đủ bốn ngựa về đích",
-  "duration": 358.7,
+  "duration": 294.9,
   "issues": []
 }

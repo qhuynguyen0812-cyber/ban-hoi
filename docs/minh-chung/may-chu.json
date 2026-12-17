@@ -1,12 +1,12 @@
 {
-  "started": "2026-12-17T05:03:19.566Z",
+  "started": "2026-12-17T13:58:43.387Z",
   "target": "http://127.0.0.1:8795",
   "mail": "preview",
   "checks": [
     {
       "file": "chess.php",
       "ok": true,
-      "ms": 2205,
+      "ms": 7508,
       "results": [
         "Đạt • Cây nước đi vị trí đầu tới độ sâu 4",
         "Đạt • Thế Kiwipete có 97.862 nhánh ở độ sâu 3",
@@ -30,7 +30,7 @@
     {
       "file": "games.php",
       "ok": true,
-      "ms": 1065,
+      "ms": 3666,
       "results": [
         "Đạt • Bộ bài 105 lá, 6 người",
         "Đạt • Bão +4 bị chặn khi có lá cùng màu",
@@ -57,15 +57,15 @@
         "Đạt • Tất toán khoản nợ",
         "Đạt • Tạm giữ",
         "Đạt • Phá sản",
-        "Đạt • 60 ván BanHoi\\Games\\Colors · 2353 lệnh đến khi kết thúc",
-        "Đạt • 60 ván BanHoi\\Games\\Ludo · 31811 lệnh đến khi kết thúc",
-        "Đạt • 60 ván BanHoi\\Games\\Town · 8814 lệnh đến khi kết thúc"
+        "Đạt • 60 ván BanHoi\\Games\\Colors · 2388 lệnh đến khi kết thúc",
+        "Đạt • 60 ván BanHoi\\Games\\Ludo · 33619 lệnh đến khi kết thúc",
+        "Đạt • 60 ván BanHoi\\Games\\Town · 8780 lệnh đến khi kết thúc"
       ]
     },
     {
       "file": "auth.mjs",
       "ok": true,
-      "ms": 4674,
+      "ms": 8761,
       "results": [
         "Đạt • khách, nâng cấp, kiểm tra đầu vào, CSRF, phiên, email một lần, hồ sơ, tùy chọn, thu hồi mật khẩu, xóa tài khoản và giới hạn đăng nhập."
       ]
@@ -73,38 +73,49 @@
     {
       "file": "rooms.mjs",
       "ok": true,
-      "ms": 1458,
+      "ms": 8678,
       "results": [
-        "Đạt • 6/6 tranh ghế cuối, mã 6 số, vé một lần, khán giả, phân quyền, đổi luật, chuyển chủ và ghép nhanh đồng thời."
+        "Đạt • 6/6 tranh ghế cuối, mã 6 số, vé một lần, khán giả, phân quyền, đổi luật, chuyển chủ và ghép nhanh đồng thời.",
+        "Đạt • tìm tiếng Việt, mã sáu số, quản trị, ký tự đặc biệt, lọc ghế trống, phân biệt 0 với ô trống, vào trùng và chặn vào bàn đang chơi.",
+        "Đạt • 11 bàn trên hai trang, kiểm tra đủ 1–5 chỗ trống, bàn 6 ghế cập nhật khi vào và rời.",
+        "Đạt • 120 lần đọc trang chủ qua 12 chu kỳ vào và rời ghế cuối. Khớp 60 lần bàn đầy và 60 lần bàn mở."
       ]
     },
     {
       "file": "play.mjs",
       "ok": true,
-      "ms": 19389,
+      "ms": 20861,
       "results": [
         "Đạt • xác thực lượt, lệnh trùng và cũ, WebSocket, chiếu hết, lưu ván và phát lại.",
         "Đạt • che bài từng ghế, khán giả và phát lại.",
         "Đạt • máy chủ bỏ qua giá trị xúc xắc và ví tiền từ máy khách.",
         "Đạt • ghép hạng, biến động Elo và bảng tuần, tháng, mọi thời đại.",
         "Đạt • bot đi và WebSocket báo phiên bản kế.",
-        "Đạt • rút tự động sau 15231 ms."
+        "Đạt • rút tự động sau 15170 ms."
+      ]
+    },
+    {
+      "file": "renewal.mjs",
+      "ok": true,
+      "ms": 3171,
+      "results": [
+        "Đạt • đổi kết nối khi gói cũ còn trên đường, nhận đủ 6 nước và 1 kết quả từ máy chủ."
       ]
     },
     {
       "file": "presence.mjs",
       "ok": true,
-      "ms": 76415,
+      "ms": 75187,
       "results": [
-        "Đạt • ngắt kết nối, máy đi thay sau 33406 ms, trả quyền sau 317 ms, hai bên tiếp tục ván.",
+        "Đạt • ngắt kết nối, máy đi thay sau 31364 ms, trả quyền sau 956 ms, hai bên tiếp tục ván.",
         "Đạt • rời sau khi bị loại, chuyển chủ, ngồi bàn mới trong khi bàn cũ kết thúc, bảo toàn lịch sử.",
-        "Đạt • hủy hàng chờ, ván hạng không dùng máy, sau 32290 ms xử thua đúng người, cộng trừ Elo và mở huy hiệu."
+        "Đạt • hủy hàng chờ, ván hạng không dùng máy, sau 31718 ms xử thua đúng người, cộng trừ Elo và mở huy hiệu."
       ]
     },
     {
       "file": "mail.mjs",
       "ok": true,
-      "ms": 10425,
+      "ms": 9932,
       "results": [
         "Đạt • địa chỉ chỉ đổi khi xác nhận, dùng liên kết một lần, chặn bật thư trước xác thực.",
         "Đạt • thư mời đúng người, thoát ký tự HTML, tắt lời mời, hủy bản tin một lần, đối chiếu số thư HTML và EML.",
@@ -114,7 +125,7 @@
     {
       "file": "community.mjs",
       "ok": true,
-      "ms": 2203,
+      "ms": 3901,
       "results": [
         "Đạt • khán giả báo cáo được tin tại bàn, không gửi được gợi ý hoặc báo cáo tin riêng của người khác, không báo cáo lại tin đã ẩn.",
         "Đạt • bạn bè, chat riêng, lọc từ, báo cáo, ẩn tin, đánh giá, phản hồi, thích, mời đích danh, chặn, hủy ván.",
@@ -124,13 +135,13 @@
     {
       "file": "oauth.php",
       "ok": true,
-      "ms": 1371,
+      "ms": 3006,
       "results": [
         "Đạt • Google và Facebook mô phỏng, tắt mặc định, phiên, state một lần, PKCE, xác minh ứng dụng, đăng ký, liên kết lại và thu hồi. Không có HTTP ra ngoài."
       ]
     }
   ],
   "ok": true,
-  "syntax": 47,
-  "ended": "2026-12-17T05:05:23.100Z"
+  "syntax": 49,
+  "ended": "2026-12-17T14:01:22.439Z"
 }

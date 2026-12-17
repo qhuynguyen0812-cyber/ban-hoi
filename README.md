@@ -15,6 +15,7 @@ Hai thẻ thường của cùng trình duyệt dùng chung phiên. Địa chỉ 
 
 ## Tài liệu bàn giao
 
+- [Đối chiếu 27 yêu cầu của nhóm](docs/Doi-chieu.html) nêu rõ phần đã thử, phần dành cho buổi hẹn và các tích hợp chưa xác nhận.
 - [Báo cáo có ảnh và số liệu kiểm thử](docs/Bao-cao.html) mở được ngay cả khi tắt máy chủ.
 - [Hướng dẫn chơi và kịch bản trình diễn](docs/Bat-dau.html) có luật từng trò, cách dùng phòng riêng, xem lại và xếp hạng.
 - [Cài mới, vận hành, kiểm thử và triển khai](docs/Van-hanh.html) ghi điều kiện máy, các cổng, cách xử lý lỗi và giới hạn bên ngoài.

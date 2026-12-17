@@ -1,0 +1,222 @@
+{
+  "started": "2026-12-17T13:18:42.984Z",
+  "stopped": "2026-12-17T13:24:00.993Z",
+  "durationMs": 318009,
+  "minimum": 100,
+  "renewals": 10,
+  "errors": [
+    {
+      "context": "Bàn 2",
+      "elapsed": 311243,
+      "error": "fetch failed",
+      "cause": "UND_ERR_SOCKET"
+    },
+    {
+      "context": "Bàn 4",
+      "elapsed": 311249,
+      "error": "fetch failed",
+      "cause": "UND_ERR_SOCKET"
+    },
+    {
+      "context": "Bàn 19",
+      "elapsed": 311253,
+      "error": "fetch failed",
+      "cause": "UND_ERR_SOCKET"
+    },
+    {
+      "context": "Bàn 27",
+      "elapsed": 311304,
+      "error": "fetch failed",
+      "cause": "UND_ERR_SOCKET"
+    },
+    {
+      "context": "Bàn 30",
+      "elapsed": 311309,
+      "error": "fetch failed",
+      "cause": "UND_ERR_SOCKET"
+    },
+    {
+      "context": "Bàn 8",
+      "elapsed": 311311,
+      "error": "fetch failed",
+      "cause": "UND_ERR_SOCKET"
+    },
+    {
+      "context": "Bàn 11",
+      "elapsed": 311508,
+      "error": "fetch failed",
+      "cause": "UND_ERR_SOCKET"
+    }
+  ],
+  "metrics": {
+    "pulse": {
+      "n": 4507,
+      "p50": 68.84,
+      "p95": 804.93,
+      "p99": 2425.58,
+      "max": 3051.12,
+      "under500": 4109
+    },
+    "play": {
+      "n": 5213,
+      "p50": 45.18,
+      "p95": 582.44,
+      "p99": 2245.23,
+      "max": 3325.73,
+      "under500": 4899
+    },
+    "play.chess": {
+      "n": 2981,
+      "p50": 44.93,
+      "p95": 576.83,
+      "p99": 2211.35,
+      "max": 3325.73,
+      "under500": 2805
+    },
+    "poll": {
+      "n": 4507,
+      "p50": 65.68,
+      "p95": 706.82,
+      "p99": 3159.82,
+      "max": 3433.27,
+      "under500": 4170
+    },
+    "lastSignal": {
+      "n": 5213,
+      "p50": 86.8,
+      "p95": 325.1,
+      "p99": 892.04,
+      "max": 3081,
+      "under500": 5032
+    },
+    "room": {
+      "n": 14872,
+      "p50": 38.37,
+      "p95": 450.39,
+      "p99": 2356.32,
+      "max": 3363.21,
+      "under500": 14228
+    },
+    "everyoneRead": {
+      "n": 5206,
+      "p50": 139.45,
+      "p95": 950.93,
+      "p99": 4626.74,
+      "max": 6208.5,
+      "under500": 4565
+    },
+    "play.sac": {
+      "n": 743,
+      "p50": 46.54,
+      "p95": 568.18,
+      "p99": 2249.9,
+      "max": 3267.71,
+      "under500": 698
+    },
+    "play.ludo": {
+      "n": 745,
+      "p50": 43.37,
+      "p95": 572.11,
+      "p99": 2282.79,
+      "max": 2979.26,
+      "under500": 700
+    },
+    "play.pho": {
+      "n": 744,
+      "p50": 47.02,
+      "p95": 590.3,
+      "p99": 2396.21,
+      "max": 3048.64,
+      "under500": 696
+    },
+    "ready": {
+      "n": 59,
+      "p50": 27.75,
+      "p95": 73.58,
+      "p99": 133.47,
+      "max": 133.47,
+      "under500": 59
+    },
+    "start": {
+      "n": 23,
+      "p50": 23.55,
+      "p95": 119.02,
+      "p99": 340.04,
+      "max": 340.04,
+      "under500": 23
+    },
+    "message": {
+      "n": 245,
+      "p50": 29.41,
+      "p95": 138.43,
+      "p99": 268.51,
+      "max": 603.93,
+      "under500": 244
+    },
+    "messages": {
+      "n": 700,
+      "p50": 28.89,
+      "p95": 211.24,
+      "p99": 301.93,
+      "max": 1769.72,
+      "under500": 694
+    }
+  },
+  "mysql": {
+    "total": 5213,
+    "uniqueCommands": 5213,
+    "matches": 58,
+    "humanCommands": "5213"
+  },
+  "missingReads": [
+    {
+      "table": 8,
+      "match": 278,
+      "version": 148,
+      "action": "move",
+      "storedUTC": "2026-12-17 13:23:53.650"
+    },
+    {
+      "table": 11,
+      "match": 282,
+      "version": 148,
+      "action": "move",
+      "storedUTC": "2026-12-17 13:23:53.653"
+    },
+    {
+      "table": 19,
+      "match": 290,
+      "version": 148,
+      "action": "move",
+      "storedUTC": "2026-12-17 13:23:53.534"
+    },
+    {
+      "table": 27,
+      "match": 298,
+      "version": 150,
+      "action": "roll",
+      "storedUTC": "2026-12-17 13:23:53.654"
+    },
+    {
+      "table": 30,
+      "match": 300,
+      "version": 149,
+      "action": "roll",
+      "storedUTC": "2026-12-17 13:23:53.653"
+    },
+    {
+      "table": 2,
+      "match": 316,
+      "version": 54,
+      "action": "move",
+      "storedUTC": "2026-12-17 13:23:53.553"
+    },
+    {
+      "table": 4,
+      "match": 320,
+      "version": 33,
+      "action": "move",
+      "storedUTC": "2026-12-17 13:23:53.567"
+    }
+  ]
+}

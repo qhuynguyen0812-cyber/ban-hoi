@@ -6,6 +6,49 @@ from layout import launch, sync_playwright, URL, ART, CFG
 def boot(p):
     return p.request.get(URL+'api.php?op=boot').json()['data']
 
+def check_read_recovery(p,room_id):
+    # Chỉ can thiệp vào các yêu cầu đánh dấu ngay trong phiên QA này.
+    # Một lần lỗi đường truyền được đọc lại. Hai lần lỗi phải dừng, không lặp vô hạn.
+    cases={'room':0,'replay':0,'summary':0,'denied':0,'write':0}
+    marker='&readTest='
+    def intercept(route):
+        request=route.request
+        if marker in request.url:
+            kind=request.url.split(marker)[-1]
+        elif request.method=='POST' and 'op=play' in request.url and request.post_data_json.get('readTest')=='write':
+            kind='write'
+        else:
+            route.continue_()
+            return
+        cases[kind]+=1
+        if kind=='room' and cases[kind]>1:
+            route.continue_()
+        elif kind=='denied':
+            route.fulfill(status=403,content_type='application/json',body='{"error":"QA"}')
+        else:
+            route.abort('connectionreset')
+    pattern='**/api.php?op=*'
+    p.route(pattern,intercept)
+    try:
+        results=p.evaluate("""async id=>{
+          const {get,post}=await import('./assets/ui.js')
+          const data={}
+          for(const op of ['room','summary','replay','denied','write']){
+             try{
+                const result=op==='write'?await post('play',{readTest:op}):
+                   await get(op==='denied'?'room':op,{id,readTest:op})
+                data[op]=result.id
+             }catch(e){data[op]=e.status||e.message}
+          }
+          return data
+        }""",room_id)
+        assert results['room']==room_id and results['denied']==403,results
+        assert all(str(results[k]).startswith('Mất kết nối') for k in ('summary','replay','write')),results
+        assert cases=={'room':2,'replay':2,'summary':2,'denied':1,'write':1},cases
+        return cases
+    finally:
+        p.unroute(pattern,intercept)
+
 def run():
     issues,checks,foreign=[],[],[]
     assert CFG['mail']['mode']=='preview' and not any(x.get('id') for x in CFG['oauth'].values())
@@ -80,6 +123,8 @@ def run():
         assert response==[200],response
         assert boot(a)['user']['id']==uid
         done('Hai thẻ làm mới đồng thời chỉ xoay mã một lần và tiếp tục ván')
+        attempts=check_read_recovery(a,room['id'])
+        done('Đọc lại một lần khi rớt kết nối, không lặp lỗi 403 hoặc tự gửi lại nước đi')
         guest.set_offline(True)
         b.wait_for_function('!navigator.onLine')
         move(a,'e2e4')
@@ -97,10 +142,26 @@ def run():
         a.wait_for_selector('[data-version="2"]')
         assert boot(a)['room']['id']==room['id']
         done('Trở lại sau mất mạng, đồng bộ cả nước đi lẫn chat, tải lại vẫn ngồi đúng ghế')
-        click(a,'[data-type=offer]')
-        click(b,'[data-type=accept]')
+        # Khách mất cả kênh HTTP và WebSocket đúng lúc chủ phòng chấp nhận hòa.
+        # Sau 1.e4 e5 đến lượt trắng. Chuyển lượt trước khi đen xin hòa.
+        move(a,'g1f3')
+        b.wait_for_selector('[data-version="3"]')
+        click(b,'[data-type=offer]')
+        a.wait_for_selector('[data-type=accept]')
+        b.evaluate("async()=>{const {state}=await import('./assets/ui.js'); state.socket.io.engine.close()}")
+        guest.set_offline(True)
+        b.wait_for_function('!navigator.onLine')
+        expect(b.locator('.connection.ok')).to_have_count(0)
+        click(a,'[data-type=accept]')
         end_dialog(a)
+        expect(b.locator('#modal[open] .final-box')).to_have_count(0)
+        guest.set_offline(False)
+        b.wait_for_selector('.connection.ok')
+        b.wait_for_selector('#modal[open] .final-box')
+        expect(b.locator('#modal .final-box')).to_contain_text('Hòa',ignore_case=True)
         end_dialog(b)
+        assert boot(b)['room']['state']=='waiting'
+        done('Ván hòa khi khách mất mạng, kết nối lại thấy đúng kết quả và trở về phòng chờ')
         action(a,'close-room')
         click(a,'#confirm-ok')
         a.wait_for_url('**/#rooms')
@@ -110,6 +171,7 @@ def run():
         assert not boot(other)['user']
         done('Đăng xuất ở một thẻ kết thúc phiên hiển thị ở thẻ còn lại')
         data={'checks':checks,'browser':'Chrome '+br.version,'recoveryMs':restored,'externalRequests':len(foreign),'issues':issues}
+        data['httpAttempts']=attempts
         assert not issues and not foreign,data
         (ART/'resilience.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
         print(data)

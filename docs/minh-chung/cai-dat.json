@@ -1,0 +1,17 @@
+{
+  "profile": "qa",
+  "versions": [
+    "159.0.8154.59",
+    "159.0.4402.55"
+  ],
+  "checks": [
+    "Bốn trò, PHP, MySQL và Socket.IO sẵn sàng",
+    "Đăng ký, thư chào HTML và EML, xác thực và mở tùy chọn nhận thư",
+    "Quên mật khẩu, mở nút trong thư thử và đăng nhập bằng mật khẩu mới",
+    "Thành viên và khách vào bằng mã phòng, sẵn sàng và cùng thấy chiếu hết sau 4 lượt",
+    "Đóng phòng, lưu lịch sử và mở bảng quản trị riêng"
+  ],
+  "externalRequests": 0,
+  "issues": [],
+  "mail": "preview"
+}

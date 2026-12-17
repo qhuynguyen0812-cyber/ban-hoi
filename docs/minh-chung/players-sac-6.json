@@ -1,47 +1,49 @@
 {
   "game": "sac",
   "size": 6,
-  "match": 279,
-  "commands": 62,
+  "match": 236,
+  "commands": 94,
   "actions": [
     {
-      "card": 8,
-      "wild": 1,
-      "announce": 2,
-      "draw": 3
-    },
-    {
-      "card": 8,
-      "draw": 4
-    },
-    {
-      "card": 8,
-      "announce": 2,
-      "draw": 2
-    },
-    {
+      "card": 11,
       "wild": 2,
-      "card": 9,
+      "announce": 4,
+      "draw": 6
+    },
+    {
+      "card": 12,
+      "draw": 5,
+      "wild": 1
+    },
+    {
+      "wild": 3,
+      "card": 12,
       "draw": 2,
+      "announce": 2
+    },
+    {
+      "card": 11,
+      "draw": 4,
+      "wild": 1,
+      "announce": 2
+    },
+    {
+      "card": 9,
+      "draw": 5,
+      "wild": 1,
       "announce": 1
     },
     {
       "card": 10,
-      "announce": 1,
-      "wild": 1
-    },
-    {
-      "card": 6,
-      "draw": 2,
-      "announce": 1
+      "draw": 7
     }
   ],
   "outcomes": [
     "loss",
     "loss",
-    "loss",
-    "loss",
     "win",
+    "loss",
+    "loss",
     "loss"
   ],
   "reason": "Đánh hết bài",
@@ -59,8 +61,8 @@
     360,
     1280
   ],
-  "privacyChecks": 372,
-  "syncChecks": 372,
-  "seconds": 56.12,
+  "privacyChecks": 564,
+  "syncChecks": 564,
+  "seconds": 73.34,
   "issues": []
 }

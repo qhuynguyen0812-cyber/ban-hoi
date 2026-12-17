@@ -18,13 +18,20 @@ export class Client {
   cookieString(){return [...this.cookies].map(([k,v])=>k+'='+v).join('; ')}
   async request(method,op,data={},expect=200,headers={}){
     const url=base+'/api.php?op='+op+(method==='GET'?'&'+new URLSearchParams(data):'');
-    const res=await fetch(url,{method,headers:{'Content-Type':'application/json','Origin':base,'X-CSRF':this.csrf,'Cookie':this.cookieString(),...headers},
-      body:method==='GET'?undefined:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
+    // Đo nghiêm ngặt từng lần gọi. Không tự thử lại và không ghi tham số hoặc cookie vào lỗi.
+    let res,msg;
+    try{
+      res=await fetch(url,{method,headers:{'Content-Type':'application/json','Origin':base,'X-CSRF':this.csrf,'Cookie':this.cookieString(),...headers},
+        body:method==='GET'?undefined:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
+      msg=await res.json();
+    }catch(error){
+      const stage=res?'đọc phản hồi':'kết nối';
+      throw Error(method+' '+op+' · '+stage+' · '+error.name,{cause:error.cause??error});
+    }
     for(const c of res.headers.getSetCookie()){
       const [n,v]=c.split(';')[0].split('=');
       if(v==='deleted') this.cookies.delete(n); else this.cookies.set(n,v);
     }
-    const msg=await res.json();
     this.now=msg.now;
     if(res.status!==expect)throw Error(op+' HTTP '+res.status+' (cần '+expect+') '+(msg.error??''));
     if(expect!==200)return msg.error;
@@ -41,10 +48,11 @@ export class Client {
     if(role==='admin')await this.post('login',adminCredentials());
     return this;
   }
-  async socket(){
+  async socket(prepare){
     const t=await this.get('ticket');
-    const s=io(t.origin,{auth:{ticket:t.ticket},transports:['websocket'],forceNew:true,reconnection:false,extraHeaders:{Origin:base}});
-    await new Promise((resolve,reject)=>{s.once('connect',resolve);s.once('connect_error',reject)});
+    const s=io(t.origin,{autoConnect:false,auth:{ticket:t.ticket},transports:['websocket'],forceNew:true,reconnection:false,extraHeaders:{Origin:base}});
+    prepare?.(s);
+    await new Promise((resolve,reject)=>{s.once('connect',resolve);s.once('connect_error',reject);s.connect()});
     return s;
   }
 }

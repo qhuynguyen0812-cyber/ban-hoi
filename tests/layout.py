@@ -24,6 +24,16 @@ def view(page,selector,width,height=900,name=None):
     page.evaluate('document.fonts.ready')
     page.locator('img').evaluate_all('images=>Promise.all(images.map(img=>img.decode().catch(()=>false)))')
     info=page.evaluate("""()=>({overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),
+      nav:[...document.querySelectorAll('.navigation>a,.navigation>button')].filter(el=>{
+        const box=el.getBoundingClientRect()
+        if(!box.width&&document.body.classList.contains('in-game')&&innerWidth<=800)return false
+        if(!box.width||box.left<0||box.right>innerWidth+1||box.bottom>innerHeight+1||
+           el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)return true
+        const range=document.createRange()
+        range.selectNodeContents(el.lastChild)
+        const rect=range.getBoundingClientRect()
+        return rect.left<box.left-1||rect.right>box.right+1||rect.bottom>box.bottom+1||rect.height>22
+      }).map(el=>el.innerText),
       broken:[...document.images].filter(x=>!x.naturalWidth).map(i=>i.src),
       buttons:[...document.querySelectorAll('button,a.button')].filter(b=>b.clientWidth&&b.scrollWidth>b.clientWidth+3).map(b=>b.innerText).slice(0,4),
       board:[...document.querySelectorAll('.chess-board,.color-table,.ludo-board,.town-board')].map(b=>[b.offsetWidth,b.offsetHeight]),
@@ -63,6 +73,39 @@ def quit_game(page):
     page.locator('#confirm-ok').click()
     page.wait_for_url('**/#rooms')
 
+def nav_edges(page,issues,kind):
+    # Kiểm tra cả hai phía của mốc đổi bố cục, kể cả thanh dưới khi chưa đăng nhập.
+    checks=[320,355,356,390,391,620,621,800,801,850,880,881,980,981,1090,1091,1160,1161,1440]
+    for w in checks:
+        page.set_viewport_size({'width':w,'height':844})
+        page.evaluate('document.fonts.ready')
+        problem=page.evaluate("""()=>{
+            const nav=[...document.querySelectorAll('.navigation>a,.navigation>button')]
+            const head=[...document.querySelectorAll('#header .logo,#header .headend input,#header .headend button,#header .headend>a')].filter(b=>b.offsetWidth&&!b.closest('#account-list,#suggest'))
+            const errors=[]
+            if(nav.length!==5||!nav.find(n=>n.dataset.action==='create'))errors.push('5 mục')
+            if(!head.some(x=>x.matches('[data-action=account],[data-action=login]')))errors.push('Tài khoản')
+            const boxes=[]
+            for(const el of [...nav,...head]){
+              const rect=el.getBoundingClientRect()
+              const key=el.dataset.action||el.getAttribute('aria-label')||el.innerText
+              if(rect.left<-.5||rect.right>innerWidth+.5||rect.bottom>innerHeight+.5||rect.width<1)errors.push(key+' ngoài khung')
+              if(nav.includes(el)){
+                 const r=document.createRange()
+                 r.selectNodeContents(el.lastChild)
+                 const t=r.getBoundingClientRect()
+                 if(t.height>22||t.left<rect.left-1||t.right>rect.right+1)errors.push(key+' bị ngắt')
+              }
+              const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
+              if(!el.contains(hit))errors.push(key+' bị che')
+              if(boxes.some(b=>rect.left+1<b.right&&rect.right>b.left+1&&rect.top+1<b.bottom&&rect.bottom>b.top+1))errors.push(key+' chồng')
+              boxes.push(rect)
+            }
+            return errors
+        }""")
+        if problem:issues.append((kind,w,problem))
+    return len(checks)
+
 def inspect_layout(engine='chrome',og=False,skip_play=False):
     issues=[]
     widths=[320,360,390,412,620,768,800,851,980,1024,1200,1440]
@@ -76,6 +119,7 @@ def inspect_layout(engine='chrome',og=False,skip_play=False):
         page.goto(URL)
         page.wait_for_selector('.hero')
         if og:preview(page)
+        nav_count=nav_edges(page,issues,'Trước đăng nhập')
         for route,sel in [('home','.hero'),('rooms','.filters'),('games','.gamegrid'),('game/pho','.detail-head'),('ranking','.ranking'),('search','form.filters'),('guide','.prose'),('contact','.prose')]:
             page.goto(URL+'#'+route)
             page.wait_for_selector(sel)
@@ -92,8 +136,11 @@ def inspect_layout(engine='chrome',og=False,skip_play=False):
                     if w in (390,1440): print(slug,w,v)
                     if any(x for k,x in v.items() if k!='board'):issues.append((slug,w,v))
                 quit_game(page)
+            page.wait_for_selector('form.filters')
+            page.wait_for_selector('.profile-toggle')
+            nav_count+=nav_edges(page,issues,'Đã có tài khoản khách')
         browser.close()
-    report={'engine':engine,'version':browser.version,'widths':widths,'pages':8,'boards':0 if skip_play else 4,'issues':issues}
+    report={'engine':engine,'version':browser.version,'widths':widths,'pages':8,'boards':0 if skip_play else 4,'navChecks':nav_count,'issues':issues}
     (ART/('layout-'+engine+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(engine,'vấn đề',len(issues),issues[:8])
     assert not issues

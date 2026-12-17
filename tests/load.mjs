@@ -1,9 +1,10 @@
 // Đo trên QA thật. Không sửa cấu hình tốc độ, không bỏ qua xác thực hay gọi thẳng máy luật.
+import {connectSignals,expectSignal,closeSignals} from './signals.mjs';
 import { Client,base,delay } from './client.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { performance } from 'node:perf_hooks';
+import { performance, monitorEventLoopDelay } from 'node:perf_hooks';
 import { randomUUID, randomInt } from 'node:crypto';
-import { cpus, totalmem, release } from 'node:os';
+import { cpus, totalmem, freemem, release } from 'node:os';
 import assert from 'node:assert/strict';
 
 const smoke=process.argv.includes('--smoke');
@@ -14,6 +15,7 @@ const plan=smoke?games:[...Array(20).fill('chess'),...Array.from({length:5},()=>
 const tables=plan.map((game,index)=>({game,index,n:game==='chess'?2:4,players:[],actions:0,completed:0}));
 const seats=tables.reduce((a,t)=>a+t.n,0);
 const clients=[],failures=[],measurements={},sampleLog=[],details=[];
+const signalErrors=[],availableMiB=[];
 let begin=0,end=0,measure=false,abort=false,checkedHands=0,renewals=0,minimum=seats;
 const time=()=>performance.now();
 const round=n=>Math.round(n*100)/100;
@@ -37,23 +39,17 @@ function fail(context,e){
 async function batched(arr,size,fn){
  for(let k=0;k<arr.length;k+=size)await Promise.all(arr.slice(k,k+size).map((x,i)=>fn(x,k+i)));
 }
-function bind(player,socket){
- socket.on('disconnect',event=>{
-   if(measure&&player.ws===socket)fail('Mất WebSocket ngoài dự kiến',event);
+const renewalLog=[];
+function track(p){
+ return connectSignals(p,reason=>{
+   if(measure)fail('Mất WebSocket ngoài dự kiến ở bàn '+p.table.index,reason);
  });
- // Mỗi phiên phải nhận tín hiệu đã cam kết cho đúng ván và phiên bản.
- socket.on('match',evt=>{
-    const tag=player.expect;
-    if(!tag||evt.match!==tag.id||evt.id!==tag.room||tag.arrived)return;
-    if(evt.finished||evt.version===tag.version)tag.arrived=time();
- });
- player.ws=socket;
 }
 async function refreshSocket(p){
- const old=p.ws;
- const replacement=await p.socket();
- bind(p,replacement);
- old.close();renewals++;
+ const started=Math.floor(time()-begin);
+ const pending=await track(p);
+ renewals++;
+ renewalLog.push({table:p.table.index,seat:p.table.players.indexOf(p)+1,started,connected:Math.floor(time()-begin),pending});
 }
 async function view(t){
  const snapshots=await Promise.all(t.players.map(p=>clock('room',()=>p.get('room',t.room))));
@@ -126,17 +122,29 @@ async function result(t,m,version){
 async function cycle(t){
  const i=t.snapshots[0].state.turn;
  const m=t.snapshots[i],action=strategy(t.game,m.state),actor=t.players[i];
- for(const p of t.players)p.expect={room:t.room.id,id:m.id,version:m.version+1,arrived:0};
+ for(const p of t.players)expectSignal(p,t.room.id,m.id,m.version+1);
  const before=time();
  const r=await actor.post('play',{match:m.id,version:m.version,command:randomUUID(),action});
  const ack=time()-before;
  assert.equal(r.version,m.version+1);
  record('play',ack);record('play.'+t.game,ack);t.actions++;
  while(t.players.some(p=>!p.expect.arrived)){
-  if(time()-before>4500)throw Error('Quá hạn tín hiệu cho ván '+m.id+' lượt '+r.version);
+  if(time()-before>4500){
+    const missing=t.players.flatMap((p,i)=>p.expect.arrived?[]:[i+1]);
+    signalErrors.push({table:t.index,match:m.id,version:r.version,reason:'missing',ackMs:round(ack),missing});
+    throw Error('Quá hạn tín hiệu cho ván '+m.id+' lượt '+r.version+' ghế '+missing.join(','));
+  }
   await delay(4);
  }
  const signal=Math.max(...t.players.map(p=>p.expect.arrived))-before;
+ const mismatch=t.players.flatMap((p,i)=>p.expect.finished===r.finished?[]:[i+1]);
+ if(signal>4500||mismatch.length){
+   const reason=signal>4500?'late':'status';
+   signalErrors.push({table:t.index,match:m.id,version:r.version,reason,ackMs:round(ack),
+     signalMs:round(signal),mismatch,finished:!!r.finished});
+   throw Error((reason==='late'?'Tín hiệu quá 4,5 giây':'Sai trạng thái kết thúc')+
+     ' ở ván '+m.id+' lượt '+r.version+' · '+round(signal)+' ms · ghế sai trạng thái '+mismatch.length);
+ }
  record('lastSignal',signal);
  if(!r.finished)await view(t);
  else {
@@ -193,6 +201,8 @@ let started='';
 const folder='output/load/'+(smoke?'smoke-':'full-')+since.replace(/[:.]/g,'-');
 mkdirSync(folder,{recursive:true});
 let meter,setupPulse,elapsed=0,stopped='';
+const lag=monitorEventLoopDelay({resolution:20});
+let testLoop=null;
 try{
  // Mỗi bộ cookie, vé Socket.IO, tài khoản và ghế đều độc lập.
  for(const t of tables)for(let i=0;i<t.n;i++){
@@ -200,7 +210,7 @@ try{
  }
  await batched(clients,8,async (p,i)=>{
    await p.open(mixed&&i%10===0?'member':'guest');
-   bind(p,await p.socket());
+   await track(p);
  });
  assert.equal(new Set(clients.map(p=>p.user.id)).size,seats);
  setupPulse=setInterval(()=>batched(clients,10,p=>p.get('pulse')).catch(e=>fail('Duy trì khi chuẩn bị',e)),6000);
@@ -212,12 +222,14 @@ try{
  clearInterval(setupPulse);
  assert(!abort&&clients.every(p=>p.ws.connected));
  assert.equal(new Set(tables.map(t=>t.room.id)).size,tables.length);
+ lag.enable();
  begin=time();started=new Date().toISOString();end=begin+duration;measure=true;
  console.log('Bắt đầu',new Date().toISOString(),seats,'phiên',tables.length,'phòng',duration/1000,'giây');
  meter=setInterval(()=>{
    const alive=clients.filter(p=>p.ws.connected).length;
    minimum=Math.min(minimum,alive);
    sampleLog.push([Math.floor(time()-begin),alive,details.length]);
+   availableMiB.push(Math.round(freemem()/2**20));
    if(sampleLog.length%30===0)console.log(sampleLog.at(-1),'p95',stats(measurements.play).p95);
  },1000);
  await Promise.all([...tables.map(t=>loop(t).catch(e=>fail('Bàn '+t.index,e))),...clients.map((p,i)=>heartbeat(p,i).catch(e=>fail('Phiên '+i,e)))]);
@@ -229,8 +241,11 @@ try{
 } catch(e){fail('Khởi tạo hoặc đo',e);}
 finally{
  clearInterval(setupPulse);clearInterval(meter);measure=false;
+ lag.disable();
+ // Độ trễ vòng lặp của máy phát tải được báo riêng. Không trừ khỏi thời gian xác nhận lệnh.
+ if(lag.count>0)testLoop={resolutionMs:20,p95Ms:round(lag.percentile(95)/1e6),maxMs:round(lag.max/1e6)};
  await batched(tables,5,async t=>{try{await cleanup(t)}catch(e){fail('Đóng bàn '+t.index,e)}});
- for(const p of clients)p.ws?.close();
+ for(const p of clients)closeSignals(p);
 }
 const metrics=Object.fromEntries(Object.entries(measurements).map(([k,a])=>[k,stats(a)]));
 const ok=!failures.length&&minimum===seats&&elapsed>=duration&&tables.every(t=>t.actions>0)&&metrics.play.p95<500&&checkedHands>0
@@ -238,9 +253,9 @@ const ok=!failures.length&&minimum===seats&&elapsed>=duration&&tables.every(t=>t
  &&renewals===Math.ceil(seats/10)&&sampleLog.length>=Math.floor(duration/1000*.95);
 const members=clients.filter(p=>p.user?.role==='member').length;
 const guests=clients.filter(p=>p.user?.role==='guest').length;
-const report={ok,smoke,members,guests,target:base,createdAt:since,started,stopped,durationMs:elapsed,seats,minimum,renewals,checkedHands,errors:failures,
+const report={ok,smoke,members,guests,target:base,createdAt:since,started,stopped,durationMs:elapsed,seats,minimum,renewals,renewalLog,checkedHands,errors:failures,
  runtime:{os:release(),node:process.version,cpu:cpus()[0].model,threads:cpus().length,ramGiB:round(totalmem()/2**30)},
- tables:tables.map(({game,actions,completed})=>({game,actions,completed})),metrics,sampleLog};
+ tables:tables.map(({game,actions,completed})=>({game,actions,completed})),metrics,sampleLog,testLoop,signalErrors,availableMiB};
 writeFileSync(folder+'/report.json',JSON.stringify(report,null,2));
 writeFileSync(folder+'/commands.csv',['ms,table,match,version,action,ackMs,signalMs,allReadMs',...details.map(r=>r.join(','))].join('\n'));
 console.log(folder,JSON.stringify({ok,elapsed,minimum,renewals,checkedHands,failures:failures.length,metrics}));

@@ -3,7 +3,7 @@
 <meta name="referrer" content="no-referrer"><title>API và sự kiện · Bàn Hội</title>
 <link rel="icon" href="../public/assets/logo.svg"><link rel="stylesheet" href="doc.css"></head>
 <body id="dau"><header><div class="frame"><a class="brand" href="../Doc-truoc.html"><img src="../public/assets/logo.svg" alt="">Bàn Hội</a>
-<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="Bao-cao.html">Kiểm thử</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html" aria-current="page">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
+<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="Bao-cao.html">Kiểm thử</a><a href="Doi-chieu.html">Đặc tả</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html" aria-current="page">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
 <main class="manual"><article class="sheet"><span class="part">Nhóm 5 · Bàn Hội</span><h1 id="giao-tiep-giua-trinh-duyet-php-va-socketio">Giao tiếp giữa trình duyệt, PHP và Socket.IO</h1>
 <p>Bàn Hội dùng một điểm vào <code>/api.php?op=...</code> trên cùng nguồn với trang web. PHP trả JSON UTF-8. Trình duyệt nhận thông báo ngắn qua WebSocket rồi yêu cầu PHP đọc lại đúng phần dữ liệu của mình. Máy của người chơi không tự tính điểm, tự chia bài hay quyết định kết quả xúc xắc.</p>
 <h2 id="mot-luot-tu-luc-mo-trang">Một lượt từ lúc mở trang</h2>
@@ -80,7 +80,7 @@
 <tr>
 <td><code>boot</code>, <code>home</code></td>
 <td>Không bắt buộc</td>
-<td>Cấu hình khởi động hoặc thống kê trực tiếp, bàn chờ và người dẫn đầu.</td>
+<td>Cấu hình khởi động hoặc dữ liệu trang chủ. Trong <code>home</code>, <code>games[].rooms</code> và <code>stats.waiting</code> đếm tất cả bàn đang chờ của các trò đang bật. <code>rooms</code> và <code>leaders</code> hiển thị tối đa 5 mục mỗi nhóm. Các số liệu được đọc cùng thời điểm.</td>
 </tr>
 <tr>
 <td><code>ticket</code></td>
@@ -99,8 +99,8 @@
 </tr>
 <tr>
 <td><code>rooms</code></td>
-<td><code>q, game, players, state, access, page</code></td>
-<td>Tìm theo tên, mã hoặc trò. Trạng thái <code>waiting, full, playing</code>. Quyền <code>public, private</code>.</td>
+<td><code>q, game, players, free, state, access, page</code></td>
+<td>Tìm theo tên tiếng Việt, mã sáu số hoặc trò. <code>players</code> là tổng sức chứa từ 2 đến 6, <code>free</code> là đúng số ghế còn trống từ 1 đến 5 ở bàn đang chờ. Trạng thái <code>waiting, full, playing</code>. Quyền <code>public, private</code>.</td>
 </tr>
 <tr>
 <td><code>search</code></td>
@@ -343,7 +343,12 @@
 </table></div>
 <h2 id="khi-co-lenh-ong-thoi-hoac-mat-mang">Khi có lệnh đồng thời hoặc mất mạng</h2>
 <ul>
-<li>Khóa hàng trò chơi khi ghép, hàng phòng trước hàng ván khi ghi. Ràng buộc trong MySQL bảo vệ ghế và ván đang mở. Gửi lại cùng mã lệnh của cùng ghế sẽ nhận phiên bản đã ghi. Hai lệnh khác nhau trên cùng phiên bản không thể cùng được áp dụng.</li>
+<li>
+<p>Với <code>GET room</code>, <code>GET summary</code> và <code>GET replay</code>, khi kết nối bị ngắt và trình duyệt vẫn báo có mạng, giao diện đợi 100 ms và thử đọc lại một lần trong cùng hạn 16 giây. Không thử lại do lỗi mạng khi đã nhận mã lỗi HTTP hay đang gửi lệnh ghi. Lỗi 401 có quy trình làm mới phiên riêng.</p>
+</li>
+<li>
+<p>Khóa hàng trò chơi khi ghép, hàng phòng trước hàng ván khi ghi. Ràng buộc trong MySQL bảo vệ ghế và ván đang mở. Gửi lại cùng mã lệnh của cùng ghế sẽ nhận phiên bản đã ghi. Hai lệnh khác nhau trên cùng phiên bản không thể cùng được áp dụng.</p>
+</li>
 <li>Mỗi nước hợp lệ và thông báo chờ phát cùng nằm trong giao dịch. <code>bin/worker.php</code> chuyển theo lô tới <code>POST /events</code> nội bộ có chữ ký HMAC và giới hạn thời gian. Node chỉ chuyển tín hiệu. Khi tín hiệu trễ, trình duyệt vẫn đọc định kỳ và đồng bộ lại sau khi có mạng.</li>
 <li><code>GET /health.php</code> kiểm tra PHP và danh mục MySQL. <code>GET /health</code> trên cổng Socket.IO trả <code>banhoi-ws</code>. Không công khai <code>/events</code>. Nhật ký hoạt động hay dữ liệu SQL có thể chứa thông tin riêng, không đưa vào gói chia sẻ.</li>
 </ul></article></main>

@@ -83,12 +83,26 @@ let refreshing
 async function request(op,data,method,retry=true){
  const get=method==='GET'
  const path='api.php?op='+encodeURIComponent(op)+(get?'&'+new URLSearchParams(data):'')
- const t=Date.now()
- let res
- try{
-  res=await fetch(path,{method,cache:'no-store',headers:get?{}:{'Content-Type':'application/json','X-CSRF':state.csrf},body:get?undefined:JSON.stringify(data),signal:AbortSignal.timeout(16000)})
- }catch{throw Error('Mất kết nối với máy chủ. Hãy kiểm tra mạng rồi thử lại.')}
- const body=await res.json().catch(()=>null)
+ // Khi một kết nối HTTP vừa đóng, thử đọc lại bàn một lần trong cùng hạn 16 giây.
+ // Không tự phát lại lệnh chơi, yêu cầu thay đổi dữ liệu hay phản hồi lỗi HTTP.
+ const signal=AbortSignal.timeout(16000)
+ const options={method,cache:'no-store',headers:get?{}:{'Content-Type':'application/json','X-CSRF':state.csrf},body:get?undefined:JSON.stringify(data),signal}
+ const mayReadAgain=get && ['room','summary','replay'].includes(op)
+ let res,body,t
+ for(let attempt=0;attempt<2;attempt++){
+   t=Date.now()
+   res=null
+   try{
+     res=await fetch(path,options)
+     body=await res.json().catch(err=>{if(err instanceof SyntaxError)return null;throw err})
+     break
+   }catch(err){
+     if(attempt || !mayReadAgain || !navigator.onLine || signal.aborted || (res && !res.ok) || !(err instanceof TypeError)){
+       throw Error('Mất kết nối với máy chủ. Hãy kiểm tra mạng rồi thử lại.')
+     }
+     await new Promise(resolve=>setTimeout(resolve,100))
+   }
+ }
  if(body?.now)state.delta=body.now-(t+Date.now())/2
  if(res.status===401 && retry && !['refresh','logout','login'].includes(op)){
    try{await refresh()}catch(err){

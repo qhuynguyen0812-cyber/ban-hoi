@@ -116,7 +116,7 @@ final class Rooms {
     private static function enter(string $op,array $a,array $u): array {
         $uid=$u['id'];
         if($op==='create'||$op==='ranked')guardMember($u);
-        $slug=field($a,'game',1,40);
+        $slug=gameSlug($a['game']??null);
         // Khóa cùng một trò khi ghép nhanh để hai yêu cầu trống không cùng tạo hai phòng.
         $g=row('SELECT * FROM games WHERE slug=? AND enabled=1 FOR UPDATE',[$slug]);
         demand($g,'Trò chơi đang tạm đóng.',404);

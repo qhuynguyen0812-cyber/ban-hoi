@@ -2,8 +2,8 @@ import { $,h,icon,state,avatar,game,action,link,only,field,area,select,toggle,su
 export const logo=`<a class="logo" href="#home" aria-label="Bàn Hội · Trang chủ"><img src="assets/logo.svg" alt="" width="42" height="42">Bàn Hội</a>`
 export function header(){
  const page=route()[0]||'home',u=state.user
- const nav=[['home','Trang chủ','house'],['games','Trò chơi','gamepad-2'],['rooms','Tìm phòng','door-open'],['ranking','Xếp hạng','trophy']]
- $('#header').innerHTML=`<div class="wrap headrow">${logo}<nav class="navigation" aria-label="Điều hướng chính">${nav.map(([slug,name,sym])=>`<a href="#${slug}" ${page===slug||page==='game'&&slug==='games'?'aria-current="page"':''}>${icon(sym,18)}${name}</a>`).join('')}</nav>
+ const nav=[['home','Trang chủ','house'],['games','Trò chơi','gamepad-2'],['create','Tạo phòng','plus'],['rooms','Tìm phòng','door-open'],['ranking','Xếp hạng','trophy']]
+ $('#header').innerHTML=`<div class="wrap headrow">${logo}<nav class="navigation" aria-label="Điều hướng chính">${nav.map(([slug,name,sym])=>slug==='create'?`<button type="button" data-action="create">${icon(sym,18)}${name}</button>`:`<a href="#${slug}" ${page===slug||page==='game'&&slug==='games'?'aria-current="page"':''}>${icon(sym,18)}${name}</a>`).join('')}</nav>
  <div class="headend"><form id="searchbox" data-form="search" role="search"><label class="lookup">${icon('search')}<input aria-label="Tìm trò, phòng, người chơi" name="q" maxlength="80" placeholder="Tìm kiếm…" autocomplete="off" value="${page==='search'?h(params().q||''):''}"></label><div id="suggest" hidden></div></form>${link('#search',icon('search',21),'','circle small-search','Tìm kiếm')}
  ${u?`<a href="#inbox" aria-label="Thông báo" class="button circle bell">${icon('bell',21)}<b id="unread" ${state.unread?'':'hidden'}>${Math.min(99,state.unread)}</b></a>
  <div class="account-menu">${action('account',avatar(u)+icon('chevron-down',16),'','profile-toggle','aria-label="Tài khoản" aria-expanded="false"')}
@@ -36,8 +36,8 @@ export function roomList(items,home=false){
  return `<div class="list-group-custom">${items.map(r=>{
    const watching=r.display!=='waiting',locked=r.access_mode!=='public',mine=r.id===state.room?.id
    const status={waiting:'Đang chờ',playing:'Đang chơi',full:'Đủ người'}[r.display]
-   return `<article class="room-line"><img alt="" src="assets/${r.slug}.svg" class="thumb" width="58" height="48"><div class="grow"><strong>${locked?icon('lock-keyhole',15):''} ${h(r.name)}</strong><small>${h(r.game)} · #${h(r.code)} ${r.mode==='ranked'?'· Xếp hạng':''}</small></div><div class="room-amount">${icon('users',16)} ${r.occupied}/${r.capacity}<small>${r.turn_seconds} giây</small></div><span class="badge-soft ${r.display}">${status}</span>
-   ${mine?link('#room/'+r.id,'Về bàn','','primary mini'):!watching||r.allow_spectators?action('enter-room',watching?'Xem':'Vào bàn',watching?'eye':'arrow-right',watching?'soft mini':'pale mini',`data-code="${h(r.code)}" data-access="${r.access_mode}" data-watch="${+watching}"`):'<small>Đã đóng</small>'}</article>`
+   return `<article class="room-line"><img alt="" src="assets/${r.slug}.svg" class="thumb" width="58" height="48"><div class="grow"><strong>${locked?icon('lock-keyhole',15):''} ${h(r.name)}</strong><small>${h(r.game)} · #${h(r.code)} ${r.mode==='ranked'?'· Xếp hạng':''}</small><small class="room-status">${status}${watching?'':' · Còn '+(r.capacity-r.occupied)+' chỗ'}</small></div><div class="room-amount">${icon('users',16)} ${r.occupied}/${r.capacity}<small>${r.turn_seconds} giây/lượt</small></div><span class="badge-soft ${r.display}">${watching?status:'Còn '+(r.capacity-r.occupied)+' chỗ'}</span>
+   ${mine?link('#room/'+r.id,'Về bàn','','primary mini'):!watching||r.allow_spectators?action('enter-room',watching?'Xem':'Vào bàn',watching?'eye':'arrow-right',watching?'soft mini':'pale mini',`data-code="${h(r.code)}" data-access="${r.access_mode}" data-watch="${+watching}"`):'<small class="no-watch">Không nhận<br>khán giả</small>'}</article>`
  }).join('')}</div>`
 }
 export function leaders(list,period='all',from=0){
@@ -73,7 +73,7 @@ export async function catalogPage(name){
  }
  if(name==='rooms'){
    const list=await get('rooms',v)
-   return top('Tìm phòng','Chọn một bàn còn chỗ hoặc vào xem ván đang chơi.',codeBtn()+createBtn())+filters('rooms',searchField(v.q)+select('game','Trò chơi',gamesList(),v.game)+select('players','Sức chứa',[['','Tất cả'],...numbers(6)],v.players)+select('state','Trạng thái',[['','Tất cả'],['waiting','Đang chờ'],['playing','Đang chơi'],['full','Đủ người']],v.state)+select('access','Loại phòng',[['','Tất cả'],['public','Công khai'],['private','Riêng tư']],v.access))+
+   return top('Tìm phòng','Lọc số chỗ trống để tìm bàn đang chờ, hoặc vào xem ván đang chơi.',codeBtn()+createBtn())+filters('rooms',searchField(v.q)+select('game','Trò chơi',gamesList(),v.game)+select('players','Sức chứa',[['','Tất cả'],...numbers(6)],v.players)+select('free','Chỗ trống',[['','Tất cả'],...numbers(5,1,' chỗ')],v.free)+select('state','Trạng thái',[['','Tất cả'],['waiting','Đang chờ'],['playing','Đang chơi'],['full','Đủ người']],v.state)+select('access','Loại phòng',[['','Tất cả'],['public','Công khai'],['private','Riêng tư']],v.access))+
     `<section class="panel"><div class="section-head"><h2>${list.total} phòng</h2>${action('play-options','Ghép nhanh','zap','pale mini',`data-game="${h(v.game)}" data-mode="quick"`)}</div>${roomList(list.items)}${pager(list,'rooms')}</section>`
  }
  if(name==='ranking'){

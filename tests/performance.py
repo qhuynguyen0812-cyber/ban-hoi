@@ -1,5 +1,6 @@
 """Tải từ đầu trong từng ngữ cảnh Chrome độc lập. Chỉ dùng dữ liệu QA."""
-import json, math, statistics, sys
+import json, math, statistics, sys, time
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from layout import ROOT, URL, launch, sync_playwright
 
@@ -35,19 +36,36 @@ def measure(browser,device,route,iteration,rid,cookies):
     ctx=browser.new_context(viewport={'width':w,'height':h},locale='vi-VN',
         is_mobile=device=='mobile',has_touch=device=='mobile',device_scale_factor=2 if device=='mobile' else 1,
         reduced_motion='no-preference', service_workers='block')
+    stage='context'
+    waiting={}
+    started=time.monotonic()
+    def mark(request):
+        # Bỏ chuỗi truy vấn và mã phòng. Chỉ cần biết tài nguyên nào còn đang tải.
+        path=urlsplit(request.url).path
+        waiting[request]=(path if request.url.startswith(URL) else 'external')
+    def done(request):
+        waiting.pop(request,None)
     try:
         if route=='lobby':ctx.add_cookies(cookies)
         p=ctx.new_page()
         p.set_default_timeout(12000)
+        p.on('request',mark)
+        p.on('requestfinished',done)
+        p.on('requestfailed',done)
         p.on('pageerror',lambda err:errors.append([device,route,iteration,str(err)[:100]]))
         p.on('response',lambda r:errors.append([device,route,iteration,r.status,r.url.split('?')[0]]) if r.status>=400 else None)
         cdp=ctx.new_cdp_session(p)
         cdp.send('Network.enable')
         cdp.send('Network.setCacheDisabled',{'cacheDisabled':True})
         cdp.send('Network.emulateNetworkConditions',NETWORK)
+        stage='navigation'
+        started=time.monotonic()
         p.goto(URL+'#'+('room/'+str(rid) if route=='lobby' else route),wait_until='domcontentloaded')
+        stage='content'
         p.locator(ROUTES[route]).first.wait_for(state='visible')
+        stage='socket'
         if route=='lobby':p.locator('.connection.ok').first.wait_for()
+        stage='render'
         info=p.evaluate("""async()=>{
           const content=performance.now()
           await Promise.all([...document.images].map(i=>i.decode()))
@@ -55,7 +73,13 @@ def measure(browser,device,route,iteration,rid,cookies):
           await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))
           const nav=performance.getEntriesByType('navigation')[0]
           const resources=performance.getEntriesByType('resource')
-          return {ms:Math.round(performance.now()), contentMs:Math.round(content),
+          const rendered=Math.round(performance.now())
+          // Chỉ lưu mốc kết thúc từng loại tài nguyên, không ghi URL chứa tham số.
+          const end=predicate=>Math.round(Math.max(0,...resources.filter(predicate).map(r=>r.responseEnd)))
+          return {ms:rendered, contentMs:Math.round(content),
+            apiEndMs:end(r=>new URL(r.name).pathname.endsWith('/api.php')),
+            scriptEndMs:end(r=>r.initiatorType==='script'),
+            fontEndMs:end(r=>r.name.endsWith('.woff2')),
             ttfb:Math.round(nav.responseStart),dom:Math.round(nav.domContentLoadedEventEnd),
             fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),
             transferred:resources.reduce((s,r)=>s+r.transferSize,nav.transferSize),
@@ -63,6 +87,10 @@ def measure(browser,device,route,iteration,rid,cookies):
         }""")
         if info['overflow']>0:errors.append([device,route,iteration,'overflow',info['overflow']])
         return {'device':device,'page':route,'trial':iteration,**info}
+    except Exception as exc:
+        errors.append([device,route,iteration,type(exc).__name__,stage,
+            round(1000*(time.monotonic()-started)),sorted(waiting.values())])
+        raise
     finally:
         ctx.close()
 
@@ -87,6 +115,12 @@ with sync_playwright() as pw:
     try:
         with (folder/'trials.jsonl').open('w',encoding='utf-8') as log:
             for trial in range(1,RUNS+1):
+                # Giới hạn một tiến trình Chrome ở 60 ngữ cảnh. Vẫn đo riêng từng lần
+                # mở trang, giữ đủ mọi mẫu và không chạy bù khi một lượt quá hạn.
+                if trial>1 and (trial-1)%5==0:
+                    b.close()
+                    b=launch(pw,'chrome')
+                    assert b.version==version
                 for dev in DEVICES:
                     get(api,'pulse')
                     for route in ROUTES:
@@ -103,9 +137,11 @@ with sync_playwright() as pw:
         ok=not errors and all(s['ok'] for dd in results.values() for s in dd.values())
         report={'ok':ok,'started':START.isoformat(),'ended':datetime.now(timezone.utc).isoformat(),
               'smoke':RUNS<30,'target':URL,'browser':'Chrome '+version,'network':NETWORK,
+              'contextsPerBrowser':60,'timeoutMs':12000,
               'cache':False,'cpuThrottle':False,'viewports':DEVICES,'samples':len(samples),
               'definition':'navigationStart đến sau khi có nội dung, ảnh giải mã, font sẵn sàng và 2 khung hình. Phòng chờ cần kết nối Socket.IO.',
               'results':results,'errors':errors}
         (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         print('Đạt',ok,'Lỗi',errors[:2],results)
-        assert ok
+    # Giữ nguyên ngoại lệ gốc nếu lượt đo bị gián đoạn.
+    assert ok

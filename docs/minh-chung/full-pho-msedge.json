@@ -3,18 +3,18 @@
   "browser": "msedge",
   "version": "159.0.4402.55",
   "width": 1366,
-  "match": 297,
-  "commands": 100,
+  "match": 234,
+  "commands": 102,
   "actions": {
     "roll": 18,
-    "buy": 6,
-    "build": 7,
-    "sell": 1,
     "end": 18,
+    "buy": 5,
+    "build": 9,
+    "sell": 1,
     "bail": 1
   },
   "result": "win",
   "reason": "Hết 18 vòng · so tổng tài sản",
-  "duration": 86.3,
+  "duration": 88.2,
   "issues": []
 }

@@ -8,7 +8,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'output'/'playwright'
 DOC=ROOT/'docs'
-PAGES=[ROOT/'Doc-truoc.html',*(DOC/(f+'.html') for f in ('Bao-cao','Bat-dau','Van-hanh','API'))]
+PAGES=[ROOT/'Doc-truoc.html',*(DOC/(f+'.html') for f in ('Bao-cao','Doi-chieu','Bat-dau','Van-hanh','API'))]
 PDF=ROOT/'output'/'pdf'/'Nhom-5-Ban-Hoi-Kiem-thu.pdf'
 PROFILES=(320,390,640,720,910,1024,1366)
 def check_docs(page):
@@ -23,8 +23,28 @@ def check_docs(page):
         if path.stem=='Bao-cao':
             assert page.locator('.chart circle').count()==40
             assert page.locator('.shot img').count()==4
-            assert page.locator('#kiemtra details').count()==9
+            assert page.locator('#kiemtra details').count()==10
             page.locator('details').evaluate_all('ds=>ds.forEach(d=>d.open=true)')
+        if path.stem=='Doi-chieu':
+            assert page.locator('section').count()==5
+            assert page.locator('article[id]').evaluate_all('es=>es.map(x=>x.id)')==[
+                f'm{section}-{i:02d}' for section,n in [(2,11),(3,5),(4,5),(5,6)] for i in range(1,n+1)]
+            assert page.locator('article em').count()==27
+            assert [page.locator('article em.'+c).count() for c in ('ok','part','other','missing','external')]==[6,16,2,1,2]
+            assert '$' not in page.locator('body').inner_text()
+            assert page.locator('article a.proof').count()==27
+            for value,count in [('missing',1),('other',2),('part',16),('ok',6),('external',2),('',27)]:
+                page.locator('#result-filter').select_option(value)
+                assert page.locator('article:visible').count()==count
+                assert page.locator('#result-count').inner_text()==f'{count} / 27 yêu cầu'
+            page.locator('#result-filter').select_option('missing')
+            page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+            assert page.locator('article:visible').count()==27
+            page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+            assert page.locator('article:visible').count()==1
+            page.locator('nav [href="#phan-1"]').click()
+            assert page.locator('article:visible').count()==27
+            page.evaluate("window.scrollTo(0,0)")
         for link in page.evaluate('''()=>[...document.querySelectorAll('[href],[src]')].map(x=>x.href||x.src)'''):
             parts=urlsplit(link)
             if parts.scheme=='http':
@@ -91,6 +111,25 @@ def print_report(page):
         <span>Trang <b class="pageNumber"></b> / <span class="totalPages"></span></span></div>""")
     print('Đã xuất',PDF.name)
 
+def print_spec(page):
+    path=PDF.with_name('Nhom-5-Ban-Hoi-Doi-chieu.pdf')
+    page.goto((DOC/'Doi-chieu.html').as_uri())
+    page.emulate_media(media='print')
+    page.set_viewport_size({'width':794,'height':1123})
+    page.evaluate("()=>document.querySelectorAll('a').forEach(a=>a.removeAttribute('href'))")
+    page.evaluate('document.fonts.ready')
+    page.locator('img').evaluate_all('imgs=>Promise.all(imgs.map(i=>i.decode()))')
+    assert page.locator('.picker').is_hidden() and page.locator('article:visible').count()==27
+    sizes=page.locator('section').evaluate_all("""els=>els.map(s=>[
+        s.id,s.offsetHeight,s.scrollWidth,
+        Math.round(s.querySelector('footer').getBoundingClientRect().top-
+          s.querySelector('footer').previousElementSibling.getBoundingClientRect().bottom)
+        ])""")
+    print('Kích thước và khoảng cách trước chân trang',sizes)
+    page.pdf(path=str(path),format='A4',prefer_css_page_size=True,print_background=True)
+    assert len(sizes)==5 and all(h<=1122 and w<=795 and gap>=0 for _,h,w,gap in sizes)
+    print('Đã xuất',path.name)
+
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Cần bật assert khi kiểm tra tài liệu.')
     ART.mkdir(parents=True,exist_ok=True)
@@ -102,6 +141,8 @@ if __name__=='__main__':
         page.on('requestfailed',lambda req:errors.append(req.url))
         page.route('**/*',lambda route:route.continue_() if route.request.url.startswith('file:') else route.abort())
         check_docs(page)
-        if '--pdf' in sys.argv:print_report(page)
+        if '--pdf' in sys.argv:
+            print_report(page)
+            print_spec(page)
         assert not errors,errors
         browser.close()

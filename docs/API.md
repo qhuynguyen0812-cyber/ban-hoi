@@ -44,11 +44,11 @@ Thêm các tham số vào chuỗi truy vấn. `id` là khóa số trong cơ sở
 
 | op | Tham số chính | Kết quả hoặc quyền |
 | --- | --- | --- |
-| `boot`, `home` | Không bắt buộc | Cấu hình khởi động hoặc thống kê trực tiếp, bàn chờ và người dẫn đầu. |
+| `boot`, `home` | Không bắt buộc | Cấu hình khởi động hoặc dữ liệu trang chủ. Trong `home`, `games[].rooms` và `stats.waiting` đếm tất cả bàn đang chờ của các trò đang bật. `rooms` và `leaders` hiển thị tối đa 5 mục mỗi nhóm. Các số liệu được đọc cùng thời điểm. |
 | `ticket` | `auth=1` khi đang đăng nhập | Vé kết nối Socket.IO. Nếu yêu cầu vé cá nhân mà phiên hết hạn, trả 401. |
 | `pulse` | Phiên hợp lệ | Đánh dấu có mặt, trả `uid`, phòng, hàng chờ và số thông báo chưa đọc. |
 | `games`, `game` | `q, players, level, duration` hoặc `game` | Danh sách đã lọc hoặc chi tiết một trò theo mã. Độ khó 1–3, thời lượng tính theo phút. |
-| `rooms` | `q, game, players, state, access, page` | Tìm theo tên, mã hoặc trò. Trạng thái `waiting, full, playing`. Quyền `public, private`. |
+| `rooms` | `q, game, players, free, state, access, page` | Tìm theo tên tiếng Việt, mã sáu số hoặc trò. `players` là tổng sức chứa từ 2 đến 6, `free` là đúng số ghế còn trống từ 1 đến 5 ở bàn đang chờ. Trạng thái `waiting, full, playing`. Quyền `public, private`. |
 | `search` | `q, page` | Trả các nhóm `people, games, rooms`, dùng cho gợi ý và trang tìm kiếm. |
 | `ranking` | `game, period, page` | `week`, `month` tính biến động Elo. `all` dùng điểm hiện tại. Để trống trò để tổng hợp. |
 | `profile` | `id` hoặc bản thân | Hồ sơ, sở thích, thành tích, quan hệ, thống kê theo trò. Không trả email của người khác. |
@@ -116,6 +116,8 @@ Trình duyệt tải thư viện cục bộ, mở `io(boot.socket.origin, {trans
 | `broadcast` | Tất cả | Đọc lại thông báo theo quyền. |
 
 ## Khi có lệnh đồng thời hoặc mất mạng
+
+- Với `GET room`, `GET summary` và `GET replay`, khi kết nối bị ngắt và trình duyệt vẫn báo có mạng, giao diện đợi 100 ms và thử đọc lại một lần trong cùng hạn 16 giây. Không thử lại do lỗi mạng khi đã nhận mã lỗi HTTP hay đang gửi lệnh ghi. Lỗi 401 có quy trình làm mới phiên riêng.
 
 - Khóa hàng trò chơi khi ghép, hàng phòng trước hàng ván khi ghi. Ràng buộc trong MySQL bảo vệ ghế và ván đang mở. Gửi lại cùng mã lệnh của cùng ghế sẽ nhận phiên bản đã ghi. Hai lệnh khác nhau trên cùng phiên bản không thể cùng được áp dụng.
 - Mỗi nước hợp lệ và thông báo chờ phát cùng nằm trong giao dịch. `bin/worker.php` chuyển theo lô tới `POST /events` nội bộ có chữ ký HMAC và giới hạn thời gian. Node chỉ chuyển tín hiệu. Khi tín hiệu trễ, trình duyệt vẫn đọc định kỳ và đồng bộ lại sau khi có mạng.

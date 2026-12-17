@@ -1,24 +1,24 @@
 {
   "game": "ludo",
   "size": 4,
-  "match": 274,
-  "commands": 616,
+  "match": 239,
+  "commands": 638,
   "actions": [
     {
+      "roll": 81,
+      "horse": 71
+    },
+    {
       "roll": 82,
-      "horse": 66
+      "horse": 73
     },
     {
-      "roll": 83,
-      "horse": 66
+      "roll": 86,
+      "horse": 81
     },
     {
-      "roll": 79,
-      "horse": 64
-    },
-    {
-      "roll": 90,
-      "horse": 86
+      "roll": 84,
+      "horse": 80
     }
   ],
   "outcomes": [
@@ -41,7 +41,7 @@
     412
   ],
   "privacyChecks": 0,
-  "syncChecks": 2464,
-  "seconds": 294.75,
+  "syncChecks": 2552,
+  "seconds": 508.45,
   "issues": []
 }

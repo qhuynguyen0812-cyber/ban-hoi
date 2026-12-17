@@ -116,14 +116,19 @@ async function pulse(){
 }
 async function updateLists(){
  if(!is('home')&&!is('rooms')&&!is('games'))return
- const current=location.hash
- const games=await get('games')
- if(current!==location.hash)return
- state.games=games
- if(!is('home')){if(!$('#modal').open&&!$('.filters:focus-within'))await navigate(false);return}
- const [info,slug]=[await get('home'),$('#home-filter .selected')?.dataset.game||'']
- if(current!==location.hash||!$('#stats'))return
- $('#stats').innerHTML=stats(info.stats);$('#home-games').innerHTML=cards(games);$('#home-rank').innerHTML=leaders(info.leaders)
+ const current=location.hash,token=navigation
+ if(!is('home')){
+   const games=await get('games')
+   if(current!==location.hash||token!==navigation)return
+   state.games=games
+   if(!$('#modal').open&&!$('.filters:focus-within'))await navigate(false)
+   return
+ }
+ const info=await get('home')
+ if(current!==location.hash||token!==navigation||!$('#stats'))return
+ const slug=$('#home-filter .selected')?.dataset.game||''
+ state.games=info.games
+ $('#stats').innerHTML=stats(info.stats);$('#home-games').innerHTML=cards(state.games);$('#home-rank').innerHTML=leaders(info.leaders)
  await filterHome(slug,info.rooms)
 }
 async function filterHome(slug,initial=null){
@@ -190,7 +195,13 @@ async function navigate(reset=true){
  try{
   let html
   switch(page){
-    case 'home':html=home(await get('home'));break
+    case 'home':{
+     const info=await get('home')
+     if(token!==navigation||started!==location.hash)return
+     state.games=info.games
+     html=home(info)
+     break
+    }
     case 'rooms':case 'games':case 'search':case 'ranking':html=await catalogPage(page);break
     case 'game':html=await detail(id);break
     case 'room':{

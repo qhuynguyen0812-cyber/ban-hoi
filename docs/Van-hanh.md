@@ -72,7 +72,7 @@ powershell.exe -NoProfile -File bin/site.ps1 -ProfileName qa -Action start
 npm.cmd test
 ```
 
-Bộ trên kiểm tra cú pháp, luật, phiên, giành ghế, đồng bộ, chống gửi trùng, mất mạng, email, bạn bè, quản trị và OAuth mô phỏng. Kết quả ghi dưới `output/checks`. Đợi bộ này kết thúc trước các bước sau.
+Bộ trên kiểm tra cú pháp, luật, phiên, giành ghế, đồng bộ, chống gửi trùng, mất mạng, email, bạn bè, quản trị và OAuth mô phỏng. Trong `renewal.mjs`, phiên thứ hai tạm dừng đọc WebSocket để gói cũ tới muộn khi đổi vé. Phiên đầu phải nhận đúng tín hiệu trước khi đổi. Kiểm tra 6 nước và kết quả cuối ván. Kết quả ghi dưới `output/checks`. Đợi bộ này kết thúc trước các bước sau.
 
 Để đo trình duyệt, dùng Python có Playwright, Chrome và Edge đã cài trên máy, cùng Firefox và WebKit do Playwright quản lý. Máy nghiệm thu dùng Python Playwright 1.40.0. Ở máy mới, có thể chuẩn bị môi trường riêng như sau khi được phép tải gói.
 
@@ -91,6 +91,7 @@ foreach ($engine in 'chrome','msedge','firefox','webkit') {
     python -X utf8 tests/layout.py $engine
 }
 python -X utf8 tests/installation.py qa
+python -X utf8 tests/specification.py
 python -X utf8 tests/multiplayer.py
 python -X utf8 tests/resilience.py
 python -X utf8 tests/full_games.py chess firefox 1280
@@ -100,20 +101,28 @@ python -X utf8 tests/full_games.py pho msedge 1366
 python -X utf8 tests/tables.py sac 6
 python -X utf8 tests/tables.py ludo 4
 python -X utf8 tests/tables.py pho 4
+python -X utf8 tests/verify_games.py
 ```
 
-Các lệnh chơi đến kết quả thông qua giao diện. Dữ liệu xúc xắc và xào bài thay đổi nên số lệnh từng ván cũng đổi. Xem ảnh và JSON trong `output/playwright`. WebKit là bộ máy trình duyệt thử nghiệm. Các kích thước điện thoại được mô phỏng trên máy tính.
+Chỉ chạy `tests/specification.py` khi QA không còn phòng mở. Phép thử này kiểm tra danh mục, tên tiếng Việt, gợi ý, quyền của khách và chủ, sức chứa, số ghế trống và mã hết hạn. Nó cũng đối chiếu danh sách với thẻ trò trên trang chủ khi có bàn mới, bàn đầy, trả ghế và đóng bàn. Nó đặt thời điểm hết hạn về quá khứ cho đúng hai mã thử vừa tạo trong QA. Ảnh và biên bản ở `output/specification`.
+
+Phép đối chiếu `verify_games.py` đọc các biên bản của bốn ván với máy và ba ván nhiều người, rồi so số lệnh từng loại ở từng ghế với nhật ký MySQL của đúng ván. Trong Sắc màu, chọn màu và báo lá cuối là thao tác đi kèm lệnh đánh bài. [Bản đối chiếu](minh-chung/doi-soat-van.json) chỉ chứa số đếm và thông tin ván thử. Dữ liệu xúc xắc và xào bài thay đổi nên số lệnh từng ván cũng đổi. Xem ảnh và JSON trong `output/playwright`. Bên cạnh 12 độ rộng của các trang và bàn chơi, bộ thử kiểm tra điều hướng ở 19 độ rộng, trước và sau khi có phiên khách. WebKit là bộ máy trình duyệt thử nghiệm. Các kích thước điện thoại được mô phỏng trên máy tính.
 
 Chạy riêng từng phép đo, tránh tác vụ nặng khác. Giữ QA không có phòng chờ công khai hoặc người dùng ngoài thử nghiệm. Sau nhiều lần chạy sát nhau, giới hạn đăng ký 30 và tạo khách 150 theo IP trong cửa sổ 10 phút có thể trả HTTP 429. Chờ hết cửa sổ, giữ nguyên giới hạn.
 
 ```powershell
 python -X utf8 tests/performance.py
 npm.cmd run load -- --mixed
+python -X utf8 tests/verify_load.py
 powershell.exe -NoProfile -File bin/site.ps1 -ProfileName qa -Action stop
 ```
 
-- `performance.py` dùng 30 lần × 6 trang × 2 cỡ màn hình. `--smoke` rút còn hai lần để chẩn đoán. Kết quả `output/performance` gồm JSON tổng hợp và từng mẫu JSONL.
-- `load.mjs` dùng 100 phiên trong 35 phòng trong 600 giây, tải ván và đọc lại từng ghế qua API. `--mixed` dùng 10 thành viên và 90 khách. Bỏ cờ để dùng toàn khách. `--smoke` là lượt kiểm tra ngắn 25 giây với 4 phòng. Xem JSON và CSV tại `output/load`.
+- `performance.py` dùng 30 lần × 6 trang × 2 cỡ màn hình. Mỗi lần mở trang dùng ngữ cảnh mới, tắt bộ nhớ đệm và giữ hạn chờ 12 giây. Mở lại Chrome sau mỗi 60 lượt để giới hạn số ngữ cảnh trong một tiến trình. Lỗi làm dừng phép đo, không chạy bù. `--smoke` rút còn hai lần để chẩn đoán. Kết quả `output/performance` gồm JSON tổng hợp và từng mẫu JSONL.
+- Các trường `apiEndMs`, `scriptEndMs`, `fontEndMs` ghi nhận mốc nhận xong tài nguyên tương ứng gần nhất từ khi bắt đầu tải. Số 0 là không có mẫu tương ứng. Khi quá hạn, biên bản lưu bước và đường dẫn tài nguyên đang chờ, bỏ chuỗi truy vấn. [Lịch sử đo trang](minh-chung/lich-su-tai-trang.json) và [thử nghiệm tải sớm](minh-chung/thu-tai-som.json) được giữ riêng với số đo chính.
+- `load.mjs` dùng 100 phiên trong 35 phòng trong 600 giây, tải ván và đọc lại từng ghế qua API. `--mixed` dùng 10 thành viên và 90 khách. Bỏ cờ để dùng toàn khách. `--smoke` là lượt kiểm tra ngắn 25 giây với 4 phòng. Mỗi ghế đợi tín hiệu đúng ván với hạn 4,5 giây. Lúc thay vé, gắn bộ nhận trước khi kết nối và giữ kết nối cũ cho đến khi lượt đang đo đã nhận tín hiệu. Chỉ lần nhận đầu tiên được tính. Xem nhật ký thay kết nối `renewalLog`, JSON và CSV tại `output/load`.
+- Khi phép đo thành công, chạy `verify_load.py` trước khi dừng QA. Chương trình chỉ đọc sự kiện MySQL trong khoảng đo, so ván, thứ tự và loại hành động với từng dòng CSV, đếm mã lệnh riêng biệt và tạo `mysql.json` cạnh tệp CSV. [Kết quả đối soát](minh-chung/doi-soat-tai.json) không chứa mã lệnh hay dữ liệu phiên. Lệnh `evidence.py` có thể tính lại hai mã băm từ CSV khi không có cơ sở dữ liệu QA.
+- Bộ đo giữ nguyên từng lần gửi, không thử lại khi gặp lỗi mạng. Trường `testLoop` cho biết độ trễ của vòng lặp trên máy phát tải, không trừ khỏi số đo. `availableMiB` là dung lượng bộ nhớ trống cùng lúc lấy từng mẫu. `signalErrors` phân biệt thiếu tín hiệu, nhận quá hạn và sai trạng thái kết thúc. [Biên bản 13 lỗi kiểm tra tín hiệu](minh-chung/lan-tin-hieu.json) cùng [1.066 lệnh đã lưu](minh-chung/doi-soat-tin-hieu.csv) được lập trước khi tách nguyên nhân. Thời gian từ khi gửi lệnh đến khi tất cả ghế đọc lại thành công nằm trong cột `allReadMs`. Nếu mất kết nối khi đọc, cần phân biệt lệnh đã được máy chủ ghi nhận với phần xác nhận đọc. [Biên bản đối soát](minh-chung/lan-doc.json) và [5.213 lệnh đã lưu](minh-chung/doi-soat-lenh.csv) ghi lại một lần như vậy.
+- Giao diện thử lại tối đa một lần khi bị gián đoạn ở thao tác đọc phòng, kết quả hoặc phát lại. Hai lần đọc dùng chung hạn 16 giây. Giao diện không tự gửi lại nước đi khi mất mạng. Bộ thử `resilience.py` kiểm tra cả số lần gọi khi bị từ chối quyền.
 - Bộ đo không chạy đồng thời 100 trình duyệt đồ họa. Nó dùng 100 phiên HTTP và Socket.IO tách biệt trên cùng máy. Tốc độ tải trang được đo riêng. Xem [báo cáo kiểm thử](Bao-cao.html) để biết các số thực đo và giới hạn.
 
 ### Thử lại gói bàn giao
@@ -131,7 +140,7 @@ Không chạy hồ sơ `trial` ở hai thư mục cùng lúc. Kết quả ghi t�
 
 ### Đối chiếu và kết xuất báo cáo
 
-Để kiểm tra bộ số liệu kèm gói nộp mà không chạy lại máy chủ, dùng Python 3.11 và gói Markdown đã nêu trên. Lệnh thứ nhất đọc `docs/minh-chung`, đối chiếu CSV, JSON, JSONL rồi dựng lại bốn tệp HTML. Lệnh thứ hai kiểm tra liên kết, bố cục và kết xuất bản A4 vào `output/pdf` bằng Chrome qua Playwright.
+Để kiểm tra bộ số liệu kèm gói nộp mà không chạy lại máy chủ, dùng Python 3.11 và gói Markdown đã nêu trên. Lệnh thứ nhất đọc `docs/minh-chung`, đối chiếu CSV, JSON, JSONL rồi dựng lại năm tệp HTML. Lệnh thứ hai kiểm tra liên kết, bố cục và kết xuất hai bản A4 (kiểm thử và đối chiếu) vào `output/pdf` bằng Chrome qua Playwright.
 
 ```powershell
 python -X utf8 tests/evidence.py

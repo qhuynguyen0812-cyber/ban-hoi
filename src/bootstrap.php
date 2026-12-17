@@ -92,6 +92,11 @@ function field(array $a,string $key,int $min,int $max,?string $default=null): st
     demand(mb_strlen($value)>=$min && mb_strlen($value)<=$max,"Cần nhập từ $min đến $max ký tự.");
     return $value;
 }
+// Mã trò lưu bằng ASCII. Tên hiển thị và từ khóa tìm kiếm vẫn dùng đầy đủ tiếng Việt.
+function gameSlug(mixed $value): string {
+    demand(is_string($value) && preg_match('/^[a-z0-9][a-z0-9_-]{0,39}$/iD',$value),'Mã trò chơi không hợp lệ.');
+    return strtolower($value);
+}
 function num(mixed $v,int $min=1,int $max=PHP_INT_MAX): int {
     demand((is_int($v)||(is_string($v)&&preg_match('/^\d{1,16}$/D',$v))) && $v>=$min && $v<=$max,'Số nằm ngoài phạm vi cho phép.');
     return (int)$v;

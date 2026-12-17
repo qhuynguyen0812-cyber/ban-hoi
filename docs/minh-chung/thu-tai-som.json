@@ -1,0 +1,41 @@
+[
+  {
+    "variant": "Trang gốc",
+    "started": "2026-12-17T13:13:19.764036+00:00",
+    "samples": 24,
+    "under3000": 24,
+    "medianMs": 1158.5,
+    "p95Ms": 1572,
+    "maxMs": 1872,
+    "slow": []
+  },
+  {
+    "variant": "Thử tải sớm JavaScript và phông chữ",
+    "started": "2026-12-17T13:14:48.793952+00:00",
+    "samples": 24,
+    "under3000": 22,
+    "medianMs": 1050.5,
+    "p95Ms": 3562,
+    "maxMs": 16273,
+    "slow": [
+      {
+        "page": "ranking",
+        "device": "mobile",
+        "trial": 1,
+        "ms": 16273,
+        "ttfb": 203,
+        "dom": 3167,
+        "contentMs": 16263
+      },
+      {
+        "page": "game/chess",
+        "device": "mobile",
+        "trial": 1,
+        "ms": 3562,
+        "ttfb": 102,
+        "dom": 823,
+        "contentMs": 3555
+      }
+    ]
+  }
+]

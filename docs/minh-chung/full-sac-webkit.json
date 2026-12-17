@@ -3,14 +3,15 @@
   "browser": "webkit",
   "version": "17.4",
   "width": 412,
-  "match": 280,
-  "commands": 11,
+  "match": 235,
+  "commands": 23,
   "actions": {
-    "card": 4,
-    "draw": 1
+    "card": 9,
+    "announce": 2,
+    "draw": 3
   },
-  "result": "loss",
+  "result": "win",
   "reason": "Đánh hết bài",
-  "duration": 20.3,
+  "duration": 31.0,
   "issues": []
 }

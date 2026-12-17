@@ -1,0 +1,60 @@
+{
+  "at": "2026-12-17T13:42:31.024391+00:00",
+  "checks": [
+    "Trang chủ khi trống có tìm kiếm, bốn trò và danh sách phòng",
+    "Khách mở đủ bốn trang trò chơi, tải ảnh và xem đủ thông tin danh mục",
+    "Mật khẩu bcrypt và mã khôi phục lưu dạng băm, hạn 30 phút. Quá hạn trả 410",
+    "Chặn khách tạo tùy chỉnh, đánh giá, đấu hạng và từ chối sức chứa vượt mức của trò",
+    "Tìm theo tên bàn, trò, sức chứa, trạng thái và quyền vào. Chủ đã chiếm một ghế",
+    "Thanh điều hướng luôn có Tạo phòng dù danh sách trống hoặc có bàn",
+    "Gợi ý tìm thấy trò, phòng và người có tên hiển thị tiếng Việt",
+    "Bàn 1/3 còn 2 chỗ xuất hiện với sức chứa 3 và biến mất khi lọc 2",
+    "Chọn 2 chỗ trống thấy đúng bàn 1/3 sau cả khi tải lại",
+    "Vé mời lưu băm, hạn 15 phút. Vé đã hết hạn trả 403",
+    "Khách có tên tạm vào ngay, nhắn tin được, gửi yêu cầu ba lần vẫn chỉ một ghế",
+    "Chặn người không phải chủ đóng hoặc sửa bàn, chặn người ngoài gửi tin",
+    "Phòng đầy 2/2 vô hiệu vé cũ, chặn người mới và báo rõ khi không nhận khán giả",
+    "Rời trước ván sẽ trả ghế và đưa phòng từ đầy về đang chờ",
+    "Phòng đã đóng không xuất hiện trong kết quả và từ chối mã cũ",
+    "Thẻ trò và danh sách khớp số bàn chờ khi tạo, đủ người, trả ghế và đóng phòng"
+  ],
+  "observations": {
+    "openLudo": [
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "createIfEmpty": 1,
+    "resetRemainingSeconds": 1798,
+    "activeFilters": [
+      "q",
+      "game",
+      "players",
+      "free",
+      "state",
+      "access"
+    ],
+    "createFields": [
+      "name",
+      "game",
+      "capacity",
+      "seconds",
+      "clock",
+      "access",
+      "spectators"
+    ],
+    "createIfWaiting": 1,
+    "desktopNav": [
+      "Trang chủ",
+      "Trò chơi",
+      "Tạo phòng",
+      "Tìm phòng",
+      "Xếp hạng"
+    ],
+    "capacity3free2foundForPlayers2": false,
+    "inviteRemainingSeconds": 899
+  },
+  "issues": []
+}

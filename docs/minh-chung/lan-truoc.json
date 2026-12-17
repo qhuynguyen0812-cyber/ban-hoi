@@ -52,5 +52,95 @@
       "under500": 10476
     },
     "failed": false
+  },
+  {
+    "started": "2026-12-17T05:06:46.759Z",
+    "stopped": "2026-12-17T05:16:46.766Z",
+    "durationMs": 600007,
+    "minimum": 100,
+    "seats": 100,
+    "ok": true,
+    "members": 10,
+    "play": {
+      "n": 10479,
+      "p50": 25.35,
+      "p95": 67.89,
+      "p99": 90.36,
+      "max": 175.94,
+      "under500": 10479
+    },
+    "failed": false
+  },
+  {
+    "started": "2026-12-17T06:48:43.645Z",
+    "stopped": "2026-12-17T06:53:55.858Z",
+    "durationMs": 312213,
+    "minimum": 100,
+    "seats": 100,
+    "ok": false,
+    "members": 10,
+    "play": {
+      "n": 5334,
+      "p50": 40.17,
+      "p95": 148.59,
+      "p99": 224.91,
+      "max": 511.32,
+      "under500": 5333
+    },
+    "failed": true
+  },
+  {
+    "started": "2026-12-17T07:05:24.634Z",
+    "stopped": "2026-12-17T07:15:24.926Z",
+    "durationMs": 600292,
+    "minimum": 100,
+    "seats": 100,
+    "ok": true,
+    "members": 10,
+    "play": {
+      "n": 10470,
+      "p50": 21.92,
+      "p95": 134.86,
+      "p99": 600.23,
+      "max": 1172.65,
+      "under500": 10292
+    },
+    "failed": false
+  },
+  {
+    "started": "2026-12-17T13:18:42.984Z",
+    "stopped": "2026-12-17T13:24:00.993Z",
+    "durationMs": 318009,
+    "minimum": 100,
+    "seats": 100,
+    "ok": false,
+    "members": 10,
+    "play": {
+      "n": 5213,
+      "p50": 45.18,
+      "p95": 582.44,
+      "p99": 2245.23,
+      "max": 3325.73,
+      "under500": 4899
+    },
+    "failed": true
+  },
+  {
+    "started": "2026-12-17T13:50:52.785Z",
+    "stopped": "2026-12-17T13:52:07.692Z",
+    "durationMs": 74907,
+    "minimum": 100,
+    "seats": 100,
+    "ok": false,
+    "members": 10,
+    "play": {
+      "n": 1066,
+      "p50": 21.42,
+      "p95": 916.18,
+      "p99": 6332.9,
+      "max": 8199.67,
+      "under500": 989
+    },
+    "failed": true
   }
 ]

@@ -3,13 +3,13 @@
   "browser": "firefox",
   "version": "119.0",
   "width": 1280,
-  "match": 273,
-  "commands": 124,
+  "match": 232,
+  "commands": 193,
   "actions": {
-    "move": 62
+    "move": 97
   },
-  "result": "loss",
-  "reason": "Chiếu hết",
-  "duration": 123.0,
+  "result": "draw",
+  "reason": "Lặp thế ba lần",
+  "duration": 185.9,
   "issues": []
 }
