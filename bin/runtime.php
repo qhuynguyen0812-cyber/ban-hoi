@@ -11,6 +11,11 @@ if(!is_file($ca)){
         throw new RuntimeException('Không thể tạo gói chứng chỉ HTTPS.');
     }
 }
+// Apache trên Windows có thể nạp PHP ở địa chỉ bộ nhớ khác nhau. Tách bộ đệm giữa các hồ sơ.
+$pool=$dir??$php;
+$cache=$pool.'/opcache';
+if(!is_dir($cache)&&!mkdir($cache,0700,true)&&!is_dir($cache))throw new RuntimeException('Không tạo được thư mục OPcache.');
+$cacheId='banhoi_'.substr(hash('sha256',$pool),0,20);
 $ini=<<<INI
 extension_dir="$php/ext"
 extension=mbstring
@@ -31,7 +36,11 @@ post_max_size=1M
 allow_url_include=Off
 zend_extension=opcache
 opcache.enable=1
+opcache.enable_cli=0
+opcache.cache_id="$cacheId"
+opcache.file_cache="$cache"
+opcache.file_cache_fallback=1
 opcache.revalidate_freq=0
 opcache.memory_consumption=64
 INI;
-if(file_put_contents("$php/php.ini",$ini."\n")===false)throw new RuntimeException('Không ghi được php.ini.');
+if(file_put_contents("$pool/php.ini",$ini."\n")===false)throw new RuntimeException('Không ghi được php.ini.');

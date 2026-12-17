@@ -69,6 +69,7 @@ final class Ludo {
     }
     public static function withdraw(array &$s,int $i): void {
         $s['horses'][$i]=[-1,-1,-1,-1];
+        if(isset($s['score']))$s['score'][$i]=0;
         if($s['turn']===$i){$s['turn']=self::next($s);$s['die']=0;}
     }
     public static function view(array $s,?int $i): array {

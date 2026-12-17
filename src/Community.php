@@ -99,11 +99,19 @@ final class Community {
             demand(val("SELECT id FROM comments WHERE id=? AND author_id=? AND visibility='visible'",[$cid,$other]),'Không tìm thấy bình luận.',404);
         }elseif(isset($a['message'])){
             $message=num($a['message']);
-            demand(val("SELECT id FROM messages m WHERE m.id=? AND m.sender_id=? AND (recipient_id=? OR EXISTS(SELECT 1 FROM room_seats WHERE user_id=? AND room_id=m.room_id))",
-                [$message,$other,$uid,$uid]),'Không tìm thấy tin nhắn.',404);
+            // Khán giả được báo cáo đúng tin họ có thể đọc, nhưng vẫn không được gửi tin vào bàn.
+            $visible=val("SELECT m.id FROM messages m WHERE m.id=? AND m.sender_id=? AND m.hidden_at IS NULL
+                AND (m.recipient_id=? OR EXISTS(SELECT 1 FROM room_seats WHERE user_id=? AND room_id=m.room_id)
+                    OR EXISTS(SELECT 1 FROM spectators WHERE user_id=? AND room_id=m.room_id))",
+                [$message,$other,$uid,$uid,$uid]);
+            demand($visible && !blocked($uid,$other),'Không tìm thấy tin nhắn.',404);
         }
         $id=insert('INSERT INTO reports(reporter_id,target_id,match_id,comment_id,message_id,reason) VALUES (?,?,?,?,?,?)',[$uid,$other,$mid,$cid,$message,$reason]);
         return compact('id');
+    }
+    private static function played(int $uid,int $game): bool {
+        return (bool)val("SELECT 1 FROM match_players p JOIN matches m ON p.match_id=m.id
+            WHERE p.user_id=? AND m.game_id=? AND m.state='finished' LIMIT 1",[$uid,$game]);
     }
     private static function comment(array $a,array $u): array {
         $uid=$u['id']; $op=choice($a['do']??null,['new','edit','delete']);
@@ -126,6 +134,7 @@ final class Community {
                 $p=row("SELECT author_id FROM comments WHERE id=? AND game_id=? AND visibility='visible' AND parent_id IS NULL FOR UPDATE",[$parent,$g['id']]);
                 demand($p,'Bình luận gốc không còn khả dụng.',404);
             }else{
+                demand(self::played($uid,$g['id']),'Hãy hoàn tất một ván trò này trước khi đánh giá.',403);
                 $stars=num($a['stars']??null,1,5);
                 demand(!val("SELECT 1 FROM comments WHERE game_id=? AND review_by=?",[$g['id'],$uid]),'Bạn đã đánh giá trò này. Hãy sửa đánh giá cũ.',409);
             }
@@ -148,7 +157,8 @@ final class Community {
         $total=$g['reviews'];
         $replies=$items?rows($sql.' AND c.parent_id IN ('.implode(',',array_map('intval',array_column($items,'id'))).') ORDER BY c.id',[$uid,$g['id']]):[];
         $mine=row("SELECT id,stars,body,visibility FROM comments WHERE game_id=? AND review_by=?",[$g['id'],$uid]);
-        return compact('items','total','page','size','replies','mine');
+        $canReview=$uid && $u['role']!=='guest' && self::played($uid,$g['id']);
+        return compact('items','total','page','size','replies','mine','canReview');
     }
     public static function action(string $op,array $a,array $u): array {
         $uid=$u['id'];

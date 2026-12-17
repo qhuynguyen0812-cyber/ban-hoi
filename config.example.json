@@ -1,6 +1,7 @@
 {
   "url": "http://127.0.0.1:8785",
   "originSocket": "http://127.0.0.1:8786",
+  "relayOrigin": "",
   "db": {
     "host": "127.0.0.1",
     "port": 33357,
@@ -26,7 +27,7 @@
     "facebook": {
       "id": "",
       "secret": "",
-      "version": "v23.0"
+      "version": "v27.0"
     }
   },
   "community": "",

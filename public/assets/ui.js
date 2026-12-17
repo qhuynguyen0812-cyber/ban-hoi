@@ -24,7 +24,7 @@ export const action=(name,label,symbol='',cls='soft',attrs='')=>`<button type="b
 export const link=(path,label,symbol='',cls='soft',title='')=>`<a href="${h(path)}" class="button ${h(cls)}" ${title?'aria-label="'+h(title)+'" title="'+h(title)+'"':''}>${symbol?icon(symbol):''}${label}</a>`
 export const only=(name,title,symbol,attrs='')=>action(name,'',symbol,'circle',`aria-label="${h(title)}" title="${h(title)}" ${attrs}`)
 export const submit=(label,symbol='',cls='primary')=>`<button type="submit" class="button ${cls}">${symbol?icon(symbol):''}${h(label)}</button>`
-export const field=(name,label,value='',attrs='',type='text')=>`<label class="field"><span>${h(label)}</span><input class="form-control" type="${type}" name="${name}" value="${h(value)}" ${attrs}></label>`
+export const field=(name,label,value='',attrs='',type='text')=>`<label class="field${name==='q'?' query-field':''}"><span>${h(label)}</span><input class="form-control" type="${type}" name="${name}" value="${h(value)}" ${attrs}></label>`
 export const area=(name,label,value='',max=1800,required=true)=>`<label class="field"><span>${h(label)}</span><textarea class="form-control" name="${name}" rows="3" maxlength="${max}" ${required?'required':''}>${h(value)}</textarea></label>`
 export const options=(items,selected)=>items.map(([value,label])=>`<option value="${h(value)}" ${String(selected)===String(value)?'selected':''}>${h(label)}</option>`).join('')
 export const select=(name,label,items,selected='',attrs='')=>`<label class="field"><span>${h(label)}</span><select class="form-select" name="${name}" ${attrs}>${options(items,selected)}</select></label>`
@@ -45,10 +45,22 @@ export function toast(text,bad=false){
  const node=document.createElement('div');node.className='notice'+(bad?' bad':'');node.textContent=text
  $('#alerts').append(node);setTimeout(()=>node.remove(),4200)
 }
+// Dùng lớp CSS để các trình duyệt chưa hỗ trợ :has() vẫn thể hiện lựa chọn.
+function markChoices(){
+ const dialog=$('#modal')
+ const stars=Number($('.star-choice input:checked',dialog)?.value||0)
+ for(const el of $$('.pick-games input,.choices input,.star-choice input',dialog)){
+   el.closest('label').classList.toggle('chosen',el.name==='stars'?Number(el.value)<=stars:el.checked)
+ }
+}
+$('#modal').addEventListener('change',markChoices)
+$('#modal').addEventListener('close',()=>document.body.classList.toggle('dialog-open',$('#modal').open))
 export function modal(title,html,wide=false){
  const el=$('#modal')
  el.className=wide?'wide':''
  el.innerHTML=`<div class="modal-top"><h2 id="dialog-title">${h(title)}</h2>${only('dismiss','Đóng','x')}</div><div class="modal-body">${html}<p class="form-error" role="alert"></p></div>`
+ markChoices()
+ document.body.classList.add('dialog-open')
  if(!el.open)el.showModal()
  el.scrollTop=0
  $('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea',el)?.focus({preventScroll:true})
@@ -79,7 +91,10 @@ async function request(op,data,method,retry=true){
  const body=await res.json().catch(()=>null)
  if(body?.now)state.delta=body.now-(t+Date.now())/2
  if(res.status===401 && retry && !['refresh','logout','login'].includes(op)){
-   try{await refresh()}catch{window.dispatchEvent(new Event('expired'));throw Error('Phiên đã hết hạn. Hãy đăng nhập lại.')}
+   try{await refresh()}catch(err){
+       if(err.status!==401)throw err
+       window.dispatchEvent(new Event('expired'));throw Error('Phiên đã hết hạn. Hãy đăng nhập lại.')
+     }
    return request(op,data,method,false)
  }
  if(!res.ok||!body){const err=Error(body?.error||'Máy chủ đang bận. Vui lòng thử lại.');err.status=res.status;throw err}
@@ -89,7 +104,7 @@ export const get=(op,data={})=>request(op,data,'GET')
 export const post=(op,data={})=>request(op,data,'POST')
 export function refresh(){
  if(!refreshing){
-  const renew=async()=>{const s=await get('boot');state.csrf=s.csrf;if(s.user)return;if(!s.canRefresh)throw Error('Phiên đã kết thúc.');return post('refresh')}
+  const renew=async()=>{const s=await get('boot');state.csrf=s.csrf;if(s.user)return;if(!s.canRefresh)throw Object.assign(Error('Phiên đã kết thúc.'),{status:401});return post('refresh')}
   refreshing=(navigator.locks?navigator.locks.request('banhoi-renew',renew):renew()).finally(()=>{refreshing=null})
  }
  return refreshing
@@ -117,7 +132,10 @@ export const gameTag=g=>`<span class="tag">${icon('users',15)} ${g.max_players==
 export const rating=g=>`<span class="rating" title="${g.reviews} đánh giá">${icon('star',16)} ${g.stars?Number(g.stars).toFixed(1):'Chưa đánh giá'}</span>`
 export const profileLink=p=>p.role==='guest'||(!p.user_id&&!p.id)?h(userName(p)):`<a class="person-link" href="#profile/${p.user_id||p.id}">${h(userName(p))}</a>`
 export function setMain(html,title){
- $('#main').innerHTML=html;document.title=title?title+' · Bàn Hội':'Bàn Hội · Chơi boardgame trực tuyến'
+ $('#main').innerHTML=html
+ $('#main').classList.toggle('with-table',!!$('.table-grid'))
+ document.body.classList.toggle('in-game',!!$('#board-zone .play-panel'))
+ document.title=title?title+' · Bàn Hội':'Bàn Hội · Chơi boardgame trực tuyến'
 }
 export const formData=form=>Object.fromEntries(new FormData(form))
 export async function copy(text){

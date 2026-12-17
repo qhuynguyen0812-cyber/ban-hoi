@@ -2,6 +2,24 @@ import { $,h,icon,state,avatar,game,action,link,only,field,area,select,toggle,su
 const pass=(name='password',label='Mật khẩu',fresh=true)=>field(name,label,'',`minlength="8" maxlength="72" required autocomplete="${fresh?'new-password':'current-password'}" placeholder="Ít nhất 8 ký tự"`,'password')
 const mail=(req=true)=>field('email','Email'+(req?'':' (tùy chọn)'),'','autocomplete="email" maxlength="254" '+(req?'required':'placeholder="Dùng để khôi phục mật khẩu"'),'email')
 const userField=`<label class="field"><span>Tên đăng nhập</span><input class="form-control" name="username" required autocomplete="username" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_]{3,32}" placeholder="Chữ không dấu, số, gạch dưới"></label>`
+const experience={'':'Chưa chia sẻ',new:'Mới tập chơi',sometimes:'Chơi thỉnh thoảng',regular:'Chơi thường xuyên',experienced:'Nhiều kinh nghiệm'}
+const providerName=key=>key==='google'?'Google':'Facebook'
+export function socialPage(provider,linked){
+ if(!state.providers.includes(provider))return
+ const intent=linked?'unlink':'link',label=(linked?'Ngắt liên kết với ':'Liên kết với ')+providerName(provider)
+ modal(label,`<form data-form="oauth.begin" class="stack">
+ <input type="hidden" name="provider" value="${h(provider)}"><input type="hidden" name="intent" value="${intent}">
+ <p>Nhập mật khẩu Bàn Hội để xác nhận. ${linked?'Bạn vẫn có thể dùng tên đăng nhập và mật khẩu.':'Sau đó bạn sẽ được chuyển đến '+providerName(provider)+' để xác thực.'}</p>
+ ${pass('current','Mật khẩu hiện tại',false)}${submit(label,'link')}</form>`)
+}
+export function signup(){
+ if(!state.enrollment)return empty('Lượt đăng ký đã hết hạn','Hãy đăng nhập lại với nhà cung cấp của bạn.','user',action('login','Đăng nhập','log-in','primary'))
+ return `<section class="panel narrow"><form data-form="register" class="stack"><h1>Hoàn tất đăng ký</h1>
+ <p>Đã xác nhận qua ${providerName(state.enrollment)}. Chọn tên đăng nhập và đặt mật khẩu dự phòng riêng cho Bàn Hội.</p>
+ <input type="hidden" name="social" value="1">${userField}${mail(false)}${pass()}${pass('repeat','Nhập lại mật khẩu')}
+ ${submit('Tạo tài khoản và liên kết','user-plus')}<p>Đã có tài khoản? Đăng nhập bằng mật khẩu, rồi mở Cài đặt để liên kết.</p>
+ ${action('login','Dùng tài khoản đã có','log-in','soft')}</form></section>`
+}
 export function authPage(mode){
  const reg=mode==='register'
  const login=mode==='login'
@@ -11,7 +29,7 @@ export function authPage(mode){
  ${userField}${reg?mail(false):''}${pass('password','Mật khẩu',reg)}${reg?pass('repeat','Nhập lại mật khẩu'):''}
  ${login?'<div class="actions end">'+action('forgot','Quên mật khẩu?','','plain text-link mini')+'</div>':''}
  ${submit(reg?'Đăng ký':'Đăng nhập',reg?'user-plus':'log-in')}
- ${state.providers.map(x=>link('oauth.php?provider='+x,'Tiếp tục với '+(x==='google'?'Google':'Facebook'),'external-link')).join('')}
+ ${state.providers.map(x=>action('social','Tiếp tục với '+providerName(x),'external-link','soft',`data-provider="${x}"`)).join('')}
  <div class="actions center"><span>${reg?'Đã có tài khoản?':'Bạn mới đến?'} </span>${action(reg?'login':'register',reg?'Đăng nhập':'Tạo tài khoản','','plain text-link mini')}</div>
  ${state.user?'':action('guest','Chơi với tư cách khách','gamepad-2','soft')}</form>`)
 }
@@ -34,7 +52,8 @@ export function settings(){
  ${member()?`<div class="break"><strong>${h(u.email||'Chưa thêm email')}</strong><small class="d-block">${u.email_verified_at?'Đã xác thực':u.email?'Đang chờ xác thực':''}</small></div>
  ${u.email&&!u.email_verified_at?action('resend','Gửi lại thư xác thực','mail'):''}
  ${action('edit-profile','Sửa hồ sơ','pencil')}${action('change-email',u.email?'Đổi email':'Thêm email','mail')}
- ${action('change-pass','Đổi mật khẩu','key-round')}${admin()?'':action('delete-account','Xóa tài khoản','trash-2','plain red')}`:
+ ${action('change-pass','Đổi mật khẩu','key-round')}
+ ${state.providers.map(key=>action('social-settings',(state.linked.includes(key)?'Ngắt liên kết với ':'Liên kết với ')+providerName(key),'link','soft',`data-provider="${key}"`)).join('')}${admin()?'':action('delete-account','Xóa tài khoản','trash-2','plain red')}`:
  `<p class="hint">Đăng ký để lưu hồ sơ lâu dài, kết bạn và xếp hạng.</p>${action('register','Tạo tài khoản','user-plus','primary')}`}</section></div></div>`
 }
 export function editPage(name){
@@ -43,6 +62,9 @@ export function editPage(name){
    modal('Hồ sơ của bạn',`<form class="stack" data-form="profile.save"><div class="faces">${state.avatars.map((key,i)=>`<label title="Ảnh ${i+1}"><input type="radio" name="avatar" value="${key}" aria-label="Ảnh ${i+1}" ${u.avatar_url===key?'checked':''}>${avatar({avatar_url:key})}</label>`).join('')}</div>
    ${field('name','Tên hiển thị',u.display_name,'required maxlength="60"')}
    ${area('bio','Giới thiệu',u.bio||'',320,false)}${field('country','Mã quốc gia',u.country||'','maxlength="2" pattern="[A-Za-z]{2}" placeholder="VD: VN, JP, US"')}
+   ${select('experience','Kinh nghiệm',Object.entries(experience),u.experience||'')}
+   <fieldset><legend class="fs-6 fw-semibold">Trò yêu thích</legend><div class="cols2">
+   ${state.games.map(g=>toggle('favorites',g.name,u.favorites.includes(g.slug),`value="${h(g.slug)}"`)).join('')}</div></fieldset>
    ${submit('Lưu hồ sơ','check')}</form>`)
  }else{
   const [op,title,extra]={
@@ -68,7 +90,10 @@ export async function profile(id){
  const total=k=>stats.reduce((sum,s)=>sum+s[k],0),played=total('played'),wins=total('wins')
  const country=p.country?new Intl.DisplayNames(['vi'],{type:'region'}).of(p.country):''
  return `<section class="profile-head panel"><div class="row-flex">${avatar(p,'big')}<div class="grow"><h1>${h(p.display_name)}</h1><small>${p.username?'@'+h(p.username):'Khách'} · ${p.online?'Trực tuyến':'Ngoại tuyến'} ${country?'· '+h(country):''}</small></div></div>
- <p>${h(p.bio||'')}</p><div class="actions">${owner?action('edit-profile','Sửa hồ sơ','pencil')+link('#settings','Cài đặt','settings')+link('#history','Lịch sử đấu','history'):relation+(blocked?'':friendBtn(p.id,'block','Chặn','ban'))+reportBtn(p.id)}
+ <p>${h(p.bio||'')}</p>
+ ${p.experience||p.favorites.length?`<div class="tags interests">${p.experience?'<span class="tag">'+icon('award',15)+h(experience[p.experience])+'</span>':''}
+ ${p.favorites.filter(game).map(slug=>link('#game/'+slug,h(game(slug).name),'heart','pale mini')).join('')}</div>`:''}
+ <div class="actions">${owner?action('edit-profile','Sửa hồ sơ','pencil')+link('#settings','Cài đặt','settings')+link('#history','Lịch sử đấu','history'):relation+(blocked?'':friendBtn(p.id,'block','Chặn','ban'))+reportBtn(p.id)}
  ${action('share','Chia sẻ','share-2','soft',`data-url="${location.origin}/?profile=${p.id}#profile/${p.id}"`)}</div></section>
  <section class="numbers">${[['Đã chơi',played],['Thắng',wins],['Thua',total('losses')],['Hòa',total('draws')],['Tỷ lệ thắng',played?Math.round(100*wins/played)+'%':'—']].map(([t,n])=>`<div class="panel"><b>${n}</b><small>${t}</small></div>`).join('')}</section>
  <div class="split"><section class="panel"><h2>Thành tích theo trò</h2>${stats.map(s=>`<div class="person"><img class="thumb" alt="" width="64" height="50" src="assets/${s.slug}.svg"><div class="grow"><strong>${h(s.name)}</strong><small>${s.played} ván · ${s.wins} thắng · ${s.losses} thua · ${s.draws} hòa</small></div><div class="text-end"><b>${fmt(s.elo)} Elo</b><small class="d-block">${s.played?Math.round(100*s.wins/s.played)+'% thắng':'Chưa chơi'}</small></div></div>`).join('')}</section>
@@ -121,10 +146,11 @@ export async function detail(slug){
  ${c.author_id===state.user?.id?only('edit-comment','Sửa','pencil',`data-id="${c.id}"`)+only('delete-comment','Xóa','trash-2',`data-id="${c.id}"`):reportBtn(c.author_id,`data-comment="${c.id}"`)}
  </div></div></div>`
  return `<div class="detail-head panel"><img src="${h(g.image_url)}" alt=""><div class="stack"><div><h1>${h(g.name)}</h1><p>${h(g.summary)}</p></div>
- <div class="tags">${gameTag(g)}<span class="tag">${['','Dễ','Vừa','Khó'][g.difficulty]}</span>${rating(g)} · ${g.reviews} lượt</div>
+ <div class="tags">${gameTag(g)}<span class="tag">${h(g.genre)}</span><span class="tag">${['','Dễ','Vừa','Khó'][g.difficulty]}</span>${rating(g)} · ${g.reviews} lượt</div>
  <div class="actions">${action('play-options','Chơi ngay','play','primary',`data-game="${g.slug}"`)}${link('#rooms?game='+g.slug,'Tìm phòng','search')}${action('create','Tạo phòng','plus','soft',`data-game="${g.slug}"`)}</div></div></div>
  <div class="split detail-body"><section class="panel prose"><h2>Cách chơi</h2>${g.instructions.split('\n').map(t=>'<p>'+h(t)+'</p>').join('')}</section>
- <section class="panel"><div class="section-head"><h2>Đánh giá (${o.total})</h2>${o.mine?action('edit-mine','Sửa đánh giá','pencil','soft mini'):action('review','Đánh giá','star','pale mini')}</div>
+ <section class="panel"><div class="section-head"><h2>Đánh giá (${o.total})</h2>${o.mine?action('edit-mine','Sửa đánh giá','pencil','soft mini'):o.canReview?action('review','Đánh giá','star','pale mini'):''}</div>
+ ${o.mine?.visibility==='hidden'?'<p class="hint">Quản trị viên đã ẩn đánh giá của bạn.</p>':o.canReview?'':'<p class="hint">Hoàn tất một ván và đăng nhập bằng tài khoản đã chơi để chấm sao.</p>'}
  <div class="tags">${link('#game/'+slug,'Mới nhất','','chip '+(v.sort!=='likes'?'selected':''))}${link('#game/'+slug+'?sort=likes','Hữu ích nhất','','chip '+(v.sort==='likes'?'selected':''))}</div>
  ${o.items.map(c=>box(c)+o.replies.filter(x=>x.parent_id===c.id).map(box).join('')).join('')||empty('Chưa có đánh giá','Chia sẻ trải nghiệm của bạn sau một ván.','star')}${pager(o,'game/'+slug)}</section></div>`
 }

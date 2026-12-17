@@ -26,7 +26,9 @@ if($task==='setup'){
             "CREATE USER IF NOT EXISTS 'banhoi'@'127.0.0.1' IDENTIFIED BY '{$c['db']['password']}';\n".
             "GRANT SELECT, INSERT, UPDATE, DELETE ON banhoi.* TO 'banhoi'@'127.0.0.1';\n");
     }
-    demand(config('url')==="http://127.0.0.1:$web" && config('db')['port']===$port,'Cổng khác cấu hình cũ');
+    demand(config('url')==="http://127.0.0.1:$web" && config('originSocket')==="http://127.0.0.1:$ws"
+        && config('db')['host']==='127.0.0.1' && config('db')['port']===$port,'Địa chỉ khác cấu hình cục bộ.');
+    demand($web===8785 || config('mail')['mode']==='preview','Môi trường kiểm tra chỉ được tạo thư thử.');
     $apache=$base.'/.local/xampp/apache';
     require __DIR__.'/runtime.php';
     $http=<<<CONF
@@ -55,7 +57,7 @@ LoadModule filter_module modules/mod_filter.so
 LoadFile "$php/php8ts.dll"
 LoadFile "$php/libssh2.dll"
 LoadModule php_module "$php/php8apache2_4.dll"
-PHPIniDir "$php"
+PHPIniDir "$dir"
 SetEnv BANHOI_DATA "$dir"
 TypesConfig "$apache/conf/mime.types"
 AddType font/woff2 .woff2

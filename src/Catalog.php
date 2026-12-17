@@ -83,11 +83,16 @@ final class Catalog {
         $items=rows($sql.' ORDER BY points DESC,games DESC,u.id LIMIT ? OFFSET ?',[...$args,$size,$skip]);
         return compact('items','total','page','size');
     }
+    public static function favorites(int $uid): array {
+        return array_column(rows("SELECT g.slug FROM games g JOIN user_favorites f ON f.game_id=g.id
+            WHERE f.user_id=? AND g.enabled=1 ORDER BY g.id",[$uid]),'slug');
+    }
     public static function profile(array $a,?array $u): array {
         $id=num($a['id']??$u['id']??0);
-        $person=row("SELECT id,display_name,username,avatar_url,bio,country,role,created_at,last_seen>NOW(3)-INTERVAL 25 SECOND AS online
+        $person=row("SELECT id,display_name,username,avatar_url,bio,country,experience,role,created_at,last_seen>NOW(3)-INTERVAL 25 SECOND AS online
             FROM users WHERE id=? AND status='active' AND (role<>'guest' OR id=?)",[$id,$u['id']??0]);
         demand($person,'Không tìm thấy hồ sơ.',404);
+        $person['favorites']=self::favorites($id);
         $me=$u['id']??0;
         $rel=$me?row('SELECT status,requested_by FROM friendships WHERE low_id=? AND high_id=?',[min($id,$me),max($id,$me)]):null;
         $blocked=$me?(bool)val('SELECT 1 FROM blocks WHERE blocker_id=? AND blocked_id=?',[$me,$id]):false;

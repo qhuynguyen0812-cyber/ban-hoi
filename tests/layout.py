@@ -20,8 +20,9 @@ def launch(p,engine):
 def view(page,selector,width,height=900,name=None):
     page.set_viewport_size({'width':width,'height':height})
     page.locator(selector).first.wait_for(state='visible',timeout=7500)
+    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
     page.evaluate('document.fonts.ready')
-    page.wait_for_function('Array.from(document.images).every(i=>i.complete)')
+    page.locator('img').evaluate_all('images=>Promise.all(images.map(img=>img.decode().catch(()=>false)))')
     info=page.evaluate("""()=>({overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),
       broken:[...document.images].filter(x=>!x.naturalWidth).map(i=>i.src),
       buttons:[...document.querySelectorAll('button,a.button')].filter(b=>b.clientWidth&&b.scrollWidth>b.clientWidth+3).map(b=>b.innerText).slice(0,4),
@@ -37,7 +38,7 @@ def preview(page):
       document.body.innerHTML='<section class="hero"><div class="hero-copy"><div class="logo"><img src="assets/logo.svg" alt=""> Bàn Hội</div><h1>Rủ hội vào bàn,<br><em>chơi ngay một ván!</em></h1><p>Boardgame trực tuyến · Nhóm 5</p></div><div class="hero-art"><img src="assets/hero.svg" alt=""></div></section>'}""")
     page.add_style_tag(content='.hero{border-radius:0;min-height:630px;box-shadow:none;padding:0 58px}.hero-art{width:51%;right:1%}.hero h1{font-size:58px}.hero p{font-size:24px;max-width:none;margin-top:36px}.logo{color:#fff9d5;font-size:46px;gap:14px;margin-bottom:36px}.logo img{width:64px;filter:drop-shadow(0 2px 0 #ffffff88)}')
     page.evaluate('document.fonts.ready')
-    page.wait_for_function('Array.from(document.images).every(i=>i.complete&&i.naturalWidth)')
+    page.locator('img').evaluate_all('images=>Promise.all(images.map(img=>img.decode()))')
     page.screenshot(path=str(ROOT/'public/assets/share.png'),animations='disabled')
     page.reload()
 
@@ -79,7 +80,7 @@ def inspect_layout(engine='chrome',og=False,skip_play=False):
             page.goto(URL+'#'+route)
             page.wait_for_selector(sel)
             for w in widths:
-                name=route.replace('/','-')+'-'+str(w) if w in (390,1440) else None
+                name=engine+'-'+route.replace('/','-')+'-'+str(w) if w in (390,1440) else None
                 v=view(page,sel,w,name=name)
                 if any(v.values()):issues.append((route,w,v))
         if not skip_play:
@@ -87,12 +88,13 @@ def inspect_layout(engine='chrome',og=False,skip_play=False):
                 page.set_viewport_size({'width':1440,'height':900})
                 solo(page,slug)
                 for w in widths:
-                    v=view(page,'.play-panel',w,844 if w<=620 else 900,name=slug+'-'+str(w) if w in (390,1440) else None)
+                    v=view(page,'.play-panel',w,844 if w<=620 else 900,name=engine+'-'+slug+'-'+str(w) if w in (390,1440) else None)
                     if w in (390,1440): print(slug,w,v)
                     if any(x for k,x in v.items() if k!='board'):issues.append((slug,w,v))
                 quit_game(page)
         browser.close()
-    (ART/('layout-'+engine+'.json')).write_text(json.dumps(issues,ensure_ascii=False,indent=2),encoding='utf-8')
+    report={'engine':engine,'version':browser.version,'widths':widths,'pages':8,'boards':0 if skip_play else 4,'issues':issues}
+    (ART/('layout-'+engine+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(engine,'vấn đề',len(issues),issues[:8])
     assert not issues
 

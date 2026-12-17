@@ -33,7 +33,7 @@ final class Mail {
     }
     public static function invite(int $id,string $sender,string $room,string $link): void {
         $to=val('SELECT email FROM users JOIN preferences p ON p.user_id=users.id WHERE users.id=? AND email_verified_at IS NOT NULL AND p.email_invites=1',[$id]);
-        if($to)self::add($id,$to,'invite','Có bạn mời chơi cùng',"$sender mời bạn vào phòng “$room”. Liên kết dùng một lần trong 15 phút.",'Xem lời mời',$link);
+        if($to)self::add($id,$to,'invite','Có bạn mời chơi cùng',"$sender mời bạn vào phòng “{$room}”. Liên kết dùng một lần trong 15 phút.",'Xem lời mời',$link);
     }
     public static function broadcast(string $title,string $body): int {
         $count=0;

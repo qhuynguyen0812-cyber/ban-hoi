@@ -7,13 +7,21 @@ use Firebase\JWT\Key;
 
 final class Auth {
     public const AVATARS=['fox','panda','tiger','owl','frog','rabbit','cat','bear','penguin','koala','dog','chick'];
+    // Trình duyệt dùng chung cookie trên các cổng của cùng một máy. Tách phiên theo địa chỉ website.
+    private static function cookieName(string $name): string {
+        return 'bh_'.substr(hash('sha256',config('url')),0,10).'_'.$name;
+    }
+    public static function readCookie(string $name): string {
+        $value=$_COOKIE[self::cookieName($name)]??'';
+        return is_string($value)?$value:'';
+    }
     public static function cookie(string $name,string $value,int $until): void {
-        setcookie('bh_'.$name,$value,['path'=>'/','expires'=>$until,'secure'=>str_starts_with(config('url'),'https:'),
+        setcookie(self::cookieName($name),$value,['path'=>'/','expires'=>$until,'secure'=>str_starts_with(config('url'),'https:'),
             'samesite'=>'Lax','httponly'=>true]);
-        $_COOKIE['bh_'.$name]=$value;
+        $_COOKIE[self::cookieName($name)]=$value;
     }
     public static function csrf(): string {
-        $seed=$_COOKIE['bh_csrf']??'';
+        $seed=self::readCookie('csrf');
         if(!is_string($seed)||!preg_match('/^[\w-]{43}$/D',$seed)){
             $seed=opaque();
             self::cookie('csrf',$seed,time()+30*86400);
@@ -27,18 +35,20 @@ final class Auth {
     }
     private static function claims(string $type): ?object {
         try{
-            $c=JWT::decode($_COOKIE['bh_'.$type]??'',new Key(keyFor($type),'HS256'));
+            $c=JWT::decode(self::readCookie($type),new Key(keyFor($type),'HS256'));
             return $c->iss===config('url') && $c->aud==='banhoi' && $c->typ===$type ? $c : null;
         }catch(\Throwable){return null;}
     }
-    public static function current(bool $required=true): ?array {
+    public static function current(bool $required=true,bool $withFavorites=true): ?array {
         $c=self::claims('access');
-        $u=$c ? row("SELECT u.id,u.username,u.display_name,u.avatar_url,u.role,u.email,u.email_verified_at,u.bio,u.country,u.guest_until,u.created_at,
+        $u=$c ? row("SELECT u.id,u.username,u.display_name,u.avatar_url,u.role,u.email,u.email_verified_at,u.bio,u.country,u.experience,u.guest_until,u.created_at,
             p.sound_on,p.web_on,p.theme,p.email_invites,p.newsletter
             FROM sessions s JOIN users u ON u.id=s.user_id JOIN preferences p ON p.user_id=u.id
             WHERE s.id=? AND u.id=? AND s.revoked_at IS NULL AND s.expires_at>NOW(3) AND u.status='active'
             AND (u.guest_until IS NULL OR u.guest_until>NOW(3))",[$c->sid,$c->sub]) : null;
         demand(!$required || $u,'Phiên đã hết hạn. Vui lòng đăng nhập lại.',401);
+        // Các lệnh chơi chỉ cần phiên, không tải lại sở thích sau từng nước.
+        if($u && $withFavorites)$u['favorites']=$u['role']==='guest'?[]:Catalog::favorites($u['id']);
         return $u;
     }
     public static function touch(int $id): void {
@@ -69,7 +79,7 @@ final class Auth {
         $c=self::claims('refresh');
         demand($c,'Cần đăng nhập lại.',401);
         $ok=tx(function()use($c){
-            $s=row("SELECT * FROM sessions WHERE refresh_hash=? AND user_id=? AND expires_at>NOW(3) FOR UPDATE",[digest($_COOKIE['bh_refresh']),$c->sub]);
+            $s=row("SELECT * FROM sessions WHERE refresh_hash=? AND user_id=? AND expires_at>NOW(3) FOR UPDATE",[digest(self::readCookie('refresh')),$c->sub]);
             if(!$s)return false;
             if($s['revoked_at']){
                 // Hai thẻ trình duyệt có thể cùng làm mới. Phát lại muộn thì thu hồi cả chuỗi.
@@ -91,7 +101,7 @@ final class Auth {
     }
     public static function logout(): array {
         if(self::claims('refresh')){
-            $f=val('SELECT family_id FROM sessions WHERE refresh_hash=?',[digest($_COOKIE['bh_refresh'])]);
+            $f=val('SELECT family_id FROM sessions WHERE refresh_hash=?',[digest(self::readCookie('refresh'))]);
             if($f)query('UPDATE sessions SET revoked_at=NOW(3) WHERE family_id=? AND revoked_at IS NULL',[$f]);
         }
         self::cookie('refresh','',time()-3600);
@@ -110,7 +120,7 @@ final class Auth {
         return $v?:null;
     }
     public static function hash(string $password): string { return password_hash($password,PASSWORD_BCRYPT,['cost'=>11]); }
-    private static function checkPassword(array $u,array $a): void {
+    public static function checkPassword(array $u,array $a): void {
         limit('password-check',(string)$u['id'],8,600);
         $hash=val('SELECT password_hash FROM users WHERE id=?',[$u['id']]);
         demand($hash && isset($a['current']) && is_string($a['current']) && strlen($a['current'])<=72 && !str_contains($a['current'],"\0")
@@ -151,7 +161,14 @@ final class Auth {
                 $pass=self::hash(self::password($a));
                 $email=self::email($a);
                 $name=field($a,'name',0,60,'')?:$username;
-                $id=tx(fn()=>self::create('member',$username,$name,$pass,$email,$u['id']??null));
+                $social=flag($a['social']??false);
+                $id=tx(function()use($username,$name,$pass,$email,$u,$social){
+                    $guest=$u['id']??null;
+                    $id=self::create('member',$username,$name,$pass,$email,$guest);
+                    if($social)Social::enroll($id,$guest);
+                    return $id;
+                });
+                if($social)self::cookie('enroll','',time()-3600);
             }else{
                 limit('login',$ip.'|'.$username,8,300);
                 limit('login-ip',$ip,160,300);
@@ -188,7 +205,19 @@ final class Auth {
             $country=strtoupper(field($a,'country',0,2,''));
             demand(!$country || preg_match('/^[A-Z]{2}$/D',$country),'Mã quốc gia cần đúng hai chữ cái.');
             $avatar=choice($a['avatar']??'',self::AVATARS);
-            query('UPDATE users SET display_name=?,avatar_url=?,bio=?,country=? WHERE id=?',[$name,$avatar,$bio,$country?:null,$id]);
+            $experience=choice($a['experience']??$u['experience']??'',['','new','sometimes','regular','experienced']);
+            $favorites=$a['favorites']??$u['favorites'];
+            demand(is_array($favorites) && array_is_list($favorites) && count($favorites)<=4,'Danh sách yêu thích không hợp lệ.');
+            tx(function()use($name,$avatar,$bio,$country,$id,$experience,$favorites){
+                query('UPDATE users SET display_name=?,avatar_url=?,bio=?,country=?,experience=? WHERE id=?',[$name,$avatar,$bio,$country?:null,$experience?:null,$id]);
+                query('DELETE f FROM user_favorites f JOIN games g ON g.id=f.game_id WHERE user_id=? AND g.enabled=1',[$id]);
+                foreach($favorites as $slug){
+                    demand(is_string($slug));
+                    $gameId=val('SELECT id FROM games WHERE slug=? AND enabled=1',[$slug]);
+                    demand($gameId,'Trò yêu thích không hợp lệ.');
+                    query('INSERT IGNORE INTO user_favorites(user_id,game_id) VALUES (?,?)',[$id,$gameId]);
+                }
+            });
         }elseif($op==='email.resend'){
             limit('resend',(string)$id,4,3600);
             demand($u['email']&&!$u['email_verified_at'],'Không có email đang chờ xác thực.');
@@ -209,10 +238,10 @@ final class Auth {
                     row('SELECT id FROM users WHERE id=? FOR UPDATE',[$id]);
                     demand(!val('SELECT 1 FROM room_seats WHERE user_id=?',[$id]),'Hãy rời phòng trước khi xóa tài khoản.');
                     self::revoke($id);
-                    query("UPDATE users SET status='deleted',username=NULL,email=NULL,email_verified_at=NULL,password_hash=NULL,display_name='Đã xóa',bio=NULL,country=NULL,avatar_url=NULL WHERE id=?",[$id]);
+                    query("UPDATE users SET status='deleted',username=NULL,email=NULL,email_verified_at=NULL,password_hash=NULL,display_name='Đã xóa',bio=NULL,country=NULL,avatar_url=NULL,experience=NULL WHERE id=?",[$id]);
                     query("DELETE FROM friendships WHERE low_id=? OR high_id=?",[$id,$id]);
                     query("DELETE FROM blocks WHERE blocker_id=? OR blocked_id=?",[$id,$id]);
-                    foreach(['identities','notifications','queue_entries','spectators','account_tokens'] as $table)
+                    foreach(['identities','oauth_pending','user_favorites','notifications','queue_entries','spectators','account_tokens'] as $table)
                         query("DELETE FROM $table WHERE user_id=?",[$id]);
                     query("UPDATE comments SET body='Đã xóa',visibility='deleted' WHERE author_id=?",[$id]);
                     query("UPDATE messages SET body='Đã xóa',hidden_at=NOW(3) WHERE sender_id=?",[$id]);

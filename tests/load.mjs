@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 
 const smoke=process.argv.includes('--smoke');
 const duration=smoke?25000:600000;
+const mixed=process.argv.includes('--mixed');
 const games=['chess','sac','ludo','pho'];
 const plan=smoke?games:[...Array(20).fill('chess'),...Array.from({length:5},()=>games.slice(1)).flat()];
 const tables=plan.map((game,index)=>({game,index,n:game==='chess'?2:4,players:[],actions:0,completed:0}));
@@ -193,11 +194,14 @@ const folder='output/load/'+(smoke?'smoke-':'full-')+since.replace(/[:.]/g,'-');
 mkdirSync(folder,{recursive:true});
 let meter,setupPulse,elapsed=0,stopped='';
 try{
- // Mỗi bộ cookie, vé Socket.IO, tài khoản khách và ghế đều độc lập.
+ // Mỗi bộ cookie, vé Socket.IO, tài khoản và ghế đều độc lập.
  for(const t of tables)for(let i=0;i<t.n;i++){
    const p=new Client();p.table=t;t.players.push(p);clients.push(p);
  }
- await batched(clients,8,async p=>{await p.open();bind(p,await p.socket());});
+ await batched(clients,8,async (p,i)=>{
+   await p.open(mixed&&i%10===0?'member':'guest');
+   bind(p,await p.socket());
+ });
  assert.equal(new Set(clients.map(p=>p.user.id)).size,seats);
  setupPulse=setInterval(()=>batched(clients,10,p=>p.get('pulse')).catch(e=>fail('Duy trì khi chuẩn bị',e)),6000);
  await batched(clients,10,p=>p.get('pulse'));
@@ -232,7 +236,9 @@ const metrics=Object.fromEntries(Object.entries(measurements).map(([k,a])=>[k,st
 const ok=!failures.length&&minimum===seats&&elapsed>=duration&&tables.every(t=>t.actions>0)&&metrics.play.p95<500&&checkedHands>0
  &&details.length===metrics.play.n&&metrics.lastSignal.n===metrics.play.n&&metrics.everyoneRead.n===metrics.play.n
  &&renewals===Math.ceil(seats/10)&&sampleLog.length>=Math.floor(duration/1000*.95);
-const report={ok,smoke,target:base,createdAt:since,started,stopped,durationMs:elapsed,seats,minimum,renewals,checkedHands,errors:failures,
+const members=clients.filter(p=>p.user?.role==='member').length;
+const guests=clients.filter(p=>p.user?.role==='guest').length;
+const report={ok,smoke,members,guests,target:base,createdAt:since,started,stopped,durationMs:elapsed,seats,minimum,renewals,checkedHands,errors:failures,
  runtime:{os:release(),node:process.version,cpu:cpus()[0].model,threads:cpus().length,ramGiB:round(totalmem()/2**30)},
  tables:tables.map(({game,actions,completed})=>({game,actions,completed})),metrics,sampleLog};
 writeFileSync(folder+'/report.json',JSON.stringify(report,null,2));

@@ -17,7 +17,10 @@ $apache="$root\.local\xampp\apache\bin\httpd.exe"
 $env:Path="$root\.local\php;$env:Path"
 function Test-BanHoiPort([int]$PortNo){
     $socket=New-Object Net.Sockets.TcpClient
-    try { $socket.Connect('127.0.0.1',$PortNo); return $true } catch { return $false } finally {$socket.Dispose()}
+    try {
+        $attempt=$socket.ConnectAsync('127.0.0.1',$PortNo)
+        return ($attempt.Wait(400) -and $socket.Connected)
+    } catch { return $false } finally {$socket.Dispose()}
 }
 function Wait-BanHoiPort([int]$PortNo,[bool]$Ready=$true) {
     for($i=0;$i -lt 100;$i++){
@@ -40,7 +43,7 @@ function Start-BanHoiProcess([string]$Name,[string]$File,[string[]]$Arguments,[i
     if(!$proc){
         if($Listen -and (Test-BanHoiPort $Listen)){throw "Cong $Listen dang duoc dung boi ung dung khac."}
         $proc=Start-Process -FilePath $File -ArgumentList $Arguments -WorkingDirectory $root -PassThru -WindowStyle Hidden -RedirectStandardError "$data\$Name.err.log" -RedirectStandardOutput "$data\$Name.out.log"
-        @{id=$proc.Id;path=(Resolve-Path -LiteralPath $File).Path;time=$proc.StartTime.ToUniversalTime().Ticks.ToString()} | ConvertTo-Json | Set-Content -LiteralPath "$data\$Name.process.json" -Encoding ASCII
+        @{id=$proc.Id;path=(Resolve-Path -LiteralPath $File).Path;time=$proc.StartTime.ToUniversalTime().Ticks.ToString()} | ConvertTo-Json | Set-Content -LiteralPath "$data\$Name.process.json" -Encoding UTF8
     }
     if($Listen){Wait-BanHoiPort $Listen}
     if($proc.HasExited){throw "Loi $Name. Xem $data\$Name.err.log"}
@@ -50,6 +53,14 @@ if($Action -eq 'status'){
     exit 0
 }
 if($Action -in @('stop','restart')){
+    # Cho PHP hoan tat giao dich, ghi thu va tra lai khoa truoc khi tat MySQL.
+    if((Get-BanHoiProcess 'mail') -or (Get-BanHoiProcess 'worker')){
+        [IO.File]::WriteAllText("$data\workers.state",'stop')
+        foreach($name in 'mail','worker'){
+            $pending=Get-BanHoiProcess $name
+            if($pending){$null=$pending.WaitForExit(20000)}
+        }
+    }
     foreach($name in 'mail','worker','socket','web'){
         $proc=Get-BanHoiProcess $name
         if($proc){
@@ -97,10 +108,25 @@ Start-BanHoiProcess 'db' $mysql $mysqlArgs $port
 if($LASTEXITCODE){throw 'Loi cai dat co so du lieu.'}
 & $node bin/assets.mjs
 if($LASTEXITCODE){throw 'Loi xuat tai nguyen.'}
+[IO.File]::WriteAllText("$data\workers.state",'run')
 Start-BanHoiProcess 'socket' $node @('bin/realtime.mjs') $ws
 Start-BanHoiProcess 'web' $apache @('-f',"""$data\apache.conf""") $web
 foreach($name in 'worker','mail'){
     if(Test-Path -LiteralPath "bin/$name.php"){Start-BanHoiProcess $name $php @("bin/$name.php")}
 }
+# WinNT co the mo cong som, truoc khi tien trinh con nap xong PHP.
+$healthy=$false
+for($attempt=1;$attempt -le 12;$attempt++){
+    if(!(Get-BanHoiProcess 'web') -or !(Get-BanHoiProcess 'socket')){break}
+    try {
+        $health=Invoke-RestMethod -Uri "http://127.0.0.1:$web/health.php" -TimeoutSec 3
+        $signal=Invoke-RestMethod -Uri "http://127.0.0.1:$ws/health" -TimeoutSec 3
+        if($health.ok -and $signal -eq 'banhoi-ws' -and (Get-BanHoiProcess 'worker') -and (Get-BanHoiProcess 'mail')){
+            $healthy=$true
+            break
+        }
+    }catch{Start-Sleep -Milliseconds 350}
+}
+if(!$healthy){throw "Chua mo duoc Ban Hoi. Kiem tra $data\apache.log, web.err.log va worker.err.log."}
 Write-Output "Ban Hoi: http://127.0.0.1:$web/"
 if($Open){Start-Process "http://127.0.0.1:$web/"}

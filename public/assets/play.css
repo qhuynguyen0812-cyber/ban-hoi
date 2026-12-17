@@ -1,7 +1,7 @@
 /* Phòng và bàn chơi. Các màu ghế luôn đi cùng số hoặc tên để phân biệt. */
 .table-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,29%);gap:20px;align-items:start}
 .table-grid>*,#table-head,.table-heading>*{min-width:0}
-#main:has(.table-grid){padding-top:18px}
+#main.with-table{padding-top:18px}
 .table-heading,.board-label,.last-game,.msg,.message-form,.bubble>div,.reactions,.table-controls,.connection,.turn-label{display:flex;align-items:center;gap:10px}
 .table-heading,.board-label,.table-controls{justify-content:space-between;flex-wrap:wrap}
 .table-heading{margin-bottom:16px}
@@ -61,6 +61,7 @@
 .chess-board,.ludo-board,.town-board{aspect-ratio:1;margin:auto;display:grid;position:relative;overflow:hidden;isolation:isolate;box-shadow:0 4px 0 #193f3336;border-radius:14px;border:clamp(3px,.8cqi,6px) solid #234f40;background:#fff9e6;touch-action:manipulation}
 .chess-board{width:min(100%,max(380px,calc(100dvh - 350px)),630px);grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
 .square-cell{background:#f5e9c7;color:#31674d;position:relative;padding:0;display:grid;place-items:center;min-height:0;min-width:0}
+.chess-board .moving,.ludo-board .moving,.town-board .moving{z-index:6;position:relative}
 .square-cell.shade{background:#6eaa85;color:#0f4532}
 .square-cell:disabled,.pony:disabled{opacity:1;cursor:default}
 .square-cell.last{background:#fbe28a}.square-cell.shade.last{background:#d8c65c}
@@ -68,7 +69,7 @@
 .square-cell.check{background:radial-gradient(#ff8b64,#e65f47)}
 .square-cell:focus-visible,.square-cell:hover:not(:disabled){outline:3px solid #185e46;outline-offset:-3px}
 .square-cell.legal:after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:#134e3ac4}
-.square-cell.legal:has(.chessman):after{width:94%;height:94%;background:none;border:4px solid #cc4820}
+.square-cell.legal.occupied:after{width:94%;height:94%;background:none;border:4px solid #cc4820}
 .square-cell small{position:absolute;font-weight:700;color:inherit;font-size:clamp(8px,1.6cqi,12px);line-height:1}
 .square-cell .rank{left:3px;top:3px}.square-cell .file{bottom:2px;right:3px}
 .chessman{height:86%;width:86%;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:#fffdf3;stroke:#162c26;filter:drop-shadow(0 2px 0 #142e2840);pointer-events:none}
@@ -91,8 +92,8 @@
 .color-card>span{position:absolute;left:9%;top:5%}.color-card>b{display:grid;place-items:center;width:76%;aspect-ratio:1;border:2px solid currentColor;border-radius:50%;background:#ffffff1a;font:800 clamp(30px,7.2cqi,58px)/1 var(--heading)}
 .color-card small{font-size:clamp(9px,1.7cqi,12px);font-weight:600;position:absolute;bottom:5%}
 .color-card.suit-wild{background:linear-gradient(140deg,#8038ad,#3f459b 55%,#0d7669)}
-.color-center .color-card{transform:rotate(5deg);animation:deal .23s ease-out}
-@keyframes deal{from{transform:translate(-35%,0) rotate(-10deg)}}
+.color-center .color-card{transform:rotate(5deg)}
+.town-balances .line span{min-width:0;overflow-wrap:anywhere}.town-balances .line b{flex:none}.town-balances .line{padding-block:5px}
 .hand-head{margin-top:16px}.hand-head [aria-pressed=true]{background:var(--button);color:white;box-shadow:0 3px #062d21}
 .hand{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 6px;padding:13px 0 16px;max-height:360px;overflow:auto}
 .hand .color-card{width:clamp(61px,15cqi,82px);border-width:3px}.hand .color-card>b{font-size:clamp(26px,5.4cqi,38px)}.hand .color-card svg{max-width:70%;max-height:70%}.hand .color-card span svg{vertical-align:top}
@@ -100,9 +101,10 @@
 .hand .color-card.playable{box-shadow:0 0 0 2px var(--green),0 4px 6px #15362540}
 .hand .color-card.playable:is(:focus-visible,:hover){transform:translateY(-8px) rotate(-3deg);z-index:2}
 /* Xúc xắc và đường đua */
-.dice{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px;gap:2px;border:2px solid #264a3c;background:#fffef6;width:43px;aspect-ratio:1;border-radius:11px;box-shadow:0 3px #b9cdc1;animation:toss .26s ease-out}
+.dice{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px;gap:2px;border:2px solid #264a3c;background:#fffef6;width:43px;aspect-ratio:1;border-radius:11px;box-shadow:0 3px #b9cdc1}
 .dice b{grid-area:1/1/4/4;color:#1d5441;align-self:center}.dice i{border-radius:50%;background:#173e33}
-@keyframes toss{from{transform:rotate(-25deg) translateY(-5px)}}
+.dice.toss{animation:toss .35s ease-out}
+@keyframes toss{0%{transform:translateY(0) rotate(-70deg)}45%{transform:translateY(-7px) rotate(12deg)}80%{transform:translateY(1px) rotate(-6deg)}}
 .ludo-board{width:min(100%,max(400px,calc(100dvh - 375px)),625px);grid-template:repeat(15,1fr)/repeat(15,1fr);background:#fffdf2}
 .corral,.lane,.center-mark,.corral>div>span,.pony,.home-count{display:grid;place-items:center;min-width:0;min-height:0}
 .corral{background:var(--team)}.corral.vacant{opacity:.38}
@@ -127,7 +129,7 @@
 .lot:is(:hover,:focus-visible,.here){background:#ffe07e;z-index:2;outline:2px solid #996016;outline-offset:-2px}
 .lot>div{position:absolute;display:flex;bottom:2%;right:3%;justify-content:center;max-width:100%;flex-wrap:wrap}
 .lot i{display:grid;place-items:center;min-width:3.3cqi;aspect-ratio:1;border:1px solid white;color:white;font-weight:700;font-size:2cqi;font-style:normal;border-radius:50%;text-shadow:0 1px 2px #1a3228;box-shadow:0 1px 3px #03202099}
-.town-center{grid-area:2/2/11/11;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(5px,2.4cqi,17px);background:radial-gradient(ellipse,#fffdf1,#d4ead1);color:#184c37;padding:3%;text-align:center;border:1.1cqi double #488364}
+.town-center{grid-area:2/2/11/11;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(5px,2.4cqi,17px);background:linear-gradient(transparent 63%,#ecf6dc22 92%),url("pho-skyline.svg") center bottom/100% auto no-repeat,radial-gradient(ellipse,#fffdf1,#d4ead1);color:#184c37;padding:3%;text-align:center;border:1.1cqi double #488364}
 .town-center small{font-weight:700;letter-spacing:.12em;font-size:clamp(9px,2.25cqi,14px);color:#2c6a4f}.town-center h2{font-size:clamp(22px,7.3cqi,44px);color:#174736}
 .town-center p,.town-center b{color:#214530;font-size:clamp(11px,2.9cqi,17px);max-width:32ch;line-height:1.5}.town-center .red{color:#a62e1d}
 .town-center .dice{width:clamp(32px,10cqi,54px);padding:1cqi;gap:.42cqi}
@@ -150,16 +152,16 @@
  .table-heading .actions{margin-left:auto}.panel.play-log{max-height:300px}
 }
 @media(max-width:800px){
- body:has(#board-zone .play-panel) .navigation{display:none}
- body:has(#board-zone .play-panel){padding-bottom:env(safe-area-inset-bottom)}
- body:has(#board-zone .play-panel) #alerts{bottom:calc(15px + env(safe-area-inset-bottom))}
+ body.in-game .navigation{display:none}
+ body.in-game{padding-bottom:env(safe-area-inset-bottom)}
+ body.in-game #alerts{bottom:calc(15px + env(safe-area-inset-bottom))}
 }
 @media(max-width:620px){
  .table-heading{gap:8px;margin-bottom:10px}.table-heading>.grow{flex-basis:100%}.table-heading .thumb{width:52px;height:42px}
  .table-heading h1{font-size:22px}.table-heading small{font-size:11px}
  .table-heading .actions{margin-left:0;width:100%;justify-content:space-between}.table-heading .button{min-height:36px;height:36px;font-size:12px;padding:6px 9px}
  .table-heading .circle{width:33px;padding:0}.connection{margin-right:auto;font-size:11px}.connection .ico{width:14px}
- #main:has(.table-grid){padding-top:11px}.play-panel{padding:10px}.table-controls{margin:6px 0}.table-controls .hint{order:4;width:100%;text-align:center;font-size:11px}
+ #main.with-table{padding-top:11px}.play-panel{padding:10px}.table-controls{margin:6px 0}.table-controls .hint{order:4;width:100%;text-align:center;font-size:11px}
  .table-controls .button{padding:7px;min-height:35px}.table-controls .button.circle{margin-left:auto;width:32px}.table-controls .chat-jump .ico{display:none}.table-controls .button{gap:4px}.table-controls{justify-content:center}.table-controls .button.red .ico{display:none}
  .seat-grid{gap:8px;margin:14px 0}.seat{min-height:155px;gap:9px;font-size:13px;padding:24px 6px 14px}
  .seat .big{height:50px;width:50px;font-size:28px}.seat-tools{top:0;right:1px}.seat-tools .circle{height:29px;width:29px}
@@ -169,6 +171,10 @@
  .board-actions{gap:6px;margin-top:12px}.board-actions .button{padding:7px 10px;min-height:38px;font-size:12px}
  .hand-head h3{font-size:18px}.hand{max-height:250px}.color-table{border-width:3px}.play-panel .hint{font-size:12px}
  .table-grid.replay .play-log{max-height:350px}#replay-tools .actions{gap:4px}
+}
+@container (max-width:400px){
+ .hand.six{padding-inline:max(3px,calc((100% - 248px)/2));align-content:flex-start}
+ .hand.six .color-card{width:clamp(61px,21cqi,73px)}
 }
 @media(max-width:380px){
  .table-heading .button{font-size:11px;padding:5px}.table-heading .circle{width:28px}.connection{font-size:10px;gap:2px}

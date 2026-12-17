@@ -17,6 +17,10 @@ do {
         }
         if($time-$lastPair>=2000){$lastPair=$time;Rooms::pairQueues();}
         if($time-$lastClean>=30000){$lastClean=$time;Relay::clean();}
-    }catch(\Throwable $e){error_log($e->getMessage().' '.$e->getFile().'#'.$e->getLine());usleep(300000);}
+    }catch(\Throwable $e){
+        if($e instanceof \PDOException)Database::forget();
+        error_log(get_class($e).' '.$e->getCode().' '.$e->getFile().'#'.$e->getLine());
+        usleep(300000);
+    }
     usleep(65000);
-}while(!in_array('--once',$argv,true));
+}while(!in_array('--once',$argv,true) && !workerStopping());

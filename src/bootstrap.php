@@ -31,9 +31,23 @@ function connectDb(?array $cred=null): PDO {
     $pdo->exec("SET time_zone='+00:00', SESSION transaction_isolation='READ-COMMITTED'");
     return $pdo;
 }
-function db(): PDO {
-    static $db;
-    return $db ??= connectDb();
+final class Database {
+    private static ?PDO $connection=null;
+    public static function get(): PDO {
+        return self::$connection ??= connectDb();
+    }
+    // Sau khi MySQL đóng một kết nối chờ, worker lấy kết nối mới ở vòng sau.
+    // Không tự chạy lại câu lệnh đang ghi vì giao dịch có thể đã hoàn thành.
+    public static function forget(): void { self::$connection=null; }
+}
+function db(): PDO { return Database::get(); }
+function workerStopping(): bool {
+    static $nextCheck=0;
+    $time=nowMs();
+    if($time<$nextCheck)return false;
+    $nextCheck=$time+500;
+    $file=dataDir().'/workers.state';
+    return is_file($file) && trim(file_get_contents($file))==='stop';
 }
 function query(string $sql, array $args=[]): \PDOStatement {
     $q=db()->prepare($sql);
@@ -77,7 +91,6 @@ function digest(string $s): string { return hash('sha256',$s,true); }
 function opaque(int $n=32): string { return rtrim(strtr(base64_encode(random_bytes($n)),'+/','-_'),'='); }
 function html(string $s): string { return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 
-final class Problem extends RuntimeException {}
 function demand(mixed $ok,string $message='Dữ liệu không hợp lệ.',int $code=422): void {
     if(!$ok) throw new Problem($message,$code);
 }

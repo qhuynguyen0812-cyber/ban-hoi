@@ -8,7 +8,8 @@ do {
         if(time()>=$next){ Mail::digestWeek(); $next=time()+300; }
         if(!Mail::process())usleep(900000);
     }catch(\Throwable $e){
-        error_log(get_class($e).' '.$e->getMessage());
+        if($e instanceof \PDOException)Database::forget();
+        error_log(get_class($e).' '.$e->getCode().' '.$e->getFile().'#'.$e->getLine());
         sleep(3);
     }
-}while(!in_array('--once',$argv,true));
+}while(!in_array('--once',$argv,true) && !workerStopping());

@@ -128,8 +128,7 @@ def run(slug,engine,width):
                 counts[what]+=1
                 n+=1
                 if n%25==0:print(slug,n,dict(counts),flush=True)
-                page.wait_for_function("""v=>document.querySelector('#modal[open] .final-box')||document.querySelector('.notice.bad')
-                   ||Number(document.querySelector('.board-label')?.dataset.version)>v""",arg=version,timeout=11000)
+                page.locator(f'.board-label:not([data-version="{version}"]), #modal[open] .final-box, .notice.bad').first.wait_for(timeout=11000)
                 assert not page.locator('.notice.bad').count(),page.locator('.notice.bad').all_inner_texts()
                 assert n<2000,'Quá số lượt dự kiến'
             page.screenshot(path=str(ART/(stem+'-result.png')),animations='disabled')

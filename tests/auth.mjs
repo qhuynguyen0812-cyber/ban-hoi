@@ -1,6 +1,9 @@
 import {Client,dir,pass,suffix,eventually} from './client.mjs';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
+const anonymous=new Client();
+await anonymous.get('ticket',{auth:1},401);
+assert((await anonymous.get('ticket')).ticket);
 const folder=dir+'/thu-thu';
 const email='qa'+suffix()+'@example.test';
 const codeFrom=async(kind,action=kind)=>eventually(()=>{
@@ -31,6 +34,14 @@ await a.post('verify',{token},410);
 assert.ok((await a.get('boot')).user.email_verified_at);
 const user=await a.post('profile.save',{avatar:'fox',country:'vn',name:'Bạn chơi',bio:'<b>Chào</b>'});
 assert.equal(user.country,'VN');
+const change={avatar:'fox',country:'vn',name:'Bạn chơi',bio:'Xin chào',experience:'regular',favorites:['chess','pho']};
+await a.post('profile.save',change);
+await a.post('profile.save',{...change,name:'Không lưu',favorites:['sac','none']},422);
+const person=(await a.get('profile',{id:guest})).person;
+assert.equal(person.display_name,change.name);
+assert.deepEqual(person.favorites,change.favorites);
+assert.equal(person.experience,'regular');
+assert(!('email' in person || 'password_hash' in person));
 const p=await a.post('preferences',{theme:'dark',web_on:true,sound_on:false,email_invites:true,newsletter:true});
 assert.equal(p.newsletter,1);
 const other=await new Client().open('anon');

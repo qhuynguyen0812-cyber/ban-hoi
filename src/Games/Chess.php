@@ -178,6 +178,7 @@ final class Chess {
         }
     }
     public static function view(array $s,?int $i): array {
+        $s['canOffer']=$s['turn']===$i && $s['offer']===null && ($s['offeredAt']??-1)!==$s['ply'];
         unset($s['seen'],$s['offeredAt']);
         return $s;
     }

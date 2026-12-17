@@ -69,7 +69,12 @@ try{
  assert.equal((await a.get('profile',{id:a.user.id})).stats[0].elo,1184);
  assert.equal((await b.get('profile',{id:b.user.id})).stats[0].elo,1216);
  for(const period of ['all','week','month']){
-   assert((await a.get('ranking',{game:'chess',period})).items.some(x=>x.id===b.user.id));
+   let page=1,found=false,list;
+   do{
+     list=await a.get('ranking',{game:'chess',period,page});
+     found=list.items.some(x=>x.id===b.user.id && Number(x.points)===(period==='all'?1216:16));
+   }while(!found && page++*list.size<list.total);
+   assert(found);
  }
  console.log('Đạt • ghép hạng, biến động Elo và bảng tuần, tháng, mọi thời đại.');
  const solo=await a.post('quick',{game:'chess',solo:true});

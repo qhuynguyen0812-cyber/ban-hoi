@@ -48,4 +48,9 @@ io.on('connection',client=>{
   const timer=setTimeout(()=>client.disconnect(true),client.data.exp-Date.now());
   client.on('disconnect',()=>clearTimeout(timer));
 });
-server.listen(Number(new URL(cfg.originSocket).port),'127.0.0.1',()=>console.log('Bàn Hội • Socket.IO sẵn sàng'));
+// Khi dùng HTTPS qua proxy, cổng nhận tín hiệu nội bộ tách khỏi URL mà trình duyệt kết nối.
+const relay=new URL(cfg.relayOrigin||cfg.originSocket);
+if(relay.protocol!=='http:'||relay.hostname!=='127.0.0.1'||!relay.port||relay.pathname!=='/'||relay.search||relay.hash||relay.username||relay.password){
+  throw Error('Cần cấu hình relayOrigin dạng http://127.0.0.1:cổng');
+}
+server.listen(Number(relay.port),'127.0.0.1',()=>console.log('Bàn Hội • Socket.IO sẵn sàng'));

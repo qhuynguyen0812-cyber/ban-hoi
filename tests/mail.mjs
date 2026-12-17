@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import {Client,base,suffix,pass,dir,eventually,delay} from './client.mjs';
+import {readFileSync,readdirSync,existsSync} from 'node:fs';
+
+const folder=dir+'/thu-thu';
+const email=()=>suffix()+'@example.test';
+const old=email(),next=email();
+const [u,f,admin]=await Promise.all(['anon','member','admin'].map(role=>new Client().open(role)));
+const credentials={username:'mail'+suffix(),password:pass()};
+function find(address,kind){
+  return readdirSync(folder).filter(n=>n.endsWith('-'+kind+'.html')).flatMap(n=>{
+    const mime=folder+'/'+n.split('-')[0]+'.eml';
+    if(!existsSync(mime)||!readFileSync(mime,'utf8').includes(address))return [];
+    return [readFileSync(folder+'/'+n,'utf8')];
+  });
+}
+const token=(s,action)=>s.match(new RegExp('#'+action+'/([A-Za-z0-9_-]{43})'))?.[1];
+const preview=async(to,kind)=>eventually(()=>find(to,kind)[0],15000);
+await u.post('register',{...credentials,email:old});
+const prefs={theme:'light',sound_on:true,web_on:true,email_invites:true,newsletter:true};
+await u.post('preferences',prefs,422);
+const oldKey=token(await preview(old,'verify'),'verify');
+await u.post('verify',{token:oldKey});
+await u.post('email.change',{email:next,current:credentials.password});
+assert.equal((await u.get('boot')).user.email,old);
+const change=token(await preview(next,'change'),'verify');
+await u.post('verify',{token:change});
+await u.post('verify',{token:change},410);
+assert.equal((await u.get('boot')).user.email,next);
+await u.post('preferences',prefs);
+console.log('Đạt • địa chỉ chỉ đổi khi xác nhận, dùng liên kết một lần, chặn bật thư trước xác thực.');
+await f.post('friend',{user:u.user.id,do:'request'});
+await u.post('friend',{user:f.user.id,do:'accept'});
+const room=await f.post('create',{game:'pho',name:'Bàn <b>đẹp</b>',capacity:2,access:'pin',pin:'872398'});
+try{
+  const {url}=await f.post('invite',{...room,user:u.user.id});
+  const html=await preview(next,'invite');
+  assert(html.includes('&lt;b&gt;đẹp&lt;/b&gt;')&&!html.includes('<b>đẹp</b>'));
+  assert(html.includes(base+'/#'+url.split('#')[1]));
+  assert.equal(find(old,'invite').length,0);
+  const [_,code,codeKey]=url.split('#')[1].split('/');
+  await u.post('join',{code,token:codeKey});
+  await u.post('leave',room);
+  await u.post('join',{code,token:codeKey},403);
+  await u.post('preferences',{...prefs,email_invites:false});
+  await f.post('invite',{...room,user:u.user.id});
+} finally {await f.post('close',room);}
+const news=async title=>admin.post('admin',{do:'newsletter',title,body:'Cùng chơi <b>vui</b> & lành mạnh',reason:'Đo thư thử cục bộ'});
+const created=await news('Bản tin '+suffix());
+assert(created.count>=1);
+const body=await preview(next,'newsletter');
+assert(body.includes('&lt;b&gt;vui&lt;/b&gt; &amp;')&&body.includes('Hủy đăng ký bản tin'));
+const unsub=token(body,'unsubscribe');
+const anon=await new Client().open('anon');
+await anon.post('unsubscribe',{token:unsub});
+await anon.post('unsubscribe',{token:unsub},410);
+assert.equal((await u.get('boot')).user.newsletter,0);
+assert.equal((await news('Thử sau khi hủy '+suffix())).count,created.count-1);
+await eventually(async()=>!(await admin.get('admin')).stats.mail,15000);
+assert.equal(find(next,'invite').length,1);
+assert.equal(find(next,'newsletter').length,1);
+console.log('Đạt • thư mời đúng người, thoát ký tự HTML, tắt lời mời, hủy bản tin một lần, đối chiếu số thư HTML và EML.');
+const stale=new Client();
+stale.cookies=new Map(u.cookies);
+stale.csrf=u.csrf;
+await u.post('refresh');
+await stale.get('pulse',{},401);
+await stale.post('refresh',{},401);
+await u.get('pulse');
+await delay(5200);
+await stale.post('refresh',{},401);
+await u.get('pulse',{},401);
+await u.post('refresh',{},401);
+console.log('Đạt • xoay phiên, từ chối mã đã dùng, thu hồi chuỗi phiên khi mã cũ được phát lại muộn.');

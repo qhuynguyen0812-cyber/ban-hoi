@@ -51,7 +51,7 @@ final class Play {
         $people=self::roster($m['id']);
         $i=self::who($people,$uid);
         $state=self::engine($m['slug'])::view(decode($m['server_state']),$i);
-        $log=rows("SELECT e.seq,e.seat_no,e.source,JSON_UNQUOTE(JSON_EXTRACT(e.server_payload,'$.note')) AS note FROM match_events e WHERE e.match_id=? ORDER BY e.seq DESC LIMIT 12",[$m['id']]);
+        $log=rows("SELECT e.seq,e.seat_no,e.source,e.event_type AS action,JSON_UNQUOTE(JSON_EXTRACT(e.server_payload,'$.note')) AS note FROM match_events e WHERE e.match_id=? ORDER BY e.seq DESC LIMIT 12",[$m['id']]);
         return ['id'=>$m['id'],'version'=>$m['version'],'deadline'=>millis($m['deadline_at']),'me'=>$i,'people'=>$people,'state'=>$state,'log'=>$log];
     }
     private static function adjust(int $uid,int $game,string $result,bool $ranked,int $change): array {

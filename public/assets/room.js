@@ -1,6 +1,7 @@
 import {$,$$,h,icon,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,sound,now} from './ui.js'
 import {reportBtn} from './account.js'
-import {board,ticks} from './boards.js'
+import {board,ticks,mark} from './boards.js'
+import {transition} from './motion.js'
 export function chatShell(room,peer,readOnly=false){
  const attr=room?`data-room="${room}"`:`data-user="${peer}"`
  return `<section tabindex="-1" class="panel chat ${!room?'private-chat':''}" id="chat" ${attr}>
@@ -110,10 +111,16 @@ export function redrawTable(r){
  if(prev.match&&r.match?.version!==prev.match.version && $('#modal [data-action="wild"],#modal [data-action="promote"],#modal .lot-info'))close()
  if(prev.match&&r.match?.state.turn===r.match?.me&&prev.match.state.turn!==prev.match.me)sound()
  const open=$('.play-log')?.open
+ const animate=transition(prev,r)
+ const handY=$('.hand')?.scrollTop||0
  state.table=r
  $('#table-head').innerHTML=roomHead(r)
  $('#board-zone').innerHTML=r.match?matchPanel(r):slots(r)
+ document.body.classList.toggle('in-game',!!r.match)
  if(open && $('.play-log'))$('.play-log').open=true
+ if(handY && $('.hand'))$('.hand').scrollTop=handY
+ if(r.match&&r.slug==='chess')mark()
+ animate?.()
  ticks()
 }
 export function playersDialog(){

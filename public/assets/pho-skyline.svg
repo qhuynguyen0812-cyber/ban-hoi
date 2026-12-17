@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="126" viewBox="0 0 640 126">
+<defs>
+ <g id="h" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M5 10h63v69H5Z" fill="#f8db8d"/><path d="M1 12 12-6h49l11 18Z" fill="#d0774e"/>
+  <path d="M2 14h69m-58 3v60m47-60v60M6 44h61" fill="none"/>
+  <path d="M22 22h10v13H22zm19 0h10v13H41zM23 78V53h27v25" fill="#358d72"/>
+  <path d="M0 45 8 37h57l7 8-4 4q-5 4-12 0-8 5-14 0-6 5-12 0-7 5-15 0-6 4-12 0Z" fill="#ec915d"/>
+ </g>
+ <g id="t"><path d="M10 59V38"/><path fill="#79b68c" d="M10 39C-9 39 2 1 10 0c8 1 20 39 0 39Z"/><path d="M10 13v29m-5-20 5 7 7-10" fill="none"/></g>
+</defs>
+<path d="M0 31Q72 4 139 60t89 12q75-18 119 0t128-18Q588 5 640 45v81H0Z" fill="#bcd8a5" opacity=".57"/>
+<g stroke="#417f62" stroke-width="3.5" opacity=".71">
+ <use xlink:href="#h" transform="translate(-7 14) scale(1.04)"/><use xlink:href="#h" transform="translate(72 26) scale(.91)"/>
+ <use xlink:href="#t" transform="translate(121 43)"/><use xlink:href="#h" transform="translate(139 36) scale(.78)"/>
+ <use xlink:href="#t" transform="translate(198 61) scale(.66)"/><use xlink:href="#t" transform="translate(434 61) scale(.66)"/>
+ <use xlink:href="#h" transform="translate(450 39) scale(.76)"/><use xlink:href="#h" transform="translate(510 26) scale(.92)"/>
+ <use xlink:href="#h" transform="translate(568 14) scale(1.1)"/><use xlink:href="#t" transform="translate(556 38) scale(1.1)"/>
+ <path d="M0 100h218q100-60 204 0h218v31H0Z" fill="#7bba9d"/>
+ <path d="M239 106q84-47 162 0m-162-16v18m25-29v17m27-23v13m27-18v15m29-11v14m27-8v18m26-8v18" fill="none"/>
+ <path stroke="#eff9d8" stroke-linecap="round" d="M39 112h39m73 3h14m128-5h29m22 5h21m85-6h31m84 3h42"/>
+</g>
+</svg>

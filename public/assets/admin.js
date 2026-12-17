@@ -50,7 +50,7 @@ export async function dashboard(){
     state.mailMode=data.mailMode
     return base+`<section class="numbers">${Object.entries({users:'Tài khoản',online:'Trực tuyến',matches:'Ván đã mở',rooms:'Phòng mở',reports:'Chờ xử lý',mail:'Thư chờ'}).map(([key,t])=>`<div class="panel"><b>${fmt(data.stats[key])}</b><small>${t}</small></div>`).join('')}</section>
     <section class="panel"><div class="section-head"><h2>Hoạt động 14 ngày</h2><div class="tags"><span class="tag">Ván chơi</span><span class="badge-soft full">Thành viên mới</span></div></div>
-    <div class="chart">${data.days.map(d=>`<div title="${d.day} · ${d.games} ván · ${d.members} tài khoản"><b style="height:${Math.max(1,100*d.games/max)}%"></b><i style="height:${Math.max(1,100*d.members/max)}%"></i><small>${d.day.slice(-2)}</small></div>`).join('')}</div><p class="hint">${data.days[0].day} — ${data.days.at(-1).day} · Giờ Việt Nam</p></section>`
+    <div class="chart">${data.days.map(d=>`<div title="${d.day} · ${d.games} ván · ${d.members} tài khoản"><b style="height:${d.games?Math.max(1,100*d.games/max):0}%"></b><i style="height:${d.members?Math.max(1,100*d.members/max):0}%"></i><small>${d.day.slice(-2)}</small></div>`).join('')}</div><p class="hint">${data.days[0].day} — ${data.days.at(-1).day} · Giờ Việt Nam</p></section>`
  }
  let extra=''
  if(type==='mail'){

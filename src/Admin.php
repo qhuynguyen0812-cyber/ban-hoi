@@ -85,7 +85,11 @@ final class Admin {
                     break;
                 case 'message':
                     demand(val('SELECT 1 FROM reports WHERE message_id=?',[$id]),'Chỉ xử lý tin bị báo cáo.',403);
+                    $msg=row('SELECT room_id,sender_id,recipient_id FROM messages WHERE id=? FOR UPDATE',[$id]);
+                    demand($msg,'Tin nhắn không còn.',404);
                     query('UPDATE messages SET hidden_at=NOW(3) WHERE id=?',[$id]);
+                    if($msg['room_id'])queueEvent('chat',Rooms::audience($msg['room_id']),['id'=>$msg['room_id']]);
+                    else queueEvent('dm',[$msg['sender_id'],$msg['recipient_id']],['from'=>$msg['sender_id'],'to'=>$msg['recipient_id'],'moderated'=>true]);
                     break;
                 case 'report':
                     $v=choice($a['value']??null,['resolved','dismissed']);

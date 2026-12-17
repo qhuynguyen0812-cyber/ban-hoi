@@ -21,14 +21,19 @@ function pulse(?array $u): array {
     $room=row('SELECT r.id,r.code,r.state,r.version,r.mode,g.slug FROM room_seats s JOIN rooms r ON r.id=s.room_id JOIN games g ON r.game_id=g.id WHERE s.user_id=?',[$id]);
     $queued=row("SELECT g.slug,q.capacity,q.elo,UNIX_TIMESTAMP(q.expires_at)*1000 AS untilMs FROM queue_entries q JOIN games g ON q.game_id=g.id WHERE user_id=? AND q.expires_at>NOW(3)",[$id]);
     $unread=val('SELECT COUNT(*) FROM notifications WHERE user_id=? AND read_at IS NULL',[$id]);
-    return compact('room','queued','unread');
+    return compact('room','queued','unread')+['uid'=>$id];
 }
 function getApi(string $op,array $a): mixed {
-    $u=Auth::current(!in_array($op,['boot','home','games','game','rooms','ranking','search','profile','comments','ticket','summary'],true));
+    $required=!in_array($op,['boot','home','games','game','rooms','ranking','search','profile','comments','ticket','summary'],true);
+    // Khi trình duyệt đang có tài khoản, không thay vé cá nhân bằng vé ẩn danh lúc JWT vừa hết hạn.
+    if($op==='ticket' && ($a['auth']??'')==='1')$required=true;
+    $u=Auth::current($required,$op==='boot');
     if($op==='boot'){
-        $providers=array_keys(array_filter(config('oauth'),fn($v)=>$v['id'] && $v['secret']));
-        return ['csrf'=>Auth::csrf(),'user'=>$u,'canRefresh'=>!$u && !empty($_COOKIE['bh_refresh']),'socket'=>Auth::ticket($u),
-            'providers'=>$providers,'community'=>config('community'),'contact'=>config('contact'),'games'=>Catalog::games(),'avatars'=>Auth::AVATARS]+pulse($u);
+        $providers=(new Social(config('oauth')))->available();
+        $linked=$u && $u['role']!=='guest'?array_column(rows('SELECT provider FROM identities WHERE user_id=?',[$u['id']]),'provider'):[];
+        $enrollment=Social::enrollment($u);
+        return ['csrf'=>Auth::csrf(),'user'=>$u,'canRefresh'=>!$u && Auth::readCookie('refresh')!=='','socket'=>Auth::ticket($u),
+            'providers'=>$providers,'linked'=>$linked,'enrollment'=>$enrollment,'community'=>config('community'),'contact'=>config('contact'),'games'=>Catalog::games(),'avatars'=>Auth::AVATARS]+pulse($u);
     }
     return match($op){
         'ticket'=>Auth::ticket($u), 'pulse'=>pulse($u),
@@ -45,9 +50,10 @@ function postApi(string $op,array $a): mixed {
     Auth::checkRequest();
     if($op==='refresh')return Auth::refresh();
     if($op==='logout')return Auth::logout();
+    if($op==='oauth.begin')return (new Social(config('oauth')))->begin($a,Auth::current(false));
     if(in_array($op,['forgot','reset','verify','unsubscribe'],true))return Auth::recover($op,$a);
     if(in_array($op,['guest','login','register'],true))return Auth::login($op,$a,Auth::current(false));
-    $u=Auth::current();
+    $u=Auth::current(true,$op==='profile.save');
     Auth::touch($u['id']);
     return match($op){
         'profile.save','preferences','password.change','email.change','email.resend','account.delete'=>Auth::settings($op,$a,$u),
