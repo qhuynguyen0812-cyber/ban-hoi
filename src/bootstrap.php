@@ -21,10 +21,13 @@ function config(?string $key = null): mixed {
 }
 function connectDb(?array $cred=null): PDO {
     $c=config('db');
+    // Tái sử dụng kết nối theo luồng Apache. Tài khoản cài đặt và tác vụ CLI luôn tách riêng.
+    $persistent=$cred===null && PHP_SAPI==='apache2handler';
     $cred ??= $c;
     $pdo=new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['schema']};charset=utf8mb4",
         $cred['user'],$cred['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);
+        PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false,
+        PDO::ATTR_PERSISTENT=>$persistent]);
     $pdo->exec("SET time_zone='+00:00', SESSION transaction_isolation='READ-COMMITTED'");
     return $pdo;
 }

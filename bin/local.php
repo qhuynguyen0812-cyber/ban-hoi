@@ -28,31 +28,7 @@ if($task==='setup'){
     }
     demand(config('url')==="http://127.0.0.1:$web" && config('db')['port']===$port,'Cổng khác cấu hình cũ');
     $apache=$base.'/.local/xampp/apache';
-    $php=$base.'/.local/php';
-    $ini=<<<INI
-extension_dir="$php/ext"
-extension=mbstring
-extension=pdo_mysql
-extension=openssl
-extension=curl
-extension=zip
-extension=sodium
-extension=intl
-date.timezone=UTC
-curl.cainfo="$base/.local/ca.pem"
-openssl.cafile="$base/.local/ca.pem"
-display_errors=Off
-log_errors=On
-error_reporting=E_ALL
-expose_php=Off
-post_max_size=1M
-allow_url_include=Off
-zend_extension=opcache
-opcache.enable=1
-opcache.revalidate_freq=0
-opcache.memory_consumption=64
-INI;
-    file_put_contents("$php/php.ini",$ini."\n");
+    require __DIR__.'/runtime.php';
     $http=<<<CONF
 ServerRoot "$apache"
 Listen 127.0.0.1:$web
@@ -62,11 +38,13 @@ ServerSignature Off
 PidFile "$dir/httpd.pid"
 ErrorLog "$dir/apache.log"
 LogLevel warn
-ThreadsPerChild 140
+# WinNT giu mot luong khi doi yeu cau HTTP tiep theo tren cung ket noi.
+ThreadsPerChild 256
 MaxConnectionsPerChild 0
 Timeout 30
 KeepAlive On
-KeepAliveTimeout 3
+KeepAliveTimeout 4
+MaxKeepAliveRequests 500
 LoadModule authz_core_module modules/mod_authz_core.so
 LoadModule dir_module modules/mod_dir.so
 LoadModule env_module modules/mod_env.so
@@ -103,7 +81,7 @@ CONF;
     file_put_contents("$dir/apache.conf",$http."\n");
     file_put_contents("$dir/my.ini","[mysqld]\ndatadir=\"$dir/mysql\"\nbind-address=127.0.0.1\nport=$port\n".
       "mysqlx=OFF\nskip-log-bin\nsecure-file-priv=NULL\nlocal-infile=0\n".
-      "max_connections=180\ninnodb_buffer_pool_size=128M\nlog-error=\"$dir/mysql.log\"\npid-file=\"$dir/mysql.pid\"\n".
+      "max_connections=280\ninnodb_buffer_pool_size=128M\nlog-error=\"$dir/mysql.log\"\npid-file=\"$dir/mysql.pid\"\n".
       "character-set-server=utf8mb4\ncollation-server=utf8mb4_0900_ai_ci\ndefault-time-zone='+00:00'\n");
     echo "Da tao cau hinh rieng cho $web\n";
     exit;
