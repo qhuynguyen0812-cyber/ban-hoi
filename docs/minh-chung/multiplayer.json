@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "Tài khoản, hồ sơ, hiển thị an toàn và tùy chọn sau tải lại",
+    "Gợi ý tìm kiếm, kết bạn, tin riêng và biểu cảm đồng bộ",
+    "Phòng riêng, liên kết mời, mã sáu số, chat và khán giả",
+    "Hai trình duyệt chơi đến chiếu hết, tải lại giữa ván, người xem thấy kết quả",
+    "Chơi lại, xin hòa, đồng ý, rời và đóng phòng",
+    "Ghép hạng thời gian thực và cộng trừ Elo",
+    "Đánh giá, thích và trả lời",
+    "Báo lỗi, quản trị trả lời, biểu đồ 14 ngày và thông báo"
+  ],
+  "issues": [],
+  "versions": {
+    "chromium0": "159.0.8154.59",
+    "chromium1": "159.0.4402.55",
+    "firefox2": "119.0"
+  }
+}

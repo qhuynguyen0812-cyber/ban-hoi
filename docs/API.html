@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>API và sự kiện · Bàn Hội</title>
+<link rel="icon" href="../public/assets/logo.svg"><link rel="stylesheet" href="doc.css"></head>
+<body id="dau"><header><div class="frame"><a class="brand" href="../Doc-truoc.html"><img src="../public/assets/logo.svg" alt="">Bàn Hội</a>
+<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="Bao-cao.html">Kiểm thử</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html" aria-current="page">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
+<main class="manual"><article class="sheet"><span class="part">Nhóm 5 · Bàn Hội</span><h1 id="giao-tiep-giua-trinh-duyet-php-va-socketio">Giao tiếp giữa trình duyệt, PHP và Socket.IO</h1>
+<p>Bàn Hội dùng một điểm vào <code>/api.php?op=...</code> trên cùng nguồn với trang web. PHP trả JSON UTF-8. Trình duyệt nhận thông báo ngắn qua WebSocket rồi yêu cầu PHP đọc lại đúng phần dữ liệu của mình. Máy của người chơi không tự tính điểm, tự chia bài hay quyết định kết quả xúc xắc.</p>
+<h2 id="mot-luot-tu-luc-mo-trang">Một lượt từ lúc mở trang</h2>
+<ol>
+<li>Gọi <code>GET /api.php?op=boot</code> với cookie hiện có. Kết quả gồm <code>csrf</code>, <code>user</code>, <code>canRefresh</code>, <code>socket</code>, <code>room</code>, <code>queued</code>, <code>unread</code>, <code>games</code>, <code>avatars</code>, <code>providers</code> và trạng thái liên kết. Khi <code>canRefresh</code> đúng, thử <code>POST refresh</code> rồi đọc lại <code>boot</code>.</li>
+<li>Gửi JSON cho <code>POST</code>, đặt <code>Content-Type: application/json</code> và <code>X-CSRF</code> bằng giá trị vừa nhận. Trình duyệt tự gửi cookie HttpOnly và Origin. PHP kiểm tra Origin đúng với <code>url</code> trong cấu hình. Thân yêu cầu tối đa 65.536 byte.</li>
+<li>Đăng nhập hoặc tạo khách, đọc lại <code>boot</code> và mở Socket.IO với vé mới. Khách dùng được <code>quick</code>, <code>join</code>, <code>watch</code>. Thành viên tạo được phòng tùy chỉnh và đấu hạng.</li>
+<li>Đọc <code>GET room&amp;id=...</code>. Khi tới lượt mình, gửi <code>POST play</code> kèm mã ván, phiên bản đã đọc, mã lệnh ngẫu nhiên và hành động. Không gửi trạng thái cả bàn.</li>
+<li>Khi nhận <code>match</code> hoặc xác nhận HTTP, đọc phòng. Nếu thông báo đến trễ, bỏ bản cũ. Khi kết thúc, đọc <code>summary</code>. Chỉ người có mặt trong ván xem được từng bước bằng <code>replay</code>.</li>
+</ol>
+<p>Ví dụ sau chạy trên trang Bàn Hội với một phiên QA đang có bàn cờ vua. Đoạn mã chỉ minh họa cách tạo thân yêu cầu từ dữ liệu trả về. Nó không gửi nước đi.</p>
+<pre><code class="language-js">function chessRequest(room, move) {
+  const m = room.match
+  if (!m || room.slug !== 'chess' || m.me !== m.state.turn) return null
+  if (!m.state.legal.includes(move)) return null
+  return {
+    match: m.id,
+    version: m.version,
+    command: crypto.randomUUID(),
+    action: { type: 'move', move }
+  }
+}
+</code></pre>
+<p>Thành công trả <code>{"data": ..., "now": ...}</code>. Lỗi trả <code>{"error": "...", "now": ...}</code>. Trường <code>now</code> và các hạn <code>deadline</code> là mili giây Unix. Cột ngày giờ trong SQL lưu UTC. Tuần, tháng và biểu đồ quản trị theo giờ Việt Nam. Giao diện dùng sai lệch giữa giờ máy chủ và trung điểm của một lần gọi để hiển thị đồng hồ. Máy chủ luôn kiểm tra hạn thực.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Cách xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400, 413, 415, 422</td>
+<td>Kiểm tra JSON, độ dài, kiểu dữ liệu, giá trị luật hoặc nước đi.</td>
+</tr>
+<tr>
+<td>401</td>
+<td>Gia hạn một lần bằng <code>refresh</code>. Nếu phiên thực sự hết, đăng nhập lại.</td>
+</tr>
+<tr>
+<td>403</td>
+<td>Kiểm tra quyền, mã phòng, vé mời hoặc CSRF.</td>
+</tr>
+<tr>
+<td>404, 410</td>
+<td>Phòng đã đóng, tài nguyên không có, mã dùng một lần hết hạn hoặc đã dùng.</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Bàn đã đổi, ghế đã có người, tên đã tồn tại hoặc thao tác không còn phù hợp. Đọc lại trạng thái.</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Chờ cửa sổ giới hạn kết thúc.</td>
+</tr>
+<tr>
+<td>500, 502, 503</td>
+<td>Giữ mã tra cứu nếu có. Kiểm tra dịch vụ và nhật ký riêng của hồ sơ.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="oc-du-lieu-bang-get">Đọc dữ liệu bằng GET</h2>
+<p>Thêm các tham số vào chuỗi truy vấn. <code>id</code> là khóa số trong cơ sở dữ liệu. <code>code</code> là chuỗi sáu chữ số hiển thị cho người chơi. Các danh sách phân trang trả <code>items</code>, <code>page</code>, <code>size</code> và <code>total</code>. Trang đầu là 1.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>op</th>
+<th>Tham số chính</th>
+<th>Kết quả hoặc quyền</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boot</code>, <code>home</code></td>
+<td>Không bắt buộc</td>
+<td>Cấu hình khởi động hoặc thống kê trực tiếp, bàn chờ và người dẫn đầu.</td>
+</tr>
+<tr>
+<td><code>ticket</code></td>
+<td><code>auth=1</code> khi đang đăng nhập</td>
+<td>Vé kết nối Socket.IO. Nếu yêu cầu vé cá nhân mà phiên hết hạn, trả 401.</td>
+</tr>
+<tr>
+<td><code>pulse</code></td>
+<td>Phiên hợp lệ</td>
+<td>Đánh dấu có mặt, trả <code>uid</code>, phòng, hàng chờ và số thông báo chưa đọc.</td>
+</tr>
+<tr>
+<td><code>games</code>, <code>game</code></td>
+<td><code>q, players, level, duration</code> hoặc <code>game</code></td>
+<td>Danh sách đã lọc hoặc chi tiết một trò theo mã. Độ khó 1–3, thời lượng tính theo phút.</td>
+</tr>
+<tr>
+<td><code>rooms</code></td>
+<td><code>q, game, players, state, access, page</code></td>
+<td>Tìm theo tên, mã hoặc trò. Trạng thái <code>waiting, full, playing</code>. Quyền <code>public, private</code>.</td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td><code>q, page</code></td>
+<td>Trả các nhóm <code>people, games, rooms</code>, dùng cho gợi ý và trang tìm kiếm.</td>
+</tr>
+<tr>
+<td><code>ranking</code></td>
+<td><code>game, period, page</code></td>
+<td><code>week</code>, <code>month</code> tính biến động Elo. <code>all</code> dùng điểm hiện tại. Để trống trò để tổng hợp.</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td><code>id</code> hoặc bản thân</td>
+<td>Hồ sơ, sở thích, thành tích, quan hệ, thống kê theo trò. Không trả email của người khác.</td>
+</tr>
+<tr>
+<td><code>room</code></td>
+<td><code>id</code> phòng</td>
+<td>Ghế hoặc khán giả đã vào. Trả <code>seats, rules, watching, match, last</code>.</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td><code>game, page</code></td>
+<td>Các ván của chính phiên đăng nhập đã kết thúc hoặc bị hủy.</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td><code>id</code> ván</td>
+<td>Kết quả có thể chia sẻ sau ván. Không có bài trên tay.</td>
+</tr>
+<tr>
+<td><code>replay</code></td>
+<td><code>id</code> ván, <code>seq</code> từ 0 đến <code>version</code></td>
+<td>Từng trạng thái và nhật ký lân cận, che bài riêng của người khác.</td>
+</tr>
+<tr>
+<td><code>comments</code></td>
+<td><code>game, sort, page</code></td>
+<td><code>sort=likes</code> để ưu tiên hữu ích. Trả phản hồi, đánh giá của mình và <code>canReview</code>.</td>
+</tr>
+<tr>
+<td><code>friends</code>, <code>notifications</code></td>
+<td>Phiên hợp lệ</td>
+<td>Quan hệ, danh sách chặn của thành viên hoặc 60 thông báo gần đây.</td>
+</tr>
+<tr>
+<td><code>messages</code></td>
+<td><code>room</code> hoặc <code>user</code>, tùy chọn <code>before</code></td>
+<td>Tối đa 50 tin mỗi lần, <code>more</code> cho biết còn tin cũ. Khán giả chỉ đọc.</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td><code>type, q, page</code></td>
+<td>Chỉ quản trị. <code>overview, users, rooms, games, reports, comments, audit, mail</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ghi-du-lieu-bang-post">Ghi dữ liệu bằng POST</h2>
+<p>Các trường kiểu cờ dùng JSON <code>true</code> hoặc <code>false</code>. Trong bảng, <code>game</code> nhận một trong <code>chess, sac, ludo, pho</code>. Các lựa chọn luật mặc định đã có trong <code>boot.games[].default_rules</code>.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>op</th>
+<th>Thân yêu cầu và hành vi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>guest</code></td>
+<td><code>name</code> tùy chọn, tối đa 32 ký tự. Hiệu lực 24 giờ.</td>
+</tr>
+<tr>
+<td><code>register</code></td>
+<td><code>username, password</code>, tùy chọn <code>name, email</code>. Tên 3–32 chữ ASCII, chữ số, gạch dưới. Mật khẩu từ 8 ký tự, tối đa 72 byte. Phiên khách được nâng cấp tại chỗ. <code>social=true</code> chỉ khi hoàn tất đăng ký OAuth.</td>
+</tr>
+<tr>
+<td><code>login</code>, <code>logout</code>, <code>refresh</code></td>
+<td>Đăng nhập bằng <code>username, password</code>. Hai lệnh sau dùng cookie. JWT truy cập tối đa 15 phút. Phiên làm mới của thành viên tối đa 30 ngày. Xoay mã sau mỗi lần dùng.</td>
+</tr>
+<tr>
+<td><code>forgot</code>, <code>reset</code>, <code>verify</code>, <code>unsubscribe</code></td>
+<td>Gửi <code>email</code> cho <code>forgot</code>. Gửi <code>token</code> cho ba lệnh còn lại, thêm <code>password</code> cho <code>reset</code>.</td>
+</tr>
+<tr>
+<td><code>profile.save</code></td>
+<td><code>name, avatar, bio, country, experience, favorites</code>. Avatar chọn từ danh sách, quốc gia hai chữ, kinh nghiệm <code>new, sometimes, regular, experienced</code> hoặc trống.</td>
+</tr>
+<tr>
+<td><code>preferences</code></td>
+<td><code>theme</code> là <code>system, light, dark</code>. Bốn cờ <code>sound_on, web_on, email_invites, newsletter</code>. Muốn nhận thư phải xác thực địa chỉ.</td>
+</tr>
+<tr>
+<td><code>password.change</code>, <code>email.change</code>, <code>email.resend</code>, <code>account.delete</code></td>
+<td>Mật khẩu cũ <code>current</code> và <code>password</code> mới, <code>email</code> mới hoặc <code>confirm</code> bằng tên đăng nhập khi xóa. Gửi lại xác nhận không cần tham số.</td>
+</tr>
+<tr>
+<td><code>oauth.begin</code></td>
+<td><code>provider</code> là <code>google</code> hoặc <code>facebook</code> đã cấu hình, <code>intent</code> là <code>login, link, unlink</code>. Liên kết hoặc hủy cần <code>current</code>. Trả URL ủy quyền hoặc <code>unlinked</code>. Callback <code>GET /oauth.php?provider=...</code>.</td>
+</tr>
+<tr>
+<td><code>create</code>, <code>settings</code></td>
+<td><code>name, game, capacity, seconds, access, pin, spectators, rules</code>. Chỉnh phòng gửi thêm <code>id</code>, không đổi trò. <code>access</code> là <code>public, pin, invite</code>. Với phòng riêng, mã bảo vệ là chuỗi đúng sáu chữ số. Thay thiết lập sẽ hủy các vé còn lại và yêu cầu sẵn sàng lại.</td>
+</tr>
+<tr>
+<td><code>quick</code></td>
+<td><code>game, capacity</code>, tùy chọn <code>seconds</code> và <code>solo</code>. <code>solo=true</code> lấp ghế còn lại bằng máy và bắt đầu ngay.</td>
+</tr>
+<tr>
+<td><code>ranked</code>, <code>cancel</code></td>
+<td><code>game, capacity</code> khi tìm trận. Trả <code>id</code> nếu ghép được ngay. Hủy không cần tham số.</td>
+</tr>
+<tr>
+<td><code>join</code>, <code>watch</code></td>
+<td>Luôn gửi <code>code</code>. Phòng riêng cần thêm <code>pin</code> hoặc <code>token</code> một lần từ lời mời.</td>
+</tr>
+<tr>
+<td><code>ready</code>, <code>bot</code>, <code>kick</code>, <code>start</code>, <code>leave</code>, <code>close</code></td>
+<td><code>id</code> phòng. Thêm <code>ready</code> kiểu cờ cho trạng thái, <code>seat</code> từ 1 cho mời ra khỏi bàn. Chỉ chủ phòng thêm máy, mời ra, mở ván hoặc đóng phòng đang chờ.</td>
+</tr>
+<tr>
+<td><code>invite</code></td>
+<td><code>id</code> phòng, tùy chọn <code>user</code> là bạn bè. Vé có hạn 15 phút, dùng một lần. Không ghi token vào nhật ký.</td>
+</tr>
+<tr>
+<td><code>play</code></td>
+<td><code>match, version, command, action</code> như ví dụ. Phản hồi <code>match, version, finished</code>, thêm <code>duplicate</code> nếu máy chủ đã nhận cùng lệnh.</td>
+</tr>
+<tr>
+<td><code>friend</code></td>
+<td><code>user</code> và <code>do</code> thuộc <code>request, accept, remove, block, unblock</code>.</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td><code>body</code> từ 1–600 ký tự và <code>room</code> hoặc <code>user</code>. Chỉ bạn bè được gửi tin riêng.</td>
+</tr>
+<tr>
+<td><code>report</code>, <code>support</code></td>
+<td>Báo cáo gồm <code>user, reason</code> và tham chiếu <code>message, comment</code> hoặc <code>match</code> nếu có. Hỗ trợ dùng <code>body</code> từ 3–490 ký tự.</td>
+</tr>
+<tr>
+<td><code>comment</code>, <code>like</code></td>
+<td><code>do=new</code> cần <code>game, body, stars</code> từ 1–5 hoặc <code>parent</code> để trả lời. <code>do=edit, delete</code> dùng <code>id</code>. Thích dùng <code>id, value</code> kiểu cờ.</td>
+</tr>
+<tr>
+<td><code>read</code></td>
+<td><code>id</code> thông báo hoặc để trống để đánh dấu tất cả.</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td><code>do, reason</code> và <code>id</code> đối tượng, trừ gửi hàng loạt. Xem nhóm thao tác bên dưới.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thời gian mỗi thao tác chọn 15, 30, 45, 60, 90 hoặc 120 giây. Với Cờ vua, giới hạn này và đồng hồ toàn ván cùng có hiệu lực.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Trò</th>
+<th>rules</th>
+<th>action.type và trường thêm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cờ vua</td>
+<td><code>clock</code> 180, 300, 600, 900, 1800 giây mỗi bên</td>
+<td><code>move</code> kèm <code>move</code> theo tọa độ như <code>e2e4</code> hoặc <code>a7a8n</code>. Phong cấp <code>q, r, b, n</code>. <code>offer, accept, decline</code> cho hòa.</td>
+</tr>
+<tr>
+<td>Sắc màu</td>
+<td><code>hand</code> 4–9</td>
+<td><code>draw</code> hoặc <code>card</code> với <code>index</code> từ 0, <code>declare</code> kiểu cờ và <code>suit</code> là <code>r, g, b, y</code> khi đổi màu.</td>
+</tr>
+<tr>
+<td>Cờ cá ngựa</td>
+<td><code>safe</code> kiểu cờ</td>
+<td><code>roll</code> hoặc <code>horse</code> với <code>horse</code> từ 0–3.</td>
+</tr>
+<tr>
+<td>Phố hội</td>
+<td><code>rounds</code> 8, 12, 18, 25 hoặc 40</td>
+<td><code>roll, bail, buy, end</code> hoặc <code>sell, build</code> với <code>lot</code> từ 0–39. Giao diện hiển thị ô từ 1 đến 40.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tất cả nhận <code>resign</code>. Hành động <code>void</code> chỉ phát sinh từ quản trị. Các thao tác quản trị gồm khóa hoặc mở bằng <code>status</code>, phân quyền <code>role</code>, chỉnh <code>game</code> với <code>enabled, rules</code>, kiểm duyệt <code>comment</code>, ẩn <code>message</code> bị báo cáo, xử lý <code>report</code> với <code>value, reply</code>, <code>close</code> phòng và gửi <code>broadcast, newsletter</code> với <code>title, body</code>. Mỗi lệnh quản trị cần lý do và được ghi nhật ký.</p>
+<h2 id="su-kien-socketio">Sự kiện Socket.IO</h2>
+<p>Trình duyệt tải thư viện cục bộ, mở <code>io(boot.socket.origin, {transports:['websocket'], auth:{ticket:boot.socket.ticket}})</code>. Vé có hạn 15 phút. Trình duyệt chủ động thay ở phút 13. Kênh cá nhân do máy chủ suy từ vé. Không có lệnh chọn kênh hay đi quân do trình duyệt gửi qua Socket.IO.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Sự kiện</th>
+<th>Người nhận</th>
+<th>Xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lobby</code></td>
+<td>Tất cả</td>
+<td>Cập nhật danh mục và phòng chờ.</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td>Người chơi, người xem có liên quan</td>
+<td>Đọc lại phòng <code>id</code>. Có thể có <code>closed</code>.</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td>Người đang theo dõi và người chơi khi kết thúc</td>
+<td>Kiểm tra <code>id, match, version</code> hoặc <code>finished</code>. Đọc <code>room</code> hay <code>summary</code>.</td>
+</tr>
+<tr>
+<td><code>queue</code></td>
+<td>Thành viên tìm hạng</td>
+<td>Đọc <code>pulse</code> và mở bàn <code>id</code> nếu ghép được.</td>
+</tr>
+<tr>
+<td><code>chat</code></td>
+<td>Người ở phòng</td>
+<td>Tải lại tin của phòng <code>id</code>.</td>
+</tr>
+<tr>
+<td><code>dm</code></td>
+<td>Hai người trò chuyện</td>
+<td><code>from, to</code> và có thể có <code>moderated</code>. Không phát nội dung riêng qua kênh chung.</td>
+</tr>
+<tr>
+<td><code>inbox, social, account</code></td>
+<td>Tài khoản liên quan</td>
+<td>Làm mới thông báo, bạn bè hoặc kiểm tra phiên.</td>
+</tr>
+<tr>
+<td><code>broadcast</code></td>
+<td>Tất cả</td>
+<td>Đọc lại thông báo theo quyền.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="khi-co-lenh-ong-thoi-hoac-mat-mang">Khi có lệnh đồng thời hoặc mất mạng</h2>
+<ul>
+<li>Khóa hàng trò chơi khi ghép, hàng phòng trước hàng ván khi ghi. Ràng buộc trong MySQL bảo vệ ghế và ván đang mở. Gửi lại cùng mã lệnh của cùng ghế sẽ nhận phiên bản đã ghi. Hai lệnh khác nhau trên cùng phiên bản không thể cùng được áp dụng.</li>
+<li>Mỗi nước hợp lệ và thông báo chờ phát cùng nằm trong giao dịch. <code>bin/worker.php</code> chuyển theo lô tới <code>POST /events</code> nội bộ có chữ ký HMAC và giới hạn thời gian. Node chỉ chuyển tín hiệu. Khi tín hiệu trễ, trình duyệt vẫn đọc định kỳ và đồng bộ lại sau khi có mạng.</li>
+<li><code>GET /health.php</code> kiểm tra PHP và danh mục MySQL. <code>GET /health</code> trên cổng Socket.IO trả <code>banhoi-ws</code>. Không công khai <code>/events</code>. Nhật ký hoạt động hay dữ liệu SQL có thể chứa thông tin riêng, không đưa vào gói chia sẻ.</li>
+</ul></article></main>
+<footer class="row"><span>Bàn Hội · Nhóm 5 · Tài liệu ngoại tuyến</span><a href="#dau">Về đầu trang ↑</a></footer></body></html>

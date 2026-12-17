@@ -1,0 +1,16 @@
+{
+  "game": "sac",
+  "browser": "webkit",
+  "version": "17.4",
+  "width": 412,
+  "match": 280,
+  "commands": 11,
+  "actions": {
+    "card": 4,
+    "draw": 1
+  },
+  "result": "loss",
+  "reason": "Đánh hết bài",
+  "duration": 20.3,
+  "issues": []
+}

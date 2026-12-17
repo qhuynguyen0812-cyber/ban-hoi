@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "Khách đăng ký khi đang giữ ghế, thẻ thứ hai cập nhật đúng tài khoản và phòng",
+    "Liên kết mời mở trong phiên riêng, xóa vé khỏi thanh địa chỉ, OAuth và chia sẻ ra ngoài tắt",
+    "Hai thẻ làm mới đồng thời chỉ xoay mã một lần và tiếp tục ván",
+    "Trở lại sau mất mạng, đồng bộ cả nước đi lẫn chat, tải lại vẫn ngồi đúng ghế",
+    "Đăng xuất ở một thẻ kết thúc phiên hiển thị ở thẻ còn lại"
+  ],
+  "browser": "Chrome 159.0.8154.59",
+  "recoveryMs": 1922,
+  "externalRequests": 0,
+  "issues": []
+}

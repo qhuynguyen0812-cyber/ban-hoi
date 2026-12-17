@@ -1,0 +1,47 @@
+{
+  "game": "ludo",
+  "size": 4,
+  "match": 274,
+  "commands": 616,
+  "actions": [
+    {
+      "roll": 82,
+      "horse": 66
+    },
+    {
+      "roll": 83,
+      "horse": 66
+    },
+    {
+      "roll": 79,
+      "horse": 64
+    },
+    {
+      "roll": 90,
+      "horse": 86
+    }
+  ],
+  "outcomes": [
+    "loss",
+    "loss",
+    "loss",
+    "win"
+  ],
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "versions": {
+    "chrome": "159.0.8154.59",
+    "webkit": "17.4",
+    "firefox": "119.0",
+    "msedge": "159.0.4402.55"
+  },
+  "widths": [
+    1366,
+    390,
+    820,
+    412
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 2464,
+  "seconds": 294.75,
+  "issues": []
+}

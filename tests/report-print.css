@@ -1,0 +1,48 @@
+@page{size:A4;margin:13mm 14mm 18mm}
+html,body{background:#fff}
+body{font-size:9.8pt;line-height:1.4;color:#183f33}
+main{max-width:182mm}
+.first,#tai,#trang,#kiemtra{break-before:page}
+.first{break-before:auto}
+section,.first{margin-top:0}
+.first .hero{padding:23px 37% 24px 26px;border-radius:22px}
+.first h1{font-size:24pt}
+.first h2{margin-top:25px}
+.first .card strong{margin:4px 0 2px}
+.first .card small{font-size:8.5pt}
+.first .hero p{line-height:1.45}
+.first .shot img{aspect-ratio:390/836}
+.first .shot span{padding:8px 11px}
+.first .shot span small{font-size:8pt}
+.first .tip{padding:12px 15px;margin:15px 0}
+.eyebrow,.part{font-size:8pt;letter-spacing:1.2px}
+h2{font-size:17.5pt;margin-bottom:10px}
+h3{margin:14px 0 5px;font-size:13pt}
+h1{margin:10px 0}
+.report th,.report td{padding:6px 8px;font-size:9.25pt}
+.tab,.chart{margin:12px 0}
+.chart{padding:12px 17px}
+.chart figcaption{margin:0}
+.chart figcaption:first-child{margin-bottom:5px}
+.chart figcaption b{font-size:10.5pt}
+p+p{margin-top:8px}
+.machine{margin:10px 0;color:#173e32}
+#tai details{padding:10px 14px;margin-top:10px;background:#f4f8f2}
+#tai details summary{list-style:none;margin:0 0 4px}
+#trang,#kiemtra{padding-top:1px}
+#ban,#tep{margin-top:21px;border-top:1px solid #cddfd4;padding-top:18px}
+#kiemtra .layout p{font-size:9pt}
+#tep{margin-top:14px;padding-top:12px}
+#trang .tab,#ban .tab{margin:9px 0}
+#trang td,#ban td,#trang th,#ban th{padding:5px 7px}
+.versions{display:flex;gap:10px;margin:6px 0 0}
+.versions a{color:#21664e;font-size:8.25pt}
+#kiemtra li,#tep li,.twocol p{font-size:9pt}
+#kiemtra li+li,#tep li+li{margin-top:4px}
+#kiemtra .card{padding:12px 15px}
+#kiemtra ul,#tep ul{padding-left:17px;margin-top:4px}
+#kiemtra .tab{margin-bottom:0}
+#kiemtra th,#kiemtra td{padding:5px 6px;font-size:8.7pt}
+#kiemtra td:first-child{font:8.4pt Consolas,monospace;font-weight:600}
+#kiemtra td:last-child{color:#006548;font-weight:700;white-space:nowrap}
+#tep h2{font-size:15pt;margin-bottom:7px}

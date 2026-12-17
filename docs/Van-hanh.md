@@ -1,0 +1,153 @@
+# Cài đặt và vận hành
+
+## Trên máy Windows đã chuẩn bị
+
+Nháy đúp `Mo-Ban-Hoi.cmd` để mở trang. `Dung-Ban-Hoi.cmd` dừng năm dịch vụ của bản chơi chính và giữ dữ liệu. Khi tắt, đợi tiến trình thư, xử lý ván và Apache đóng an toàn. Các lệnh mở và tắt cùng hồ sơ được xử lý lần lượt. Nếu khởi động lại máy, chỉ cần mở lại tệp đầu tiên. Hãy kết thúc ván trước khi tắt, vì đồng hồ của ván đã bắt đầu vẫn dùng thời gian thực.
+
+| Hồ sơ | Công dụng | Trang PHP | Socket.IO | Cổng MySQL | Dữ liệu |
+| --- | --- | --- | --- | --- | --- |
+| `site` | Chơi và trình diễn | [8785](http://127.0.0.1:8785/) | 8786 | 33357 | `.local/site` |
+| `qa` | Tài khoản, ván và thư giả lập | [8795](http://127.0.0.1:8795/) | 8796 | 33367 | `.local/qa` |
+| `trial` | Cài mới từ tệp nén | [8805](http://127.0.0.1:8805/) | 8806 | 33377 | `.local/trial` |
+
+Ba hồ sơ chỉ lắng nghe `127.0.0.1`. Mỗi hồ sơ có cơ sở dữ liệu, khóa, phiên, OPcache, cấu hình Apache và bộ thư riêng. Cấu hình cục bộ chạy bản sao Apache của XAMPP và PHP trong dự án. MySQL dùng chương trình máy chủ đã cài để tạo một tiến trình riêng. Không dùng cổng 3306, không cần dừng dịch vụ MySQL80 hoặc sửa XAMPP đang có.
+
+## Cài mới từ gói nguồn
+
+1. Chuẩn bị Windows x64, Visual C++ Redistributable x64, Node.js từ 20 kèm `npm.cmd`, MySQL Server 8.0 có `mysqld.exe` trong PATH hoặc trong `Program Files\MySQL`. Git dùng khi quản lý phiên bản. Python và Playwright chỉ dùng cho kiểm thử.
+2. Giải nén cả thư mục `BanHoi` vào nơi được phép ghi, ưu tiên đường dẫn ngắn như `D:\BanHoi`. Không đặt cả dự án trong thư mục công khai của máy chủ khác. Chỉ `public` là thư mục phục vụ web.
+3. Mở `Mo-Ban-Hoi.cmd`. Trình cài trong `bin/install.ps1` kiểm tra SHA-256 của XAMPP Portable, PHP và Composer. Composer và npm đọc hai tệp khóa. `bin/assets.mjs` xuất tài nguyên ra `public/lib`. Khi cài mới, máy cần tải được các gói này. Chưa có MySQL Server 8 hoặc Node.js thì cần chuẩn bị trước.
+4. Lần đầu mở, `bin/site.ps1` tạo cấu hình cục bộ và thư mục dữ liệu, khởi tạo tài khoản MySQL riêng, chạy lần lượt các bản SQL còn thiếu, tạo quản trị viên và đợi cả hai điểm kiểm tra HTTP trước khi mở trình duyệt. Kiểm tra [tình trạng PHP và MySQL](http://127.0.0.1:8785/health.php) và [Socket.IO](http://127.0.0.1:8786/health).
+5. Đăng nhập bằng thông tin khởi tạo trong `.local/site/QUAN-TRI.txt` rồi đổi mật khẩu tại **Cài đặt**. Tệp chỉ chứa thông tin ban đầu. Không đưa tệp lên Git, ảnh chụp hoặc gói nộp.
+
+Khi đã có ba gói tải đúng mã băm, có thể dùng `bin/install.ps1 -CacheDirectory D:\ThuMucGoi -CacheOnly` trong PowerShell. Thư mục chứa `xampp.zip`, `php.zip` và `composer.phar`. Tham số này áp dụng cho ba gói trên. Composer và npm vẫn có thể cần mạng nếu chưa có bộ nhớ đệm riêng. Không sao chép `config.json` hoặc dữ liệu MySQL từ bản cài khác để cài mới.
+
+### Phiên bản đã dùng trong phép thử
+
+XAMPP Portable 8.2.12 cung cấp Apache 2.4.58. Mô-đun PHP riêng là 8.2.36 Thread Safe x64. MySQL 8.0.45 chạy với InnoDB và `utf8mb4`. Node 24.14.1 chạy Socket.IO 4.8.4. Composer 2.11.4 tải PHPMailer 7.5.0 và firebase/php-jwt 7.3.1. Giao diện dùng Bootstrap 5.3.9, Lucide 0.548.0, Be Vietnam Pro và Baloo 2. Hình bàn, lá bài, linh vật và quân cờ dùng các tệp đồ họa của dự án trong `public/assets`.
+
+## Quản lý dịch vụ và dữ liệu
+
+Chạy các lệnh sau từ thư mục chứa `Mo-Ban-Hoi.cmd` khi cần kiểm tra thủ công. Mỗi dòng là một thao tác độc lập. Thay `site` bằng `qa` hoặc `trial` nếu cần.
+
+```powershell
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action status
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action start -Open
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action restart
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action stop
+```
+
+| Thành phần | Vai trò và cách chẩn đoán |
+| --- | --- |
+| `db` | MySQL riêng. Xem `mysql.log` và `init.log` trong thư mục hồ sơ nếu khởi tạo lỗi. |
+| `web` | Apache và PHP. Xem `apache.log`, `web.err.log` và `/health.php` khi trang không mở. |
+| `socket` | Chuyển tín hiệu. Nếu báo đang nối lại, kiểm tra `socket.err.log` và `/health` trên cổng Socket.IO. |
+| `worker` | Chuyển thông báo, ghép hạng, chạy máy, đồng hồ và xử lý mất kết nối. Xem `worker.err.log` khi máy không đi. |
+| `mail` | Xây dựng thư từ hàng đợi. Xem `mail.err.log` và thẻ gửi tin trong quản trị. |
+
+- Nếu cổng bị chiếm, kiểm tra đúng hồ sơ đã mở. Không dừng tiến trình lạ. Hai thư mục cài khác nhau chạy cùng hồ sơ sẽ đụng cổng. Có thể dùng `trial` cho một bản cài thử độc lập.
+- Nếu thiếu thư viện hoặc quá trình tải ngắt quãng, chạy lại `powershell.exe -NoProfile -File bin/install.ps1`. Nếu mã băm sai, trình cài sẽ dừng. Giữ tệp để đối chiếu với bản phát hành dự kiến.
+- Dữ liệu, thư thử, khóa, thông tin quản trị và mật khẩu chủ MySQL nằm trong `.local` ngoài thư mục phục vụ web. Tắt dịch vụ đúng hồ sơ trước khi sao lưu lạnh toàn bộ thư mục hồ sơ. Giữ bản sao riêng, bảo mật và dùng cùng phiên bản MySQL khi phục hồi. Đừng chép đè dữ liệu đang dùng. Thử phục hồi trong môi trường biệt lập trước.
+- `schema_versions` ghi tên và mã băm từng tệp SQL đã chạy. Khi nâng cấp hãy thêm tệp SQL mới theo số thứ tự và khởi động lại sau khi sao lưu. Không sửa các bản đã áp dụng. Sơ đồ giai đoạn 1 là thiết kế ban đầu, không nhập thêm SQL giai đoạn 1 vào cơ sở dữ liệu của ứng dụng.
+- `.local`, `vendor`, `node_modules`, `public/lib` và `output` không nằm trong Git. Chỉ chia sẻ ZIP tạo từ cây mã đã kiểm tra. Không nén trực tiếp thư mục đang chạy.
+
+## Quản trị, thư và mạng xã hội
+
+**Quản trị** có số liệu 14 ngày theo giờ Việt Nam, tài khoản, phân quyền, cấu hình từng trò, phòng, bình luận, báo cáo và nhật ký. Thao tác cần lý do. Quản trị viên không thể tự hạ quyền hay tự khóa. Khi quản trị viên hủy ván, kết quả đánh dấu hủy và không tính Elo. Chỉ tin nhắn bị báo cáo mới xuất hiện trong luồng xử lý báo cáo.
+
+**Thư thử** dùng `mail.mode = preview`. Mở `.local/site/thu-thu` sau khi đăng ký với email. Tệp HTML là bản xem trong trình duyệt, tệp EML là nội dung thư. Nút xác nhận mở trang cục bộ để người dùng chủ động xác nhận. Liên kết xác thực có hạn 24 giờ, khôi phục mật khẩu 30 phút, mời bạn 15 phút. Mỗi liên kết chỉ dùng một lần. Không công khai thư mục, kể cả khi chia sẻ ảnh màn hình.
+
+Trong **Cài đặt**, xác thực email trước khi bật lời mời và bản tin. Bản tin có liên kết hủy nhận. Tiến trình thư kiểm tra thứ Hai sau 8 giờ theo giờ Việt Nam và tạo tối đa một bản tin trong ngày đó khi đang chạy. Nó cũng xử lý bản tin do quản trị soạn. Dữ liệu thư chờ được mã hóa và thay bằng trạng thái xử lý sau khi hoàn tất. Thư lỗi được thử lại tối đa năm lần. Bản xem trước trên đĩa vẫn có thể chứa thông tin cá nhân.
+
+**Đăng nhập xã hội** tắt khi chưa cấu hình cả mã ứng dụng và khóa bí mật. Với một môi trường đã được phép tích hợp, đặt thông tin riêng trong `oauth.google` hoặc `oauth.facebook` của cấu hình máy chủ, khai báo đúng URL chuyển về `/oauth.php?provider=google` hoặc `/oauth.php?provider=facebook` trên tên miền tương ứng. Kiểm tra phiên bản Graph mà ứng dụng Facebook hỗ trợ. Thành viên liên kết trong Cài đặt bằng mật khẩu hiện tại. Người mới hoàn tất đăng ký và đặt mật khẩu dự phòng. Không tự gộp tài khoản theo email.
+
+Mục `community` nhận URL HTTPS của nhóm, `contact` nhận địa chỉ liên hệ nếu nhóm cung cấp. Trường để trống vẫn có luồng hỗ trợ trong trang. Chỉ sau khi có địa chỉ công khai mới dùng liên kết chia sẻ Facebook, Zalo, Messenger và X trên thiết bị hỗ trợ. Cần thử từng dịch vụ thật trước khi sử dụng. Không có tin nhắn hoặc bài đăng tự động.
+
+## Kiểm tra lại trên QA
+
+Đứng tại thư mục gốc. Điểm vào kiểm thử dùng `.local/qa` và thư thử. Không dùng hồ sơ trình diễn. Các thử nghiệm tạo tài khoản, phòng và kết quả thật trong dữ liệu QA. Bộ thử quản trị dùng thông tin khởi tạo của QA.
+
+```powershell
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName qa -Action start
+npm.cmd test
+```
+
+Bộ trên kiểm tra cú pháp, luật, phiên, giành ghế, đồng bộ, chống gửi trùng, mất mạng, email, bạn bè, quản trị và OAuth mô phỏng. Kết quả ghi dưới `output/checks`. Đợi bộ này kết thúc trước các bước sau.
+
+Để đo trình duyệt, dùng Python có Playwright, Chrome và Edge đã cài trên máy, cùng Firefox và WebKit do Playwright quản lý. Máy nghiệm thu dùng Python Playwright 1.40.0. Ở máy mới, có thể chuẩn bị môi trường riêng như sau khi được phép tải gói.
+
+```powershell
+python -m venv .local/kiem-thu
+$env:PLAYWRIGHT_BROWSERS_PATH="$PWD\.local\browsers"
+.local\kiem-thu\Scripts\python.exe -m pip install playwright==1.40.0 Markdown==3.10.2
+.local\kiem-thu\Scripts\python.exe -m playwright install firefox webkit
+```
+
+Trong các lệnh sau, dùng `python` của môi trường có Playwright. Bộ thử dùng tên kênh `chrome` và `msedge` nên cần có cả hai trình duyệt.
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH="$PWD\.local\browsers"
+foreach ($engine in 'chrome','msedge','firefox','webkit') {
+    python -X utf8 tests/layout.py $engine
+}
+python -X utf8 tests/installation.py qa
+python -X utf8 tests/multiplayer.py
+python -X utf8 tests/resilience.py
+python -X utf8 tests/full_games.py chess firefox 1280
+python -X utf8 tests/full_games.py sac webkit 412
+python -X utf8 tests/full_games.py ludo chrome 390
+python -X utf8 tests/full_games.py pho msedge 1366
+python -X utf8 tests/tables.py sac 6
+python -X utf8 tests/tables.py ludo 4
+python -X utf8 tests/tables.py pho 4
+```
+
+Các lệnh chơi đến kết quả thông qua giao diện. Dữ liệu xúc xắc và xào bài thay đổi nên số lệnh từng ván cũng đổi. Xem ảnh và JSON trong `output/playwright`. WebKit là bộ máy trình duyệt thử nghiệm. Các kích thước điện thoại được mô phỏng trên máy tính.
+
+Chạy riêng từng phép đo, tránh tác vụ nặng khác. Giữ QA không có phòng chờ công khai hoặc người dùng ngoài thử nghiệm. Sau nhiều lần chạy sát nhau, giới hạn đăng ký 30 và tạo khách 150 theo IP trong cửa sổ 10 phút có thể trả HTTP 429. Chờ hết cửa sổ, giữ nguyên giới hạn.
+
+```powershell
+python -X utf8 tests/performance.py
+npm.cmd run load -- --mixed
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName qa -Action stop
+```
+
+- `performance.py` dùng 30 lần × 6 trang × 2 cỡ màn hình. `--smoke` rút còn hai lần để chẩn đoán. Kết quả `output/performance` gồm JSON tổng hợp và từng mẫu JSONL.
+- `load.mjs` dùng 100 phiên trong 35 phòng trong 600 giây, tải ván và đọc lại từng ghế qua API. `--mixed` dùng 10 thành viên và 90 khách. Bỏ cờ để dùng toàn khách. `--smoke` là lượt kiểm tra ngắn 25 giây với 4 phòng. Xem JSON và CSV tại `output/load`.
+- Bộ đo không chạy đồng thời 100 trình duyệt đồ họa. Nó dùng 100 phiên HTTP và Socket.IO tách biệt trên cùng máy. Tốc độ tải trang được đo riêng. Xem [báo cáo kiểm thử](Bao-cao.html) để biết các số thực đo và giới hạn.
+
+### Thử lại gói bàn giao
+
+Tại thư mục đã giải nén và cài phụ thuộc, dùng hồ sơ `trial` trên máy mà cả ba cổng thử đang trống. Cần Chrome, Edge và Python có Playwright. Không dùng tài khoản cá nhân. Bộ thử đọc thư trong thư mục thử để đăng ký, xác thực email, khôi phục mật khẩu, chơi bằng mã phòng giữa hai trình duyệt, xem lịch sử và mở quản trị. Mật khẩu và liên kết xác nhận không nằm trong báo cáo kết quả.
+
+```powershell
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName trial -Action start
+python -X utf8 tests/installation.py trial
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName trial -Action restart
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName trial -Action stop
+```
+
+Không chạy hồ sơ `trial` ở hai thư mục cùng lúc. Kết quả ghi tại `output/installation/trial.json`. Lệnh `tests/installation.py` từ chối hồ sơ `site` để tránh thêm tài khoản vào bản trình diễn.
+
+### Đối chiếu và kết xuất báo cáo
+
+Để kiểm tra bộ số liệu kèm gói nộp mà không chạy lại máy chủ, dùng Python 3.11 và gói Markdown đã nêu trên. Lệnh thứ nhất đọc `docs/minh-chung`, đối chiếu CSV, JSON, JSONL rồi dựng lại bốn tệp HTML. Lệnh thứ hai kiểm tra liên kết, bố cục và kết xuất bản A4 vào `output/pdf` bằng Chrome qua Playwright.
+
+```powershell
+python -X utf8 tests/evidence.py
+python -X utf8 tests/documents.py --pdf
+```
+
+Chỉ dùng `python -X utf8 tests/evidence.py --collect` khi đã chạy đủ các bộ thử và muốn **thay bộ minh chứng** bằng dữ liệu mới trong `output`. Hãy làm trong bản sao riêng và kiểm tra thủ công bốn ảnh trước khi chia sẻ. Giữ lại bản nộp ban đầu để so sánh. Các lệnh đối chiếu cần bật kiểm tra `assert` mặc định của Python.
+
+## Triển khai có tên miền sau này
+
+Đây là hướng dẫn cho máy chủ riêng khi nhóm cho phép triển khai. Bản bàn giao chỉ phục vụ trên máy cục bộ. Không đưa XAMPP dùng để trình diễn ra Internet.
+
+1. Chuẩn bị máy chủ web với PHP tương thích mã nguồn, các phần mở rộng trong `bin/runtime.php`, MySQL 8, Node.js, Composer và npm. Chọn bản vá đang được hỗ trợ và chạy lại bộ kiểm thử trên môi trường thử nghiệm biệt lập. Tạo thư mục cấu hình riêng ngoài `public`, đặt `BANHOI_DATA` trỏ tới đó cho PHP web và cả ba tiến trình nền.
+2. Dùng `composer install --no-dev --prefer-dist --no-plugins --no-scripts --optimize-autoloader`, `npm ci --ignore-scripts` và `npm run assets`. Chỉ cấu hình máy chủ web phục vụ `public`. Chặn việc công khai cấu hình, nhật ký, thư, tệp SQL và mã máy chủ. Bật HTTPS và các tiêu đề bảo vệ tương đương `bin/local.php`.
+3. Tạo schema MySQL mới với `utf8mb4`. Tài khoản ứng dụng chỉ cần đọc, thêm, sửa và xóa trong schema. Chuẩn bị thông tin tài khoản nâng cấp riêng cho `DB_OWNER_USER` và `DB_OWNER_PASSWORD` bằng nơi giữ bí mật của hệ thống. Không cấp các biến quản trị cho dịch vụ đang chạy.
+4. Lấy `config.example.json` làm mẫu cho `BANHOI_DATA/config.json`. Đặt `db` cho schema riêng, `secret` bằng chuỗi ngẫu nhiên mạnh có ít nhất 48 ký tự, `url` và `originSocket` bằng URL HTTPS công khai không có dấu gạch chéo cuối. Đặt `relayOrigin` bằng `http://127.0.0.1:8786` để PHP gửi sự kiện tới Node tại chỗ. Khi đã có cấu hình, chạy `php bin/migrate.php` một lần từ môi trường cài đặt có tài khoản nâng cấp. Không dùng `site.ps1` để ghi đè cấu hình của máy chủ này.
+5. Đặt reverse proxy cho đường dẫn `/socket.io/` tới địa chỉ nội bộ ở trên. Chuyển tiếp WebSocket Upgrade và giữ Origin. Không chuyển tiếp công khai `/events`. Chỉ cho phép kết nối nội bộ tới MySQL và cổng trực tiếp của Node. Khởi chạy và giám sát một bản `node bin/realtime.mjs`, một `php bin/worker.php` và một `php bin/mail.php`. Bản hiện tại dùng một tiến trình Socket.IO, chưa thiết kế chia phòng qua nhiều máy chủ.
+6. Giữ `mail.mode` ở `preview` cho tới khi được duyệt gửi thư thật. Sau đó mới cấu hình SMTP với `host, port, username, password, from, encryption`, xác minh miền và thử với hộp thư được phép. Chọn `tls` hoặc `ssl` theo dịch vụ. Không giao khóa, thư mẫu có mã còn hiệu lực hay thông tin đăng nhập cho trình duyệt.
+7. Kiểm tra sao lưu và phục hồi, xác nhận thiết lập thư và OAuth, kiểm thử phân quyền, tải, trình duyệt thật, đồng hồ và kết nối lại qua tên miền. Phép đo cục bộ không bảo đảm thời gian phản hồi ở mạng Internet. Khi có lỗi nâng cấp, dùng bản sao dữ liệu tương ứng với bản mã trước đó để phục hồi trong môi trường riêng.

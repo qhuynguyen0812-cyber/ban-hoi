@@ -1,0 +1,16 @@
+{
+  "game": "ludo",
+  "browser": "chrome",
+  "version": "159.0.8154.59",
+  "width": 390,
+  "match": 272,
+  "commands": 445,
+  "actions": {
+    "roll": 122,
+    "horse": 103
+  },
+  "result": "win",
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "duration": 358.7,
+  "issues": []
+}

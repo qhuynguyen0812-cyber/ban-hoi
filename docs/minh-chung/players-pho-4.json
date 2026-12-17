@@ -1,0 +1,62 @@
+{
+  "game": "pho",
+  "size": 4,
+  "match": 281,
+  "commands": 206,
+  "actions": [
+    {
+      "roll": 18,
+      "buy": 5,
+      "build": 10,
+      "sell": 1,
+      "end": 18,
+      "bail": 1
+    },
+    {
+      "roll": 18,
+      "end": 18,
+      "buy": 5,
+      "build": 9,
+      "sell": 1
+    },
+    {
+      "roll": 18,
+      "buy": 4,
+      "build": 11,
+      "sell": 1,
+      "end": 18,
+      "bail": 1
+    },
+    {
+      "roll": 18,
+      "buy": 3,
+      "build": 6,
+      "sell": 3,
+      "end": 18,
+      "bail": 1
+    }
+  ],
+  "outcomes": [
+    "win",
+    "loss",
+    "loss",
+    "loss"
+  ],
+  "reason": "Hết 18 vòng · so tổng tài sản",
+  "versions": {
+    "chrome": "159.0.8154.59",
+    "webkit": "17.4",
+    "firefox": "119.0",
+    "msedge": "159.0.4402.55"
+  },
+  "widths": [
+    1366,
+    390,
+    820,
+    412
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 824,
+  "seconds": 105.75,
+  "issues": []
+}
