@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+namespace BanHoi;
+require __DIR__.'/../src/bootstrap.php';
+$lastMatch=$lastPair=$lastClean=$lastPresence=0;
+do {
+    $time=nowMs();
+    try{
+        Relay::send();
+        if($time-$lastMatch>=150 && class_exists(Play::class)){
+            $lastMatch=$time;
+            Play::due();
+        }
+        if($time-$lastPresence>=2000 && class_exists(Play::class)){
+            $lastPresence=$time;
+            Play::presence();
+        }
+        if($time-$lastPair>=2000){$lastPair=$time;Rooms::pairQueues();}
+        if($time-$lastClean>=30000){$lastClean=$time;Relay::clean();}
+    }catch(\Throwable $e){error_log($e->getMessage().' '.$e->getFile().'#'.$e->getLine());usleep(300000);}
+    usleep(65000);
+}while(!in_array('--once',$argv,true));

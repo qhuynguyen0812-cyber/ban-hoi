@@ -51,7 +51,7 @@ final class Mail {
         if(val('SELECT 1 FROM weekly_digest WHERE week_of=?',[$today]))return;
         tx(function()use($today){
             if(!query('INSERT IGNORE INTO weekly_digest(week_of) VALUES (?)',[$today])->rowCount())return;
-            $top=rows("SELECT u.display_name,SUM(p.elo_after-p.elo_before) AS delta FROM match_players p JOIN users u ON p.user_id=u.id JOIN matches m ON m.id=p.match_id
+            $top=rows("SELECT u.display_name,SUM(CAST(p.elo_after AS SIGNED)-CAST(p.elo_before AS SIGNED)) AS delta FROM match_players p JOIN users u ON p.user_id=u.id JOIN matches m ON m.id=p.match_id
                 WHERE m.state='finished' AND m.is_ranked AND u.status='active' AND m.ended_at>=? AND m.ended_at<? GROUP BY u.id ORDER BY delta DESC,u.id LIMIT 5",
                 [gmdate('Y-m-d H:i:s',strtotime($today)-7*86400-25200),gmdate('Y-m-d H:i:s',strtotime($today)-25200)]);
             $text="Tuần mới, hẹn nhau một ván nhé!\n";

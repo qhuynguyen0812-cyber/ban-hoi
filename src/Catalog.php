@@ -74,7 +74,7 @@ final class Catalog {
         }else{
             $start=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Ho_Chi_Minh')))->modify($period==='week'?'monday this week':'first day of this month')->setTime(0,0);
             $args[]=gmdate('Y-m-d H:i:s',$start->getTimestamp());
-            $sql="SELECT u.id,u.display_name,u.username,u.avatar_url,SUM(p.elo_after-p.elo_before) AS points,COUNT(*) AS games FROM match_players p
+            $sql="SELECT u.id,u.display_name,u.username,u.avatar_url,SUM(CAST(p.elo_after AS SIGNED)-CAST(p.elo_before AS SIGNED)) AS points,COUNT(*) AS games FROM match_players p
                 JOIN users u ON u.id=p.user_id JOIN matches m ON m.id=p.match_id JOIN games g ON g.id=m.game_id WHERE m.state='finished' AND m.is_ranked=1 AND u.status='active' AND m.ended_at>=?";
         }
         if($game!==''){$args[]=$game; $sql.=' AND g.slug=?';}
@@ -102,7 +102,7 @@ final class Catalog {
         $sql=" FROM match_players p JOIN matches m ON p.match_id=m.id JOIN games g ON m.game_id=g.id JOIN rooms r ON m.room_id=r.id WHERE m.state<>'live' AND p.user_id=?";
         if(!empty($a['game'])){$sql.=' AND g.slug=?';$args[]=field($a,'game',1,40);}
         $total=val('SELECT COUNT(*)'.$sql,$args);
-        $items=rows('SELECT m.id,g.name,g.slug,r.name AS room,m.started_at,m.ended_at,m.is_ranked,p.outcome,p.elo_after-p.elo_before AS delta,m.version'.$sql.' ORDER BY m.ended_at DESC,m.id DESC LIMIT ? OFFSET ?',[...$args,$size,$skip]);
+        $items=rows('SELECT m.id,g.name,g.slug,r.name AS room,m.started_at,m.ended_at,m.is_ranked,p.outcome,CAST(p.elo_after AS SIGNED)-CAST(p.elo_before AS SIGNED) AS delta,m.version'.$sql.' ORDER BY m.ended_at DESC,m.id DESC LIMIT ? OFFSET ?',[...$args,$size,$skip]);
         return compact('items','total','page','size');
     }
 }
