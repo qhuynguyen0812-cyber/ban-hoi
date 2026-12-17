@@ -53,9 +53,11 @@ def collect():
     fixed=OUT/'load/full-2026-12-17T02-57-49-039Z/report.json'
     if first.is_file() and fixed.is_file():
         records=[]
-        for source in [first,fixed]:
+        earlier=sorted(p/'report.json' for p in (OUT/'load').glob('full-*') if fixed.parent<p<load and (p/'report.json').is_file())
+        for source in [first,fixed,*earlier]:
             d=json.loads(source.read_text('utf-8'))
-            records.append({k:d[k] for k in ('started','stopped','durationMs','minimum','seats','ok')}|{'play':d['metrics'].get('play'),'failed':bool(d['errors'])})
+            records.append({k:d[k] for k in ('started','stopped','durationMs','minimum','seats','ok')}|{
+                'members':d.get('members',0),'play':d['metrics'].get('play'),'failed':bool(d['errors'])})
         (ART/'lan-truoc.json').write_text(json.dumps(records,indent=2)+'\n','utf-8')
 
 def fmt(v,d=0):
@@ -179,7 +181,11 @@ def render():
     earlier=''
     if (ART/'lan-truoc.json').is_file():
         prev=read('lan-truoc.json')
-        earlier='<details><summary>Đợt thử ban đầu gặp lỗi gì?</summary><p>Đợt đầu dừng sau '+fmt(prev[0]['durationMs']/1000,1)+' giây do thiếu luồng xử lý HTTP. Sau khi tăng Apache từ 140 lên 256 luồng, điều chỉnh KeepAlive, đặt MySQL ở 280 kết nối và tái sử dụng kết nối PHP, lượt đo toàn khách chạy đủ 10 phút với p95 '+fmt(prev[1]['play']['p95'],2)+' ms. Kết quả trên là lần đo hỗn hợp trên bản bàn giao.</p><p>'+link('lan-truoc.json','Hai mốc trước khi đo hỗn hợp')+'</p></details>'
+        comparison=table(['Lần đo','Số thành viên','Giây','Số lệnh','p95 (ms)','Dưới 500 ms','Kết quả'],[
+            [i+1,d.get('members',0),fmt(d['durationMs']/1000,1),fmt(d['play']['n']),fmt(d['play']['p95'],2),
+             pct(d['play']['under500'],d['play']['n']),'Đạt' if d['ok'] else 'Dừng sớm']
+             for i,d in enumerate([*prev,{'play':M['play'],'members':L['members'],'durationMs':L['durationMs'],'ok':L['ok']}]) if d['play']])
+        earlier='<details><summary>Đợt thử ban đầu gặp lỗi gì?</summary><p>Đợt đầu dừng sau '+fmt(prev[0]['durationMs']/1000,1)+' giây do thiếu luồng xử lý HTTP. Sau khi tăng Apache từ 140 lên 256 luồng, điều chỉnh KeepAlive, đặt MySQL ở 280 kết nối và tái sử dụng kết nối PHP, lượt đo toàn khách chạy đủ 10 phút với p95 '+fmt(prev[1]['play']['p95'],2)+' ms. Kết quả trên là lần đo hỗn hợp trên bản bàn giao.</p><div class="screen">'+comparison+'<p>Mỗi lần có 100 phiên. Các ghế còn lại là khách. Hàng cuối là lần đo đang hiển thị trên trang.</p></div><p>'+link('lan-truoc.json','Dữ liệu tóm tắt những lần đo trước')+'</p></details>'
     when=datetime.fromisoformat(L['started'].replace('Z','+00:00')).astimezone(timezone(timedelta(hours=7))).strftime('%d/%m/%Y')
     duration=fmt(L['durationMs']/1000,3)
     m=M['play']

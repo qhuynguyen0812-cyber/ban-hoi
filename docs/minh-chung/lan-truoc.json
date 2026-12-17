@@ -6,6 +6,7 @@
     "minimum": 100,
     "seats": 100,
     "ok": false,
+    "members": 0,
     "play": {
       "n": 2659,
       "p50": 47,
@@ -23,6 +24,7 @@
     "minimum": 100,
     "seats": 100,
     "ok": true,
+    "members": 0,
     "play": {
       "n": 10466,
       "p50": 24.93,
@@ -30,6 +32,24 @@
       "p99": 141.94,
       "max": 748.55,
       "under500": 10463
+    },
+    "failed": false
+  },
+  {
+    "started": "2026-12-17T04:27:34.692Z",
+    "stopped": "2026-12-17T04:37:34.734Z",
+    "durationMs": 600042,
+    "minimum": 100,
+    "seats": 100,
+    "ok": true,
+    "members": 10,
+    "play": {
+      "n": 10476,
+      "p50": 32.17,
+      "p95": 72.76,
+      "p99": 99.68,
+      "max": 173.22,
+      "under500": 10476
     },
     "failed": false
   }

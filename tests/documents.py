@@ -73,7 +73,7 @@ def print_report(page):
         const earlier=one('#tai details')
         if(earlier){
             earlier.open=true
-            earlier.querySelector('p:last-child').remove()
+            earlier.querySelector(':scope > p:last-child')?.remove()
         }
         one('#tep h2').textContent='Giới hạn của lần kiểm thử'
         document.querySelectorAll('a').forEach(a=>a.removeAttribute('href'))

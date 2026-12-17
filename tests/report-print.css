@@ -1,5 +1,5 @@
 @page{size:A4;margin:13mm 14mm 18mm}
-html,body{background:#fff}
+:root,html,body{background:#fff}
 body{font-size:9.8pt;line-height:1.4;color:#183f33}
 main{max-width:182mm}
 .first,#tai,#trang,#kiemtra{break-before:page}

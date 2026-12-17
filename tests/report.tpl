@@ -1,7 +1,7 @@
 <div class="hero">
   <span class="eyebrow">Bàn Hội · Nhóm 5 · $when</span>
   <h1>Bốn trò chơi.<br><b>100 người, 35 bàn.</b></h1>
-  <p>Trong 10 phút thử tải, 100 phiên mô phỏng cùng chơi ở 35 phòng. Trong các lượt thử trên trình duyệt, cả bốn trò đều đi từ lúc vào bàn đến hết ván.</p>
+  <p>100 phiên mô phỏng cùng chơi trong 10 phút. Qua trình duyệt, cả bốn trò đều đã được thử từ lúc vào bàn đến hết ván.</p>
   <div class="quick"><a class="button" href="#tai">Xem số đo ↓</a><a href="#ban">Ảnh bàn chơi</a><a href="#tep">Dữ liệu gốc</a></div>
   <img src="../public/assets/hero.svg" alt="Gấu trúc đỏ bên bàn cờ">
 </div>
@@ -15,7 +15,7 @@
 <section id="tai">
 <span class="part">01 · Tải đồng thời</span>
 <h2>$loadtitle</h2>
-<p>10 tài khoản thành viên và 90 khách cùng chơi trong $duration giây. Cả $samples lần lấy mẫu đều đủ 100 kết nối. Chương trình chủ động thay $renew kết nối. Không ghi nhận lỗi trong lần đo này.</p>
+<p>10 thành viên và 90 khách cùng chơi trong $duration giây. Cả $samples lần lấy mẫu đều đủ 100 kết nối. Chương trình chủ động thay $renew kết nối và không ghi nhận lỗi trong lần đo này.</p>
 <figure class="chart" tabindex="0">
 <figcaption><b>Thời gian p95 (ms) trong 10 phút</b><span class="legend"><span>PHP xác nhận</span><span>Đọc lại trạng thái</span></span></figcaption>
 $chart
