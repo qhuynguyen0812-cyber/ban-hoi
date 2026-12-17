@@ -1,0 +1,433 @@
+import {$,$$,h,icon,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,theme,refresh,sound,now,setMain,error} from './ui.js'
+import {header,livebar,home,stats,leaders,cards,roomList,catalogPage,playOptions,enterRoom,arrangeRoom,rulesField,rulesData,pinOption,guide,suggest} from './browse.js'
+import {authPage,settings,editPage,profile,historyPage,friendsPage,inbox,share,commentBox,detail,reportForm,tokenPage} from './account.js'
+import {tableMarkup,redrawTable,loadChat,sendChat,inviteDialog,ruleDialog,playersDialog,finalBox,replayPage,dmPage} from './room.js'
+import {ticks,boardOps,boardClick} from './boards.js'
+import {dashboard,manage,adminSubmit} from './admin.js'
+let navigation=0,tableSeq=0,replayTimer=null,socketTimer=null,pulseTime=0,homeTimer=0,searchTimer=0,latestResult=0,queuedBefore=false,bootSeq=0,connectedOnce=false,authContinuation=null
+const titles={games:'Trò chơi',ranking:'Bảng xếp hạng',rooms:'Tìm phòng',history:'Lịch sử',friends:'Bạn bè',profile:'Hồ sơ',settings:'Cài đặt',search:'Tìm kiếm',admin:'Quản trị',room:'Phòng chơi',inbox:'Thông báo',replay:'Xem lại',result:'Kết quả',guide:'Hướng dẫn',terms:'Điều khoản',contact:'Liên hệ',dm:'Tin nhắn',invite:'Lời mời'}
+const is=(key)=>key===(route()[0]||'home')
+function go(path){
+ if(location.hash===path)navigate()
+ else location.hash=path
+}
+function dialogForAuth(name,continuation=null){
+ authContinuation=continuation
+ authPage(name)
+}
+function requireMember(f){
+ if(member())return f()
+ dialogForAuth('login',f)
+}
+async function ensureUser(name=''){
+ if(!state.user){await post('guest',{name});await bootstrap(false)}
+}
+function syncBadge(){
+ const on=state.live
+ $$('.connection').forEach(e=>{e.classList.toggle('ok',on);e.innerHTML=icon(on?'wifi':'wifi-off',16)+(on?' Trực tiếp':' Đang nối lại')})
+}
+function wire(t){
+ clearTimeout(socketTimer)
+ state.socket?.removeAllListeners().disconnect()
+ state.live=false
+ if(!window.io)return
+ const socket=state.socket=window.io(t.origin,{auth:{ticket:t.ticket},transports:['websocket'],forceNew:true,reconnectionDelay:750,reconnectionDelayMax:4000})
+ socket.on('connect',()=>{
+  state.live=true;syncBadge()
+  if(connectedOnce){pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})}
+  connectedOnce=true
+ })
+ const renew=async()=>{
+   if(socket!==state.socket)return
+   try{wire(await get('ticket'))}catch{socketTimer=setTimeout(renew,4000)}
+ }
+ socket.on('connect_error',e=>{if(!socket.active){clearTimeout(socketTimer);socketTimer=setTimeout(renew,1500)}})
+ socket.on('disconnect',reason=>{
+  state.live=false;syncBadge()
+  if(reason==='io server disconnect'){clearTimeout(socketTimer);socketTimer=setTimeout(renew,500)}
+ })
+ socket.on('match',e=>{
+   if(is('room')&&+route()[1]===e.id){
+    if(e.finished)finished(e.match).catch(error)
+    else syncTable().catch(error)
+   }else if(e.finished)pulse().catch(()=>{})
+ })
+ socket.on('table',e=>{
+   if(is('room')&&+route()[1]===e.id)syncTable().catch(()=>{})
+   else if(state.room?.id===e.id)pulse().catch(()=>{})
+ })
+ socket.on('queue',e=>{pulse().catch(()=>{});if(e.id)go('#room/'+e.id)})
+ socket.on('lobby',()=>{clearTimeout(homeTimer);homeTimer=setTimeout(()=>updateLists().catch(()=>{}),500)})
+ socket.on('chat',e=>{if(+$('#chat')?.dataset.room===e.id)loadChat().catch(()=>{})})
+ socket.on('dm',e=>{if([e.from,e.to].includes(+$('#chat')?.dataset.user)){loadChat().catch(()=>{});if(e.from!==state.user.id)sound('chat')}})
+ socket.on('social',()=>{if(is('friends'))navigate(false)})
+ for(const event of ['broadcast','inbox'])socket.on(event,()=>{pulse().catch(()=>{});if(is('inbox'))navigate(false)})
+ socket.on('account',async()=>{try{const b=await get('boot');if(!b.user && state.user)expired()}catch{}})
+ socketTimer=setTimeout(renew,13*60*1000)
+}
+async function bootstrap(draw=true,renew=true){
+ const id=++bootSeq
+ let o=await get('boot')
+ state.csrf=o.csrf
+ if(o.canRefresh&&renew){
+   try{await refresh();o=await get('boot')}catch{}
+ }
+ if(id!==bootSeq)return
+ const was=state.user?.id
+ if(was!==o.user?.id){queuedBefore=false;latestResult=0}
+ const {socket,...data}=o
+ Object.assign(state,data)
+ theme(state.user?.theme||localStorage.getItem('banhoi-theme'))
+ if(!state.socket||was!==state.user?.id||state.socketIdentity!==state.user?.id){
+   state.socketIdentity=state.user?.id;wire(socket)
+ }
+ header()
+ if(draw)await navigate()
+}
+function expired(){
+ if(!state.user)return
+ ++navigation;++tableSeq;clearTimeout(socketTimer);clearTimeout(replayTimer)
+ state.user=null;state.room=null;state.queued=null;state.table=null;state.unread=0
+ state.socket?.removeAllListeners().disconnect();state.socket=null
+ close();header()
+ setMain(empty('Phiên đã kết thúc','Đăng nhập lại để tiếp tục.','user',action('login','Đăng nhập','log-in','primary')))
+}
+window.addEventListener('expired',expired)
+async function pulse(){
+ if(!state.user)return
+ const uid=state.user.id
+ const data=await get('pulse')
+ if(state.user?.id!==uid)return
+ const wasQueued=!!state.queued
+ Object.assign(state,data)
+ livebar();pulseTime=now()
+ if(wasQueued&&!state.queued&&!state.room)toast('Đã kết thúc tìm trận. Bạn có thể ghép lại.')
+ if(state.room?.mode==='ranked' && state.room.state==='playing' && !is('room') && (wasQueued||!queuedBefore)){
+   toast('Đã tìm được đối thủ!');go('#room/'+state.room.id)
+ }
+ queuedBefore=true
+}
+async function updateLists(){
+ if(!is('home')&&!is('rooms')&&!is('games'))return
+ const current=location.hash
+ const games=await get('games')
+ if(current!==location.hash)return
+ state.games=games
+ if(!is('home')){if(!$('#modal').open&&!$('.filters:focus-within'))await navigate(false);return}
+ const [info,slug]=[await get('home'),$('#home-filter .selected')?.dataset.game||'']
+ if(current!==location.hash||!$('#stats'))return
+ $('#stats').innerHTML=stats(info.stats);$('#home-games').innerHTML=cards(games);$('#home-rank').innerHTML=leaders(info.leaders)
+ await filterHome(slug,info.rooms)
+}
+async function filterHome(slug,initial=null){
+ $$('#home-filter button').forEach(b=>b.classList.toggle('selected',b.dataset.game===slug))
+ const rooms=!slug&&initial?initial:(await get('rooms',{game:slug,state:'waiting'})).items.slice(0,5)
+ if($('#home-rooms')&&$('#home-filter .selected')?.dataset.game===slug)$('#home-rooms').innerHTML=roomList(rooms,true)
+}
+async function syncTable(){
+ if(!is('room')||!$('#board-zone')||!state.user)return
+ const id=Number(route()[1]),seq=++tableSeq
+ if(state.closing===id)return
+ try{
+  const r=await get('room',{id})
+  if(seq!==tableSeq||!is('room')||+route()[1]!==id||state.closing===id)return
+  const last=state.table?.match?.id
+  redrawTable(r)
+  if(last && !r.match && r.last?.id===last)await finished(last,true)
+ }catch(e){
+   if(state.closing===id||!is('room')||+route()[1]!==id||seq!==tableSeq)return
+   if((e.status===403||e.status===404)&&seq===tableSeq && is('room')&&+route()[1]===id){
+    const last=state.table?.match?.id
+    await pulse()
+    if(last)try{const o=await get('summary',{id:last});if(o.people.some(p=>p.user_id===state.user.id)){if(is('room')&&+route()[1]===id)go('#result/'+last);return}}catch{}
+    if(is('room')&&+route()[1]===id){go('#rooms');toast('Bạn đã rời bàn hoặc phòng đã đóng.')}
+   }else if(e.status!==409)throw e
+ }
+}
+async function finished(id,noRefresh=false){
+ if(latestResult===id || !is('room') || !state.table)return
+ const room=state.table.id
+ if(state.table.match && state.table.match.id!==id)return
+ latestResult=id;state.autoplay=false
+ let o
+ try{[o]=await Promise.all([get('summary',{id}),pulse()])}
+ catch(e){latestResult=0;throw e}
+ if(!is('room')||+route()[1]!==room)return
+ if(o.is_ranked||o.state==='void'){close();go('#result/'+id);return}
+ if(!noRefresh)await syncTable()
+ if(!is('room')||+route()[1]!==room||(state.table?.match&&state.table.match.id!==id))return
+ sound('finish');modal('Kết quả',finalBox(o))
+}
+async function afterMove(res){
+ if(res?.finished)return finished(res.match)
+ return syncTable()
+}
+async function navigate(reset=true){
+ const token=++navigation
+ const [name='home',id,inv]=route(),page=name||'home'
+ if(page!=='replay'||reset){state.autoplay=false;clearTimeout(replayTimer)}
+ if(reset && $('#modal').open)close()
+ if(reset)header()
+ if(page!=='room'||Number(id)!==state.table?.id)state.table=null
+ if(['dm','room','profile','replay','result'].includes(page)&&id&&!/^[1-9]\d{0,15}$/.test(id)){
+   setMain(empty('Đường dẫn không hợp lệ','','map',link('#home','Về trang chủ')));return
+ }
+ const privatePages=['friends','history','inbox','dm','profile','settings','admin','room','replay']
+ if(!state.user&&privatePages.includes(page)&&!(page==='profile'&&id)){
+   setMain(empty('Đăng nhập để tiếp tục','Bạn có thể đăng nhập hoặc đăng ký thành viên.','user-round',action('login','Đăng nhập','log-in','primary')+action('register','Đăng ký')));return
+ }
+ if((['friends','dm'].includes(page)&&!member())||(page==='admin'&&!admin())){
+   setMain(empty('Bạn chưa có quyền truy cập','Tính năng này yêu cầu tài khoản phù hợp.','lock-keyhole',link('#home','Về trang chủ')));return
+ }
+ const started=location.hash
+ try{
+  let html
+  switch(page){
+    case 'home':html=home(await get('home'));break
+    case 'rooms':case 'games':case 'search':case 'ranking':html=await catalogPage(page);break
+    case 'game':html=await detail(id);break
+    case 'room':{
+     const r=await get('room',{id})
+     if(token!==navigation)return
+     html=tableMarkup(r)
+     pulse().catch(()=>{})
+     break
+    }
+    case 'profile':html=await profile(id);break
+    case 'history':html=await historyPage();break
+    case 'friends':html=await friendsPage();break
+    case 'inbox':html=await inbox();break
+    case 'dm':html=await dmPage(id);break
+    case 'settings':html=settings();break
+    case 'replay':html=await replayPage(id,params().seq||0);break
+    case 'result':html=`<div class="panel narrow">${finalBox(await get('summary',{id}),true)}</div>`;break
+    case 'invite':html=!/^\d{6}$/.test(id)||!/^[\w-]{43}$/.test(inv)?empty('Liên kết mời không hợp lệ','Hãy xin chủ phòng một liên kết mới.','mail',link('#rooms','Tìm phòng')):empty('Lời mời vào phòng #'+id,'Liên kết có hiệu lực trong 15 phút.','mail',action('open-invite','Nhận lời mời','door-open','primary'));break
+    case 'verify':case 'reset':case 'unsubscribe':html=tokenPage(page,id);break
+    case 'admin':html=await dashboard();break
+    case 'guide':case 'terms':case 'contact':html=guide(page);break
+    default:html=empty('Không tìm thấy trang','','map',link('#home','Về trang chủ'))
+  }
+  if(token!==navigation||started!==location.hash)return
+  setMain(html,page==='game'?game(id)?.name:titles[page])
+  if(reset)scrollTo(0,0)
+  livebar();ticks()
+  if($('#chat'))loadChat().catch(error)
+  if(page==='invite'&&/^\d{6}$/.test(id)&&/^[\w-]{43}$/.test(inv))enterRoom(id,'invite',false,inv)
+  if(page==='replay'&&state.autoplay){
+   if(state.replay.seq>=state.replay.version)state.autoplay=false
+   else replayTimer=setTimeout(()=>seek(state.replay.seq+1,true),1050)
+  }
+ }catch(e){
+  if(token!==navigation)return
+  if(page==='room'&&(e.status===403||e.status===404))pulse().catch(()=>{})
+  setMain(empty('Chưa mở được trang',e.message,'circle-alert',action('retry','Thử lại','refresh-cw','primary')+link('#home','Trang chủ')))
+ }
+}
+function seek(seq,auto=false){
+ clearTimeout(replayTimer)
+ state.autoplay=auto && seq<state.replay.version
+ history.replaceState(null,'',url('replay/'+state.replay.id,{seq}))
+ navigate(false)
+}
+async function runAction(b){
+ const d=b.dataset,op=d.action
+ if(boardOps.includes(op))return boardClick(op,d,afterMove)
+ const r=state.table
+ switch(op){
+ case 'retry':return bootstrap()
+ case 'dismiss':close();authContinuation=null;break
+ case 'login':case 'register':case 'guest':case 'forgot':{
+   const enter=$('[data-form="join"]')
+   if(enter && op==='login'){
+     const data=formData(enter)
+     authContinuation=()=>enterRoom(/^[0-9]{6}$/.test(data.code)?data.code:'',data.pin!==undefined?'ask':'public',!!data.watch,data.token)
+   }
+   return authPage(op)
+ }
+ case 'logout':
+   if(state.room && state.room.state==='playing' && !(await confirmBox('Đăng xuất?', 'Bạn đang trong ván. Sau thời gian chờ, ván hạng sẽ tính thua hoặc máy sẽ chơi thay.','Đăng xuất')))return
+   await post('logout');close();await bootstrap(false,false);go('#home');break
+ case 'account':{
+   const menu=$('#account-list');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break
+ }
+ case 'create':return requireMember(()=>arrangeRoom(null,d.game))
+ case 'code':return enterRoom()
+ case 'enter-room':return enterRoom(d.code,d.access,d.watch==='1')
+ case 'open-invite':return enterRoom(route()[1],'invite',false,route()[2])
+ case 'play-options':return playOptions(d.game,d.mode)
+ case 'home-filter':return filterHome(d.game)
+ case 'copy':return copy(d.url)
+ case 'cancel':await post('cancel');state.queued=null;close();await pulse();toast('Đã hủy tìm trận');break
+ case 'room-edit':return arrangeRoom(r)
+ case 'invite':return inviteDialog()
+ case 'invite-link':return share((await post('invite',{id:r.id})).url)
+ case 'invite-user':await post('invite',{id:r.id,user:d.user});b.textContent='Đã mời';b.dataset.sent='1';break
+ case 'rules':return ruleDialog(r.slug)
+ case 'players':return playersDialog()
+ case 'kick':case 'close-room':case 'leave':{
+   const title=op==='kick'?'Mời ghế '+d.seat+' ra khỏi phòng?':op==='close-room'?'Đóng phòng?':'Rời phòng?'
+   if(!(await confirmBox(title,op==='close-room'?'Mọi người sẽ rời bàn.':'Bạn có thể tiếp tục chơi ở một phòng khác.','Xác nhận',true)))return
+   if(op==='kick'){await post(op,{id:r.id,seat:d.seat});return syncTable()}
+   state.closing=r.id;tableSeq++
+   try{
+     await post(op==='close-room'?'close':op,{id:r.id})
+     state.room=null;state.table=null;go('#rooms')
+   }finally{state.closing=null}
+   break
+ }
+ case 'bot':case 'ready':case 'start':{
+   const mine=r.seats.find(x=>x.user_id===state.user.id)
+   await post(op,{id:r.id,ready:!mine?.ready});return syncTable()
+ }
+ case 'react':return sendChat(d.text)
+ case 'older':return loadChat(d.id)
+ case 'load-chat':return loadChat()
+ case 'to-chat':case 'to-board':{
+   const target=$(op==='to-chat'?'#chat':'#board-zone')
+   if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}
+   break
+ }
+ case 'seek':return seek(+d.seq)
+ case 'auto-replay':return seek(state.replay.seq>=state.replay.version?0:state.replay.seq,!state.autoplay)
+ case 'sound':{
+   const u=state.user
+   state.user=await post('preferences',{theme:u.theme,sound_on:!u.sound_on,web_on:!!u.web_on,email_invites:!!u.email_invites,newsletter:!!u.newsletter})
+   sound();b.innerHTML=icon(state.user.sound_on?'volume-2':'volume-x');b.title=state.user.sound_on?'Tắt âm thanh':'Bật âm thanh';b.setAttribute('aria-label',b.title);break
+ }
+ case 'edit-profile':case 'change-email':case 'change-pass':case 'delete-account':return editPage(op)
+ case 'resend':await post('email.resend');toast('Đã đưa thư xác nhận vào hàng đợi.');break
+ case 'friend':return requireMember(async()=>{
+    if(['block','remove'].includes(d.op)&& !(await confirmBox('Xác nhận',d.op==='block'?'Chặn sẽ hủy quan hệ bạn bè, lời mời và tin nhắn mới.':'Gỡ kết nối hoặc lời mời này?','Đồng ý',true)))return
+    await post('friend',{do:d.op,user:d.user});await navigate(false);toast('Đã cập nhật danh sách bạn bè.')
+ })
+ case 'report':if(!state.user)return dialogForAuth('login',()=>reportForm(d));return reportForm(d)
+ case 'like':return requireMember(async()=>{await post('like',{id:d.id,value:!!+d.value});await navigate(false)})
+ case 'review':case 'edit-comment':case 'reply':case 'edit-mine':return requireMember(async()=>{
+    const slug=route()[1]
+    const data=op==='edit-mine'?(await get('comments',{game:slug})).mine:op==='edit-comment'?state.comments.find(c=>c.id===+d.id):op==='reply'?{parent:d.id}:{}
+    commentBox({...data,parent:data?.parent_id||data?.parent},slug)
+ })
+ case 'delete-comment':if(await confirmBox('Xóa bình luận?','Bình luận đã xóa sẽ biến mất khỏi trang trò chơi.','Xóa',true)){await post('comment',{do:'delete',id:d.id});await navigate(false)}break
+ case 'read':await post('read',{id:d.id});await pulse();if(d.link?.startsWith('#'))go(d.link);else await navigate(false);break
+ case 'read-all':await post('read');await pulse();await navigate(false);break
+ case 'share':return share(d.url)
+ case 'native-share':return navigator.share({title:'Bàn Hội',url:d.url})
+ case 'manage':case 'compose':return manage({...d,label:b.textContent.trim()})
+ case 'support':modal('Gửi phản hồi',`<form class="stack" data-form="support">${area('body','Mô tả vấn đề','',490)}${submit('Gửi phản hồi','send')}</form>`);break
+ }
+}
+async function submitForm(f){
+ const a=formData(f),op=f.dataset.form
+ if(a.repeat!==undefined && a.repeat!==a.password)throw Error('Hai mật khẩu chưa khớp.')
+ if(a.password && new TextEncoder().encode(a.password).length>72)throw Error('Mật khẩu vượt quá 72 byte.')
+ switch(op){
+ case 'search':$('#suggest').hidden=true;go(url('search',a));break
+ case 'filters':go(url(f.dataset.path,a));break
+ case 'register':case 'login':case 'guest':{
+   await post(op,a)
+   const next=authContinuation;authContinuation=null;close()
+   await bootstrap(false)
+   if(next && member()){await next();return}
+   await navigate(false);toast(op==='register'?'Đã tạo tài khoản.':'Xin chào '+state.user.display_name+'!')
+   break
+ }
+ case 'forgot':await post(op,a);modal('Kiểm tra email','<p>Nếu email đã được xác thực, bạn sẽ nhận liên kết đặt lại mật khẩu trong ít phút. Ở bản thử, thư nằm trong thư mục thư thử trên máy.</p>');break
+ case 'reset':case 'verify':case 'unsubscribe':
+   await post(op,a);history.replaceState(null,'','#home');await bootstrap();toast(op==='verify'?'Đã xác thực email.':op==='unsubscribe'?'Đã ngừng nhận bản tin.':'Mật khẩu đã được thay đổi.');if(op==='reset')authPage('login');break
+ case 'join':{
+   await ensureUser(a.name);const r=await post(a.watch?'watch':'join',a);close();await pulse();go('#room/'+r.id);break
+ }
+ case 'play-options':{
+   if(a.mode==='ranked'&&!member())return dialogForAuth('login',()=>playOptions(a.game,'ranked'))
+   await ensureUser(a.name)
+   const r=await post(a.mode==='ranked'?'ranked':'quick',{game:a.game,capacity:+a.capacity,solo:a.mode==='solo'})
+   close();await pulse();if(r.id)go('#room/'+r.id);break
+ }
+ case 'room-options':{
+   const room=await post(f.dataset.id?'settings':'create',{...a,id:f.dataset.id,seconds:+a.seconds,capacity:+a.capacity,spectators:!!a.spectators,rules:rulesData(f)})
+   close();await pulse();if(f.dataset.id)await syncTable();else go('#room/'+room.id);break
+ }
+ case 'message':return sendChat(a.body)
+ case 'profile.save':case 'preferences':{
+   if(op==='preferences')for(const key of ['web_on','sound_on','newsletter','email_invites'])a[key]=!!a[key]
+   state.user=await post(op,a);close();theme(state.user.theme);localStorage.setItem('banhoi-theme',state.user.theme);header();await navigate(false);toast('Đã lưu thay đổi.');break
+ }
+ case 'email.change':case 'password.change':
+   await post(op,a);close();toast(op==='email.change'?'Kiểm tra thư xác nhận ở email mới.':'Đã đổi mật khẩu và thu hồi các phiên khác.');break
+ case 'account.delete':await post(op,a);close();await bootstrap(false,false);go('#home');toast('Đã xóa tài khoản.');break
+ case 'comment':await post('comment',a);close();state.games=await get('games');await navigate(false);toast('Đã cập nhật bình luận.');break
+ case 'report':await post('report',{...a,reason:a.kind+' · '+a.reason});close();toast('Đã chuyển báo cáo đến quản trị viên.');break
+ case 'support':{const {id}=await post('support',a);close();toast('Đã gửi phản hồi #'+id+' tới quản trị viên.');break}
+ case 'admin':await adminSubmit(f);state.games=await get('games');await navigate(false);break
+ }
+}
+document.addEventListener('click',async ev=>{
+ const btn=ev.target.closest('[data-action]')
+ if(ev.target===$('#modal')){
+   const m=ev.target.getBoundingClientRect()
+   if(ev.clientX<m.left||ev.clientX>m.right||ev.clientY<m.top||ev.clientY>m.bottom){close();authContinuation=null}
+ }
+ const menu=$('#account-list')
+ if(menu && !ev.target.closest('.account-menu .profile-toggle')){menu.hidden=true;$('.profile-toggle')?.setAttribute('aria-expanded','false')}
+ if($('#suggest')&&!ev.target.closest('#searchbox'))$('#suggest').hidden=true
+ const a=ev.target.closest('a[href^="#"]')
+ if(a && a.id!=='skip'){
+   if($('#modal').open)close()
+   if(a.hash===location.hash){ev.preventDefault();navigate()}
+ }
+ if(!btn || btn.disabled || btn.dataset.busy)return
+ btn.dataset.busy='1'
+ try{await runAction(btn)}catch(e){error(e)}finally{delete btn.dataset.busy;if(btn.dataset.sent)btn.disabled=true}
+})
+document.addEventListener('submit',async e=>{
+ const f=e.target
+ if(!f.dataset.form)return
+ e.preventDefault()
+ if(f.dataset.busy)return
+ f.dataset.busy='1'
+ const btn=$('button[type="submit"]',f)||$('button:not([type])',f)
+ if(btn)btn.disabled=true
+ try{await submitForm(f)}catch(err){error(err)}finally{delete f.dataset.busy;if(btn)btn.disabled=false}
+})
+document.addEventListener('change',e=>{
+ const el=e.target
+ if(el.name==='game'&&el.closest('dialog')){
+  const g=game(el.value)
+  if(!g)return
+  const current=+$('#capacity select')?.value
+  $('#capacity').innerHTML=select('capacity','Số người cả bàn',numbers(g.max_players),Math.min(current||2,g.max_players))
+  if($('#rule-option'))$('#rule-option').innerHTML=rulesField(g)
+ }
+ if(el.name==='access')pinOption()
+ if(el.id==='time-control')seek(+el.value)
+})
+document.addEventListener('input',e=>{if(e.target.closest('#searchbox'))suggest(e.target)})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if($('#suggest'))$('#suggest').hidden=true
+  if($('#account-list'))$('#account-list').hidden=true
+  authContinuation=null
+ }
+ if(!$('#modal').open && is('replay') && state.replay && !e.target.closest('input,textarea,select') && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();seek(Math.max(0,Math.min(state.replay.version,state.replay.seq+(e.key==='ArrowLeft'?-1:1))))
+ }
+})
+$('#skip').onclick=e=>{e.preventDefault();$('#main').focus()}
+window.addEventListener('hashchange',()=>navigate())
+window.addEventListener('online',()=>{pulse().catch(()=>{});syncTable().catch(()=>{})})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})}})
+let pulsing=false
+setInterval(async()=>{
+ if(!state.user || pulsing)return
+ pulsing=true
+ try{await pulse();if(is('room'))await syncTable();if(!state.live)await loadChat()}catch{}finally{pulsing=false}
+},6500)
+setInterval(()=>{if(!document.hidden&&is('home'))updateLists().catch(()=>{})},20000)
+setInterval(ticks,250)
+const q=new URLSearchParams(location.search)
+if(!location.hash){
+ if(q.has('room'))history.replaceState(null,'',url('rooms',{q:q.get('room')}))
+ if(q.has('result')||q.has('profile')){const key=q.has('result')?'result':'profile';history.replaceState(null,'','#'+key+'/'+encodeURIComponent(q.get(key)))}
+}
+if(q.has('oauth_error')){history.replaceState(null,'','#home');toast('Đăng nhập mạng xã hội chưa thành công.',true)}
+bootstrap().catch(e=>setMain(empty('Chưa kết nối được Bàn Hội',e.message,'wifi-off',action('retry','Thử lại','refresh-cw','primary'))))

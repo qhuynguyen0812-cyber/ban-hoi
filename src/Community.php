@@ -153,10 +153,14 @@ final class Community {
     public static function action(string $op,array $a,array $u): array {
         $uid=$u['id'];
         if(!in_array($op,['message','read','report'],true))guardMember($u);
-        limit('community-'.$op,(string)$uid,match($op){'message'=>35,'report'=>6,default=>30},60);
+        limit('community-'.$op,(string)$uid,match($op){'message'=>35,'report'=>6,'support'=>3,default=>30},60);
         return tx(function()use($op,$a,$u,$uid){
             if($op==='friend')return self::friend($a,$u);
             if($op==='message')return self::send($a,$u);
+            if($op==='support'){
+                $id=insert("INSERT INTO reports(reporter_id,reason) VALUES (?,?)",[$uid,field($a,'body',3,490)]);
+                return ['id'=>$id];
+            }
             if($op==='report')return self::report($a,$u);
             if($op==='comment')return self::comment($a,$u);
             if($op==='like'){

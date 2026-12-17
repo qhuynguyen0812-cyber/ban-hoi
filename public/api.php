@@ -53,7 +53,7 @@ function postApi(string $op,array $a): mixed {
         'profile.save','preferences','password.change','email.change','email.resend','account.delete'=>Auth::settings($op,$a,$u),
         'create','quick','join','watch','ranked','cancel','ready','settings','bot','kick','leave','invite','start','close'=>Rooms::action($op,$a,$u),
         'play'=>Play::command($a,$u),
-        'friend','message','report','comment','like','read'=>Community::action($op,$a,$u),
+        'friend','message','report','support','comment','like','read'=>Community::action($op,$a,$u),
         'admin'=>Admin::action($a,$u),
         default=>throw new Problem('Không hỗ trợ thao tác này.',404)
     };

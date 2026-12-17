@@ -24,8 +24,8 @@ final class Admin {
             'rooms'=>['r.id,r.name,r.code,r.mode,r.state,g.name AS game,v.occupied,r.capacity,r.touched_at',
                 "FROM rooms r JOIN games g ON g.id=r.game_id JOIN room_availability v ON v.room_id=r.id WHERE r.state<>'closed' AND (r.name LIKE ? ESCAPE '!' OR r.code LIKE ? ESCAPE '!')",[$q,$q],'r.id DESC'],
             'games'=>['id,name,slug,default_rules,enabled,rules_version','FROM games',[],'id ASC'],
-            'reports'=>['r.id,r.target_id,r.reason,r.status,r.reporter_id,r.match_id,r.message_id,r.comment_id,r.created_at,a.display_name AS reporter,b.display_name AS target,c.body AS comment_body,m.body AS message_body',
-                "FROM reports r JOIN users a ON a.id=r.reporter_id JOIN users b ON b.id=r.target_id LEFT JOIN comments c ON c.id=r.comment_id LEFT JOIN messages m ON m.id=r.message_id WHERE (r.reason LIKE ? ESCAPE '!' OR b.display_name LIKE ? ESCAPE '!')",[$q,$q],"r.status='pending' DESC,r.id DESC"],
+            'reports'=>['r.id,r.target_id,r.reason,r.reply_text,r.status,r.reporter_id,r.match_id,r.message_id,r.comment_id,r.created_at,a.display_name AS reporter,b.display_name AS target,c.body AS comment_body,m.body AS message_body',
+                "FROM reports r JOIN users a ON a.id=r.reporter_id LEFT JOIN users b ON b.id=r.target_id LEFT JOIN comments c ON c.id=r.comment_id LEFT JOIN messages m ON m.id=r.message_id WHERE (r.reason LIKE ? ESCAPE '!' OR b.display_name LIKE ? ESCAPE '!')",[$q,$q],"r.status='pending' DESC,r.id DESC"],
             'comments'=>['c.id,c.body,c.stars,c.author_id,c.visibility,c.created_at,u.display_name,g.name AS game',
                 "FROM comments c JOIN users u ON u.id=c.author_id JOIN games g ON g.id=c.game_id WHERE c.visibility<>'deleted' AND (c.body LIKE ? ESCAPE '!' OR u.display_name LIKE ? ESCAPE '!')",[$q,$q],'c.id DESC'],
             'audit'=>['a.id,u.display_name,a.action_name,a.target_type,a.target_id,a.reason,a.created_at',
@@ -91,8 +91,10 @@ final class Admin {
                     $v=choice($a['value']??null,['resolved','dismissed']);
                     $report=row("SELECT * FROM reports WHERE id=? AND status='pending' FOR UPDATE",[$id]);
                     demand($report,'Báo cáo đã xử lý hoặc không tồn tại.',409);
-                    query("UPDATE reports SET status=?,handled_by=? WHERE id=?",[$v,$u['id'],$id]);
-                    notify($report['reporter_id'],'Báo cáo #'.$id.' đã được xem xét',$v==='resolved'?'Quản trị viên đã xử lý phản ánh.':'Chưa đủ căn cứ để xử lý.','','report');
+                    $responseText=field($a,'reply',0,480,'');
+                    $label=$report['target_id']===null?'Phản hồi kỹ thuật':'Báo cáo';
+                    query("UPDATE reports SET status=?,handled_by=?,reply_text=? WHERE id=?",[$v,$u['id'],$responseText?:null,$id]);
+                    notify($report['reporter_id'],$label.' #'.$id.' đã được xem xét',$responseText?:($v==='resolved'?'Quản trị viên đã xử lý phản ánh.':'Chưa đủ căn cứ để xử lý.'),'','report');
                     break;
                 case 'close':
                     Play::voidRoom(Rooms::room($id));

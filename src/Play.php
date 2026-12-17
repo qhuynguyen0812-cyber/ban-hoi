@@ -9,7 +9,7 @@ final class Play {
     }
     private static function roster(int $mid): array {
         return rows("SELECT p.seat_no,p.user_id,p.controller,p.disconnected_at,p.outcome,p.score,p.elo_before,p.elo_after,
-            u.display_name,u.avatar_url FROM match_players p LEFT JOIN users u ON u.id=p.user_id WHERE p.match_id=? ORDER BY p.seat_no",[$mid]);
+            u.display_name,u.avatar_url,u.role FROM match_players p LEFT JOIN users u ON u.id=p.user_id WHERE p.match_id=? ORDER BY p.seat_no",[$mid]);
     }
     private static function who(array $people,int $uid): ?int {
         $i=array_search($uid,array_column($people,'user_id'),true);
@@ -78,8 +78,10 @@ final class Play {
             $winner=in_array($i,$s['winners'],true);
             $results[$i]=$void?'void':($eliminated!==false?'loss':(!$s['winners']||($winner && count($s['winners'])>1)?'draw':($winner?'win':'loss')));
             $order[$i]=$eliminated!==false?(-100+$eliminated):($winner?100000000:($s['score'][$i]??0));
-            if($ranked && !$void)
-                $points[$i]=val("SELECT elo FROM game_ratings WHERE user_id=? AND game_id=?",[$p['user_id'],$m['game_id']])?:1200;
+            if($ranked && !$void){
+                $rating=val("SELECT elo FROM game_ratings WHERE user_id=? AND game_id=? FOR UPDATE",[$p['user_id'],$m['game_id']]);
+                $points[$i]=$rating===false?1200:$rating;
+            }
         }
         foreach($people as $i=>$person){
             $before=$after=null;
@@ -100,8 +102,8 @@ final class Play {
                 [$results[$i],$s['score'][$i]??null,$before,$after,$mid,$person['seat_no']]);
         }
         $audience=Rooms::audience($r['id']);
-        queueEvent('match',array_column($people,'user_id'),['id'=>$r['id'],'match'=>$mid,'finished'=>true]);
-        if($ranked || $void){Rooms::close($r['id']);return;}
+        queueEvent('match',[...$audience,...array_column($people,'user_id')],['id'=>$r['id'],'match'=>$mid,'finished'=>true]);
+        if($ranked || $void || !val('SELECT 1 FROM room_seats WHERE room_id=? AND user_id IS NOT NULL LIMIT 1',[$r['id']])){Rooms::close($r['id']);return;}
         query("UPDATE rooms SET state='waiting' WHERE id=?",[$r['id']]);
         query('UPDATE room_seats SET ready=IF(user_id IS NULL OR user_id=?,1,0) WHERE room_id=?',[$r['host_id'],$r['id']]);
         Rooms::changed($r['id'],$audience);
@@ -224,7 +226,7 @@ final class Play {
         }
     }
     public static function presence(): void {
-        $jobs=rows("SELECT m.id,m.room_id,p.user_id FROM matches m JOIN match_players p ON p.match_id=m.id JOIN users u ON u.id=p.user_id
+        $jobs=rows("SELECT m.id,m.room_id,p.user_id FROM matches m JOIN match_players p ON p.match_id=m.id JOIN users u ON u.id=p.user_id JOIN room_seats rs ON rs.room_id=m.room_id AND rs.user_id=p.user_id
           WHERE m.state='live' AND ((p.disconnected_at IS NULL AND (u.last_seen IS NULL OR u.last_seen<NOW(3)-INTERVAL 16 SECOND OR u.status<>'active'))
           OR (p.disconnected_at IS NOT NULL AND ((u.last_seen>NOW(3)-INTERVAL 16 SECOND AND u.status='active') OR (p.controller='human' AND p.disconnected_at<NOW(3)-INTERVAL 30 SECOND))))");
         foreach($jobs as $job)tx(function()use($job){

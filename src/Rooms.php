@@ -39,9 +39,10 @@ final class Rooms {
     public static function read(array $a,array $u): array {
         $id=num($a['id']??0);
         $uid=$u['id'];
+        // Đọc một ảnh chụp nhất quán của phòng, ghế và ván mà không chặn lệnh ghi.
+        if(!db()->inTransaction())db()->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
         return tx(function()use($id,$uid){
-            // La bàn nhất quán khi một lệnh bắt đầu hoặc kết thúc ván đang ghi nhiều bảng.
-            $r=self::room($id);
+            $r=self::room($id,false);
             $seats=self::seats($id);
             $player=in_array($uid,array_column($seats,'user_id'),true);
             $watch=!$player && $r['allow_spectators'] && val('SELECT 1 FROM spectators WHERE room_id=? AND user_id=?',[$id,$uid]);
@@ -144,7 +145,8 @@ final class Rooms {
     }
     private static function enqueue(array $a,array $g,int $uid): array {
         $size=num($a['capacity']??2,2,$g['max_players']);
-        $elo=val('SELECT elo FROM game_ratings WHERE user_id=? AND game_id=?',[$uid,$g['id']])?:1200;
+        $elo=val('SELECT elo FROM game_ratings WHERE user_id=? AND game_id=?',[$uid,$g['id']]);
+        if($elo===false)$elo=1200;
         query("INSERT INTO queue_entries(user_id,game_id,mode,elo,capacity,turn_seconds,expires_at) VALUES (?,?,'ranked',?,?,45,NOW(3)+INTERVAL 90 SECOND)",[$uid,$g['id'],$elo,$size]);
         $id=self::pair($g,$size);
         return ['id'=>$id && val('SELECT 1 FROM room_seats WHERE user_id=? AND room_id=?',[$uid,$id])?$id:null];
@@ -244,9 +246,11 @@ final class Rooms {
         query('DELETE FROM room_seats WHERE room_id=? AND seat_no=?',[$id,$seat]);
         if($old===$r['host_id']){
             $next=val('SELECT user_id FROM room_seats WHERE room_id=? AND user_id IS NOT NULL ORDER BY seat_no LIMIT 1',[$id]);
-            if(!$next){self::close($id);queueEvent('table',[$old],['id'=>$id,'closed'=>true]);return;}
-            query('UPDATE rooms SET host_id=? WHERE id=?',[$next,$id]);
-            query('UPDATE room_seats SET ready=1 WHERE room_id=? AND user_id=?',[$id,$next]);
+            if(!$next && $r['state']==='waiting'){self::close($id);queueEvent('table',[$old],['id'=>$id,'closed'=>true]);return;}
+            if($next){
+                query('UPDATE rooms SET host_id=? WHERE id=?',[$next,$id]);
+                query('UPDATE room_seats SET ready=1 WHERE room_id=? AND user_id=?',[$id,$next]);
+            }
         }
         self::changed($id,[$old]);
     }
@@ -267,6 +271,13 @@ final class Rooms {
             }
             demand($my,'Bạn không có ghế trong phòng.',403);
             if($op==='invite')return self::invite($r,$a,$u);
+            if($op==='leave' && $r['state']==='playing'){
+                // Chỉ trả lại ghế khi đã bị loại. Lịch sử và điểm vẫn thuộc về người chơi cũ.
+                $view=Play::view($id,$uid);
+                demand($view['me']!==null && in_array($view['me'],$view['state']['out'],true),'Hãy kết thúc ván hoặc đầu hàng trước.',409);
+                self::remove($r,$my);
+                return [];
+            }
             demand($r['state']==='waiting','Hãy kết thúc ván hoặc đầu hàng trước.',409);
             if($op==='leave'){self::remove($r,$my);return [];}
             if($op==='ready'){
