@@ -91,10 +91,10 @@ with sync_playwright() as pw:
     p=check_home(anon,0)
     notes['createIfEmpty']=p.locator('nav.navigation [data-action=create]:visible').count()
     assert notes['createIfEmpty']==1
-    assert p.locator('#home-games .game-card').count()==4 and p.locator('#searchbox input').is_visible()
-    good('Trang chủ khi trống có tìm kiếm, bốn trò và danh sách phòng')
+    assert p.locator('#home-games .game-card').count()==6 and p.locator('#searchbox input').is_visible()
+    good('Trang chủ khi trống có tìm kiếm, sáu trò và danh sách phòng')
     games=anon.get('games')
-    assert len(games)==4
+    assert len(games)==6
     for g in games:
         assert all(g[k] for k in ['name','image_url','summary','instructions','genre','difficulty','duration_min','min_players','max_players'])
         p=anon.view('game/'+g['slug'],'.detail-head')
@@ -106,7 +106,7 @@ with sync_playwright() as pw:
         expect(p.locator('.detail-head')).to_contain_text(g['summary'])
         expect(p.locator('.detail-body .prose')).to_contain_text(g['instructions'].split('\n')[0])
         assert p.locator('.detail-head img').evaluate('el=>el.decode().then(()=>el.naturalWidth>0)')
-    good('Khách mở đủ bốn trang trò chơi, tải ảnh và xem đủ thông tin danh mục')
+    good('Khách mở đủ sáu trang trò chơi, tải ảnh và xem đủ thông tin danh mục')
     uname='doichieu'+secrets.token_hex(5)
     email=uname+'@example.test'
     pwd=secrets.token_hex(12)

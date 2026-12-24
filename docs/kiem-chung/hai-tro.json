@@ -1,0 +1,21 @@
+{
+ "cau-may": {
+  "games": 1200,
+  "moves": 40800,
+  "maps": 585,
+  "passes": 781,
+  "extras": 9430,
+  "results": [
+   469,
+   485,
+   246
+  ]
+ },
+ "dao-ngoc": {
+  "games": 3000,
+  "moves": 108000,
+  "triples": 6100,
+  "whirlpools": 30443
+ },
+ "dice": 300
+}

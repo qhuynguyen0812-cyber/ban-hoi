@@ -10,7 +10,7 @@ assert.equal(cfg.db.host,'127.0.0.1');
 assert.equal(cfg.db.port,33367);
 const php=existsSync('.local/php/php.exe')?resolve('.local/php/php.exe'):'php';
 const env={...process.env,BANHOI_DATA:resolve(dir)};
-const tests=['chess.php','games.php','auth.mjs','rooms.mjs','play.mjs','renewal.mjs','presence.mjs','mail.mjs','community.mjs','oauth.php'];
+const tests=['standings.php','gateway.mjs','chess.php','games.php','islands.php','withdrawals.php','tactics.php','auth.mjs','rooms.mjs','room_lifecycle.mjs','play.mjs','islands.mjs','bots.mjs','engine_start.mjs','renewal.mjs','presence.mjs','mail.mjs','community.mjs','oauth.php'];
 const data={started:new Date().toISOString(),target:base,mail:cfg.mail.mode,checks:[],ok:false};
 const folder='output/checks/'+data.started.replace(/[:.]/g,'-');
 mkdirSync(folder,{recursive:true});

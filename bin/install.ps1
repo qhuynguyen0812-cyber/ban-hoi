@@ -104,4 +104,9 @@ if(!(Test-Path -LiteralPath 'node_modules')){
 if($LASTEXITCODE){throw 'Loi cai thu vien JS.'}
 & $node bin/assets.mjs
 if($LASTEXITCODE){throw 'Loi chuan bi giao dien.'}
+try{
+    & "$PSScriptRoot\stockfish.ps1" -CacheDirectory $cache -CacheOnly:$CacheOnly
+}catch{
+    Write-Warning ("May co PHP van hoat dong. Khong tai duoc Stockfish: " + $_.Exception.Message)
+}
 Write-Host 'San sang. Mo Mo-Ban-Hoi.cmd de chay.'

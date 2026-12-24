@@ -1,0 +1,20 @@
+{
+  "previousZip": "811f8f53ac9aec7e92b1b2ef8b0dfd0165fef283486f1602295e711a55500d13",
+  "referenceSHA256": "20b0b7bd27fc84fa0bb2a94f6b4174554f007a892d9928e654216079f8234bbc",
+  "before": "4baf0d0698f965d679ba79108e33261b0fe8ab45aebdacdcf593a77ff6c021a9",
+  "intermediate": "04bdfce97c84679ddc40a502f8c949ba6281375e5b996c555110f22f2e1e330c",
+  "phoneHash": "4fffdb97be6f7180174f6770391f066a987f8128081bb9a2b14aba34e4d0e494",
+  "after": "8be8fdc62ab3e07850749242190750646756814fed9f8b5b716012c4c05296bf",
+  "previousReturn": "5ff0f474156c7c59581495d2a77906e21c432fa11ffb9826b4f9b2c6063fd845",
+  "files": {
+    "tests/navigation_mobile.py": "04b68de4fdeb3d26e5b6572b87101adf9ddbcfcafb158d5ea1c10d69956f1872",
+    "tests/navigation_render.py": "a3bae85ae871347bbbaf59fb08bbd9b1165f59e84ee9696f1f99459cd4dded96",
+    "tests/navigation_return.py": "b732a202e175c320b231f53110378218ea8750a89571f812d864d898118707fb",
+    "tests/verify_safari.py": "d0cde8331177ed41b46c799784e5d57af3d4b10dbfeb9e1b0cad288244643890",
+    "docs/safari/iphone.json": "38f19688d8695fa07e08de7da1ddc46eec9bb6e38d404069c314e59b7fd805f5",
+    "docs/safari/kiem-tra.json": "ab90196118c4637b0849344b6dc2d1745699ec1aba48a78e5ca96bdf031c6984",
+    "docs/safari/bo-sung.json": "8211907cc1df1b7c4f7921357c779e9d199e16e453d5d4d9ec493b51cc5ee960",
+    "tests/navigation_abort.py": "06edfc293e3eb6c6227c001cde686515d06493a7010b232224d4582529a13319",
+    "docs/safari/ban-cuoi.json": "040a218568c7f3711d6fee24ed6088850273862d9bb4e40d5f6935a835e9bd17"
+  }
+}

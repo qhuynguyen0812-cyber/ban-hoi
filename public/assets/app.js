@@ -1,7 +1,7 @@
-import {$,$$,h,icon,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,theme,refresh,sound,now,setMain,error} from './ui.js'
-import {header,livebar,home,stats,leaders,cards,roomList,catalogPage,playOptions,enterRoom,arrangeRoom,rulesField,rulesData,pinOption,guide,suggest} from './browse.js'
+import {$,$$,h,icon,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,whenReadable,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,theme,refresh,sound,now,setMain,error} from './ui.js'
+import {header,livebar,home,stats,leaders,cards,roomList,catalogPage,playOptions,enterRoom,arrangeRoom,rulesField,rulesData,botField,botHint,pinOption,guide,suggest} from './browse.js'
 import {authPage,signup,socialPage,settings,editPage,profile,historyPage,friendsPage,inbox,share,commentBox,detail,reportForm,tokenPage} from './account.js'
-import {tableMarkup,redrawTable,loadChat,sendChat,inviteDialog,ruleDialog,playersDialog,finalBox,replayPage,dmPage} from './room.js'
+import {tableMarkup,redrawTable,connectionBadge,loadChat,sendChat,inviteDialog,ruleDialog,playersDialog,finalBox,replayPage,dmPage} from './room.js'
 import {ticks,boardOps,boardClick} from './boards.js'
 import {dashboard,manage,adminSubmit} from './admin.js'
 let navigation=0,tableSeq=0,replayTimer=null,socketTimer=null,pulseTime=0,homeTimer=0,searchTimer=0,latestResult=0,queuedBefore=false,bootSeq=0,connectedOnce=false,authContinuation=null
@@ -27,8 +27,8 @@ async function ensureUser(name=''){
  if(!state.user){await post('guest',{name});await bootstrap(false);sessions?.postMessage('changed')}
 }
 function syncBadge(){
- const on=state.live&&navigator.onLine
- $$('.connection').forEach(e=>{e.classList.toggle('ok',on);e.innerHTML=icon(on?'wifi':'wifi-off',16)+(on?' Trực tiếp':' Đang nối lại')})
+ const badge=$('#table-head .connection')
+ if(badge)badge.outerHTML=connectionBadge()
 }
 function wire(t){
  clearTimeout(socketTimer)
@@ -60,7 +60,7 @@ function wire(t){
  }
  socket.on('connect_error',e=>{if(!socket.active){clearTimeout(socketTimer);socketTimer=setTimeout(renew,1500)}})
  socket.on('disconnect',reason=>{
-  state.live=false;syncBadge()
+  state.live=false;state.roomRead=null;syncBadge()
   if(reason==='io server disconnect'){clearTimeout(socketTimer);socketTimer=setTimeout(renew,500)}
  })
  socket.on('match',e=>{
@@ -84,15 +84,26 @@ function wire(t){
 }
 async function bootstrap(draw=true,renew=true){
  const id=++bootSeq
- let o=await get('boot')
- state.csrf=o.csrf
- if(o.canRefresh&&renew){
-   try{await refresh();o=await get('boot')}catch{}
+ const initial=draw&&is('home')?{home:1}:{}
+ let o
+ try{
+   o=await get('boot',initial)
+   if(id!==bootSeq)return
+   state.csrf=o.csrf
+   if(o.canRefresh&&renew){await refresh();o=await get('boot',initial)}
+ }catch(e){
+   // Phiên có thể đã được gia hạn. Đọc lại trước khi dùng dữ liệu khách cũ.
+   if(e.name==='AbortError'){
+    await whenReadable()
+    if(id===bootSeq)return bootstrap(draw,renew)
+    return
+   }
+   if(!o)throw e
  }
  if(id!==bootSeq)return
  const was=state.user?.id
  if(was!==o.user?.id){queuedBefore=false;latestResult=0}
- const {socket,...data}=o
+ const {socket,home:listing,...data}=o
  Object.assign(state,data)
  theme(state.user?.theme||localStorage.getItem('banhoi-theme'))
  if(!state.socket||was!==state.user?.id||state.socketIdentity!==state.user?.id){
@@ -102,7 +113,7 @@ async function bootstrap(draw=true,renew=true){
    else wire(socket)
  }
  header()
- if(draw)await navigate()
+ if(draw)await navigate(true,listing?{...listing,games:data.games}:null)
 }
 function expired(){
  if(!state.user)return
@@ -113,6 +124,7 @@ function expired(){
  setMain(empty('Phiên đã kết thúc','Đăng nhập lại để tiếp tục.','user',action('login','Đăng nhập','log-in','primary')))
 }
 window.addEventListener('expired',expired)
+let nextRenew=0
 async function pulse(){
  if(!state.user)return
  const uid=state.user.id
@@ -122,12 +134,61 @@ async function pulse(){
  const wasQueued=!!state.queued
  Object.assign(state,data)
  livebar();pulseTime=now()
+ if(data.renewSoon && navigator.locks && performance.now()>=nextRenew){
+   nextRenew=performance.now()+20000
+   refresh(true).catch(()=>{})
+ }
  if(wasQueued&&!state.queued&&!state.room)toast('Đã kết thúc tìm trận. Bạn có thể ghép lại.')
  if(state.room?.mode==='ranked' && state.room.state==='playing' && !is('room') && (wasQueued||!queuedBefore)){
    toast('Đã tìm được đối thủ!');go('#room/'+state.room.id)
  }
  queuedBefore=true
 }
+// Khi có thông báo sảnh, cập nhật số liệu tại chỗ để giữ tiêu điểm và vị trí cuộn.
+const gameDetails=list=>JSON.stringify(list.map(({rooms,stars,reviews,...g})=>g))
+function updateShelf(list){
+ const root=$('#home-games')
+ const lucky=$('#lucky')
+ if(lucky)lucky.disabled=!list.length
+ const signature=gameDetails(list)
+ if(signature!==shelfSignature){
+  const active=document.activeElement
+  const id=active.closest('[data-box]')?.dataset.box
+  root.innerHTML=showcase?showcase.games(list):cards(list)
+  shelfSignature=signature
+  if(id){
+    const same=$$('[data-box]',root).find(el=>el.dataset.box===id)
+    const selector=active.matches('button')?'button':active.matches('.box-rules')?'.box-rules':active.closest('.meta')?'.meta a':'h3 a'
+    const next=same&&$(selector,same)
+    ;(next||$('#choose-title'))?.focus({preventScroll:true})
+  }
+  return
+ }
+ for(const el of $$('.game-card',root)){
+  const g=list.find(g=>g.slug===$('[data-game]',el)?.dataset.game)
+  if(!g)continue
+  const stars=$('.rating',el),rooms=$('.meta a',el)||$('.meta',el).lastElementChild
+  if(stars)stars.outerHTML=rating(g)
+  if(rooms)rooms.lastChild.textContent=' '+fmt(g.rooms)+' phòng mở'
+ }
+}
+// Tránh thay các nút khi máy chủ báo cùng một danh sách. Nếu thứ tự
+// thay đổi, bám theo đúng phòng hoặc hồ sơ, không bám theo số thứ tự.
+function refreshList(root,html){
+ const next=root.cloneNode(false)
+ next.innerHTML=html
+ if(next.isEqualNode(root))return
+ const active=document.activeElement
+ const held=root.contains(active)
+ root.replaceChildren(...next.childNodes)
+ if(!held)return
+ const target=$$('a,button',root).find(el=>el.tagName===active.tagName&&
+   (el.matches('a')?el.href===active.href:
+     el.dataset.action===active.dataset.action&&el.dataset.code===active.dataset.code&&el.dataset.mode===active.dataset.mode))
+ const fallback=$('.section-head a',root.closest('section'))
+ ;(target||fallback)?.focus({preventScroll:true})
+}
+let shelfSignature='',showcase=null,homeRequest=0
 async function updateLists(){
  if(!is('home')&&!is('rooms')&&!is('games'))return
  const current=location.hash,token=navigation
@@ -142,13 +203,35 @@ async function updateLists(){
  if(current!==location.hash||token!==navigation||!$('#stats'))return
  const slug=$('#home-filter .selected')?.dataset.game||''
  state.games=info.games
- $('#stats').innerHTML=stats(info.stats);$('#home-games').innerHTML=cards(state.games);$('#home-rank').innerHTML=leaders(info.leaders)
+ $('#stats').innerHTML=stats(info.stats)
+ updateShelf(state.games)
+ refreshList($('#home-rank'),leaders(info.leaders,'all',0,true))
  await filterHome(slug,info.rooms)
 }
+function selectFilter(slug){
+ $$('#home-filter button').forEach(b=>{
+  b.classList.toggle('selected',b.dataset.game===slug)
+  b.setAttribute('aria-pressed',String(b.dataset.game===slug))
+ })
+}
 async function filterHome(slug,initial=null){
- $$('#home-filter button').forEach(b=>b.classList.toggle('selected',b.dataset.game===slug))
- const rooms=!slug&&initial?initial:(await get('rooms',{game:slug,state:'waiting'})).items.slice(0,5)
- if($('#home-rooms')&&$('#home-filter .selected')?.dataset.game===slug)$('#home-rooms').innerHTML=roomList(rooms,true)
+ const root=$('#home-rooms'),request=++homeRequest
+ if(!root)return
+ const current=()=>request===homeRequest&&root.isConnected&&is('home')
+ selectFilter(slug)
+ root.setAttribute('aria-busy','true')
+ try{
+   const rooms=!slug&&initial?initial:(await get('rooms',{game:slug,state:'waiting'})).items.slice(0,5)
+   if(!current())return
+   refreshList(root,roomList(rooms,true,slug))
+   root.dataset.filter=slug
+ }catch(e){
+   if(!current())return
+   selectFilter(root.dataset.filter||'')
+   throw e
+ }finally{
+   if(current())root.removeAttribute('aria-busy')
+ }
 }
 async function syncTable(){
  if(!is('room')||!$('#board-zone')||!state.user)return
@@ -158,27 +241,40 @@ async function syncTable(){
   const r=await get('room',{id})
   if(seq!==tableSeq||!is('room')||+route()[1]!==id||state.closing===id)return
   const last=state.table?.match?.id
+  if(state.roomRead!==true){state.roomRead=true;syncBadge()}
   redrawTable(r)
   // Khán giả không có lịch sử riêng. Chỉ lấy kết quả ván vừa xem khi bàn chuyển về phòng chờ.
   if(last && state.table===r && !r.match && (r.watching || r.last?.id===last))await finished(last,true)
  }catch(e){
-   if(state.closing===id||!is('room')||+route()[1]!==id||seq!==tableSeq)return
+   if(e.name==='AbortError'||state.closing===id||!is('room')||+route()[1]!==id||seq!==tableSeq)return
    if((e.status===403||e.status===404)&&seq===tableSeq && is('room')&&+route()[1]===id){
     const last=state.table?.match?.id
     await pulse()
     if(last)try{const o=await get('summary',{id:last});if(o.people.some(p=>p.user_id===state.user.id)){if(is('room')&&+route()[1]===id)go('#result/'+last);return}}catch{}
     if(is('room')&&+route()[1]===id){go('#rooms');toast('Bạn đã rời bàn hoặc phòng đã đóng.')}
-   }else if(e.status!==409)throw e
+   }else if(e.status!==409){
+     if(state.roomRead!==false){state.roomRead=false;syncBadge()}
+     throw e
+   }
  }
 }
 async function finished(id,noRefresh=false){
  if(latestResult===id || !is('room') || !state.table)return
- const room=state.table.id
+ const room=state.table.id,uid=state.user?.id
  if(state.table.match && state.table.match.id!==id)return
  latestResult=id;state.autoplay=false
  let o
  try{[o]=await Promise.all([get('summary',{id}),pulse()])}
- catch(e){latestResult=0;throw e}
+ catch(e){
+  if(latestResult===id)latestResult=0
+  if(e.name!=='AbortError')throw e
+  // Bàn có thể đã chuyển sang phòng chờ nên đồng bộ phòng sẽ không báo kết quả nữa.
+  await whenReadable()
+  const r=state.table
+  if(is('room')&&+route()[1]===room&&r?.id===room&&state.user?.id===uid&&
+     (r.match?.id===id||r.last?.id===id||r.watching))return finished(id,noRefresh)
+  return
+ }
  if(!is('room')||+route()[1]!==room)return
  if(o.is_ranked||o.state==='void'){close();go('#result/'+id);return}
  if(!noRefresh)await syncTable()
@@ -189,7 +285,7 @@ async function afterMove(res){
  if(res?.finished)return finished(res.match)
  return syncTable()
 }
-async function navigate(reset=true){
+async function navigate(reset=true,firstHome=null){
  const token=++navigation
  const [name='home',id,mode,watchToken]=route(),page=name||'home'
  const watch=mode==='watch',inv=watch?watchToken:mode
@@ -212,10 +308,13 @@ async function navigate(reset=true){
   let html
   switch(page){
     case 'home':{
-     const info=await get('home')
+     const [info,skin]=await Promise.all([firstHome||get('home'),
+        $('#landing-style')?import('./landing.js').catch(()=>null):null])
      if(token!==navigation||started!==location.hash)return
      state.games=info.games
-     html=home(info)
+     showcase=skin
+     shelfSignature=gameDetails(state.games)
+     html=home(info,skin)
      break
     }
     case 'rooms':case 'games':case 'search':case 'ranking':html=await catalogPage(page);break
@@ -250,7 +349,8 @@ async function navigate(reset=true){
     default:html=empty('Không tìm thấy trang','','map',link('#home','Về trang chủ'))
   }
   if(token!==navigation||started!==location.hash)return
-  setMain(html,page==='game'?game(id)?.name:titles[page])
+  setMain(html,page==='game'?game(id)?.name:titles[page],
+    page==='home'&&showcase?()=>showcase.start(playOptions):null)
   if(reset)scrollTo(0,0)
   livebar();ticks()
   if($('#chat'))loadChat().catch(error)
@@ -260,6 +360,11 @@ async function navigate(reset=true){
   }
  }catch(e){
   if(token!==navigation)return
+  if(e.name==='AbortError'){
+   await whenReadable()
+   if(token===navigation&&started===location.hash)return navigate(reset)
+   return
+  }
   if(page==='room'&&(e.status===403||e.status===404))pulse().catch(()=>{})
   setMain(empty('Chưa mở được trang',e.message,'circle-alert',action('retry','Thử lại','refresh-cw','primary')+link('#home','Trang chủ')))
  }
@@ -409,7 +514,7 @@ async function submitForm(f){
  case 'play-options':{
    if(a.mode==='ranked'&&!member())return dialogForAuth('login',()=>playOptions(a.game,'ranked'))
    await ensureUser(a.name)
-   const r=await post(a.mode==='ranked'?'ranked':'quick',{game:a.game,capacity:+a.capacity,solo:a.mode==='solo'})
+   const r=await post(a.mode==='ranked'?'ranked':'quick',{game:a.game,capacity:+a.capacity,solo:a.mode==='solo',...(a.mode==='solo'?{botLevel:a.botLevel}:{})})
    close();await pulse();if(r.id)go('#room/'+r.id);break
  }
  case 'room-options':{
@@ -465,8 +570,15 @@ document.addEventListener('change',e=>{
   const g=game(el.value)
   if(!g)return
   const current=+$('#capacity select')?.value
-  $('#capacity').innerHTML=select('capacity','Số người cả bàn',numbers(g.max_players),Math.min(current||2,g.max_players))
+  $('#capacity').innerHTML=select('capacity','Số người',numbers(g.max_players),Math.min(current||2,g.max_players))
   if($('#rule-option'))$('#rule-option').innerHTML=rulesField(g)
+  if($('#bot-field'))$('#bot-field').innerHTML=botField(g,$('#bot-field select')?.value)
+ }
+ if(['botLevel','mode','game'].includes(el.name)&&el.closest('dialog')&&$('#bot-field')){
+  const opts=formData(el.form)
+  const show=!opts.mode||opts.mode==='solo'
+  $('#bot-field').hidden=$('#bot-note').hidden=!show
+  if(show)$('#bot-note').textContent=botHint(game(opts.game),opts.botLevel)
  }
  if(el.name==='access')pinOption()
  if(el.id==='time-control')seek(+el.value)
@@ -484,18 +596,31 @@ document.addEventListener('keydown',e=>{
 })
 $('#skip').onclick=e=>{e.preventDefault();$('#main').focus()}
 window.addEventListener('hashchange',()=>navigate())
-window.addEventListener('offline',syncBadge)
-window.addEventListener('online',()=>{
+window.addEventListener('offline',()=>{state.roomRead=false;syncBadge()})
+function resync(){
  syncBadge()
  pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})
-})
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})}})
-let pulsing=false
+}
+window.addEventListener('online',resync)
+window.addEventListener('reads-resumed',resync)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resync()})
+// Khi WebSocket gián đoạn, bàn đang mở vẫn đọc được lượt mới và tin nhắn qua HTTP.
+// Chỉ rút ngắn nhịp đọc ở thẻ người dùng đang nhìn. Không chồng các đợt đọc lên nhau.
+let pulsing=false,lastPoll=performance.now()
 setInterval(async()=>{
- if(!state.user || pulsing)return
- pulsing=true
- try{await pulse();if(is('room'))await syncTable();if(!state.live)await loadChat()}catch{}finally{pulsing=false}
-},6500)
+ if(!state.user || pulsing || !navigator.onLine)return
+ const fallback=!document.hidden&&((!state.live&&(is('room')||is('dm')||state.queued))||(is('room')&&state.roomRead===false))
+ const at=performance.now()
+ if(at-lastPoll<(fallback?1450:6450))return
+ pulsing=true;lastPoll=at
+ try{
+   const reads=[]
+   if(!fallback||state.queued||now()-pulseTime>=5000)reads.push(pulse())
+   if(is('room'))reads.push(syncTable())
+   if(!state.live)reads.push(loadChat())
+   await Promise.allSettled(reads)
+ }finally{pulsing=false}
+},500)
 setInterval(()=>{if(!document.hidden&&is('home'))updateLists().catch(()=>{})},20000)
 setInterval(ticks,250)
 const q=new URLSearchParams(location.search)
@@ -505,4 +630,6 @@ if(!location.hash){
 }
 if(['room','result','profile'].some(key=>q.has(key)))history.replaceState(null,'',location.pathname+location.hash)
 if(q.has('oauth_error')){history.replaceState(null,'',location.pathname+'#home');toast('Đăng nhập mạng xã hội chưa thành công.',true)}
-bootstrap().catch(e=>setMain(empty('Chưa kết nối được Bàn Hội',e.message,'wifi-off',action('retry','Thử lại','refresh-cw','primary'))))
+bootstrap().catch(e=>{
+ if(e.name!=='AbortError')setMain(empty('Chưa kết nối được Bàn Hội',e.message,'wifi-off',action('retry','Thử lại','refresh-cw','primary')))
+})

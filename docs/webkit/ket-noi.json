@@ -1,0 +1,344 @@
+[
+  {
+    "case": "connection_loss",
+    "run": 1,
+    "engine": "webkit",
+    "version": "17.4",
+    "seconds": 14.813,
+    "exit": 0,
+    "report": {
+      "checks": [
+        "Mất phản hồi sau khi đã lưu không báo người chơi đi lại",
+        "Yêu cầu chưa tới máy chủ giữ nguyên lượt và báo lỗi",
+        "Báo ngoại tuyến ngay tại bàn, khác trạng thái chờ WebSocket",
+        "Nối mạng giữ bàn và lượt cũ",
+        "Đầu hàng đã ghi không để lỗi kết nối trong hộp kết quả",
+        "Hai trình duyệt, một kết quả, bốn lệnh đã lưu",
+        "Không tự gửi lại lệnh"
+      ],
+      "issues": [],
+      "errors": [],
+      "transfers": [
+        {
+          "state": "saved",
+          "version": 1
+        },
+        {
+          "state": "not-sent"
+        },
+        {
+          "state": "saved",
+          "version": 4
+        }
+      ],
+      "engine": "webkit",
+      "posts": 5,
+      "notices": []
+    }
+  },
+  {
+    "case": "connection_loss",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 7.281,
+    "exit": 0,
+    "report": {
+      "checks": [
+        "Mất phản hồi sau khi đã lưu không báo người chơi đi lại",
+        "Yêu cầu chưa tới máy chủ giữ nguyên lượt và báo lỗi",
+        "Báo ngoại tuyến ngay tại bàn, khác trạng thái chờ WebSocket",
+        "Nối mạng giữ bàn và lượt cũ",
+        "Đầu hàng đã ghi không để lỗi kết nối trong hộp kết quả",
+        "Hai trình duyệt, một kết quả, bốn lệnh đã lưu",
+        "Không tự gửi lại lệnh"
+      ],
+      "issues": [],
+      "errors": [],
+      "transfers": [
+        {
+          "state": "saved",
+          "version": 1
+        },
+        {
+          "state": "not-sent"
+        },
+        {
+          "state": "saved",
+          "version": 4
+        }
+      ],
+      "engine": "chrome",
+      "posts": 5,
+      "notices": []
+    }
+  },
+  {
+    "case": "session_tabs",
+    "run": 1,
+    "engine": "webkit",
+    "version": "17.4",
+    "seconds": 17.125,
+    "exit": 0,
+    "report": {
+      "engine": "webkit",
+      "version": "17.4",
+      "tabs": 3,
+      "refresh": [
+        200
+      ],
+      "play": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "offlineVersion": 2,
+      "final": 4,
+      "errors": []
+    }
+  },
+  {
+    "case": "session_tabs",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 18.844,
+    "exit": 0,
+    "report": {
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "tabs": 3,
+      "refresh": [
+        200
+      ],
+      "play": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "offlineVersion": 2,
+      "final": 4,
+      "errors": []
+    }
+  },
+  {
+    "case": "presence_ui",
+    "run": 1,
+    "engine": "webkit",
+    "version": "17.4",
+    "seconds": 27.109,
+    "exit": 0,
+    "report": {
+      "absentMs": 14938,
+      "refreshMs": 125,
+      "dbBack": true,
+      "uiBack": true,
+      "noNewMove": true,
+      "played": true,
+      "errors": []
+    }
+  },
+  {
+    "case": "presence_ui",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 28.125,
+    "exit": 0,
+    "report": {
+      "absentMs": 17921,
+      "refreshMs": 4375,
+      "dbBack": true,
+      "uiBack": true,
+      "noNewMove": true,
+      "played": true,
+      "errors": []
+    }
+  },
+  {
+    "case": "navigation",
+    "run": 1,
+    "engine": "webkit",
+    "version": "17.4",
+    "seconds": 10.921,
+    "exit": 0,
+    "report": {
+      "browser": "webkit",
+      "legal": 1,
+      "issues": []
+    }
+  },
+  {
+    "case": "navigation",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 7.438,
+    "exit": 0,
+    "report": {
+      "browser": "chrome",
+      "legal": 1,
+      "issues": []
+    }
+  },
+  {
+    "case": "layout",
+    "run": 1,
+    "engine": "webkit",
+    "version": "17.4",
+    "seconds": 64.125,
+    "exit": 0,
+    "report": {
+      "engine": "webkit",
+      "version": "17.4",
+      "widths": [
+        320,
+        360,
+        390,
+        412,
+        620,
+        768,
+        800,
+        851,
+        980,
+        1024,
+        1200,
+        1440
+      ],
+      "pages": 10,
+      "boards": 6,
+      "navChecks": 38,
+      "issues": []
+    }
+  },
+  {
+    "case": "layout",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 28.828,
+    "exit": 0,
+    "report": {
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "widths": [
+        320,
+        360,
+        390,
+        412,
+        620,
+        768,
+        800,
+        851,
+        980,
+        1024,
+        1200,
+        1440
+      ],
+      "pages": 10,
+      "boards": 6,
+      "navChecks": 38,
+      "issues": []
+    }
+  },
+  {
+    "case": "town_layout",
+    "run": 1,
+    "engine": "webkit",
+    "version": "17.4",
+    "seconds": 12.719,
+    "exit": 0,
+    "report": {
+      "engine": "webkit",
+      "checks": 1600,
+      "issues": []
+    }
+  },
+  {
+    "case": "town_layout",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 6.532,
+    "exit": 0,
+    "report": {
+      "engine": "chrome",
+      "checks": 1600,
+      "issues": []
+    }
+  },
+  {
+    "case": "cache",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 2.86,
+    "exit": 0,
+    "report": [
+      {
+        "bytes": 298559,
+        "same": true,
+        "live": true,
+        "transport": "websocket",
+        "cached": 1,
+        "api": [
+          "boot"
+        ]
+      },
+      {
+        "bytes": 4138,
+        "same": true,
+        "live": true,
+        "transport": "websocket",
+        "cached": 34,
+        "api": [
+          "boot"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "weak_network",
+    "run": 1,
+    "engine": "webkit",
+    "version": "17.4",
+    "seconds": 23.156,
+    "exit": 0,
+    "report": {
+      "delayedMs": 2435,
+      "driftMs": 0,
+      "socketDown": true,
+      "restoredHTTP": true,
+      "moveWallMs": 1609,
+      "chatWallMs": 1640,
+      "resultWallMs": 2954,
+      "moveMs": 1018,
+      "chatMs": 424,
+      "resultMs": 1540,
+      "posts": 3
+    }
+  },
+  {
+    "case": "weak_network",
+    "run": 1,
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "seconds": 16.219,
+    "exit": 0,
+    "report": {
+      "delayedMs": 2440,
+      "driftMs": 0,
+      "socketDown": true,
+      "restoredHTTP": true,
+      "moveWallMs": 1594,
+      "chatWallMs": 1594,
+      "resultWallMs": 1422,
+      "moveMs": 1441,
+      "chatMs": 1269,
+      "resultMs": 930,
+      "posts": 3
+    }
+  }
+]

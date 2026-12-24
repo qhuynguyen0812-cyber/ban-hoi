@@ -239,7 +239,7 @@ def assert_data():
 
 def document(file,title,body,report=False):
     # Giữ nguyên liên kết khi dựng lại bản báo cáo lưu trữ.
-    report_link='Bao-cao' if file=='Bao-cao' else 'Ra-soat'
+    report_link='Bao-cao' if file=='Bao-cao' else ('Ra-soat' if report else ('Sau-tro' if file=='Sau-tro' else 'Kiem-chung'))
     nav=[('Bat-dau','Cách chơi'),(report_link,'Kiểm thử'),('Doi-chieu','Đặc tả'),('Van-hanh','Cài đặt'),('API','API')]
     anchors=''.join('<a href="'+key+'.html"'+(' aria-current="page"' if key==file else '')+'>'+label+'</a>' for key,label in nav)
     if not report:
@@ -286,7 +286,7 @@ def chart():
     return ''.join(bits)+'</svg>'
 
 def render():
-    for file,label,src in [('Bat-dau','Cách chơi','Choi-va-trinh-bay'),('Van-hanh','Cài đặt và vận hành','Van-hanh'),('API','API và sự kiện','API')]:
+    for file,label,src in [('Bat-dau','Cách chơi','Choi-va-trinh-bay'),('Van-hanh','Cài đặt và vận hành','Van-hanh'),('API','API và sự kiện','API'),('Sau-tro','Sáu trò và sức máy','Sau-tro')]:
         document(file,label,(DOC/(src+'.md')).read_text('utf-8'))
     good=sum(s['ms']<3000 for s in samples)
     worst=max(s['ms'] for s in samples)
@@ -370,14 +370,32 @@ def render():
         extras=sum(s.get('wild',0)+s.get('announce',0) for s in plays['sac']['actions']),
         flows=listing(D['checks']),recover=listing(R['checks']),recovery=fmt(R['recoveryMs']/1000,3),widths=', '.join(map(str,layouts['chrome']['widths'])))
     document('Bao-cao','Kết quả kiểm thử',report,True)
-    spec=Template((ROOT/'tests'/'specification.tpl').read_text('utf-8')).substitute(
-        when=when,good=good,worst=worst,total=fmt(m['n']),p95=fmt(m['p95'],2))
-    assert spec.count('<article id="m')==27
-    (DOC/'Doi-chieu.html').write_text(spec,encoding='utf-8',newline='\n')
+    specification()
     print('Đã đối chiếu',len(cmds),'lệnh,',len(samples),'lượt tải,',combos,'tổ hợp và',len(C['checks']),'nhóm máy chủ.')
+
+def specification():
+    # Bảng đối chiếu hiện hành lấy số đo trực tiếp từ hồ sơ sáu trò.
+    from verify_round5 import verify,read as read_round
+    summary=verify()
+    assert summary==read_round('tong-hop')
+    start=read_round('tai')['started']
+    when=datetime.fromisoformat(start.replace('Z','+00:00')).astimezone(timezone(timedelta(hours=7))).strftime('%d/%m/%Y')
+    worst=max(row['max'] for group in read_round('trang')['results'].values() for row in group.values())
+    spec=Template((ROOT/'tests'/'specification.tpl').read_text('utf-8')).substitute(
+        when=when,good=summary['under3s'],worst=fmt(worst),total=fmt(summary['commands']),p95=fmt(summary['p95ms'],2))
+    assert spec.count('<article id="m')==27 and summary['layouts']==768 and summary['api']==19
+    assert 'bốn trò cố định' not in spec and 'Sáu trang trò chơi' in spec
+    (DOC/'Doi-chieu.html').write_text(spec,encoding='utf-8',newline='\n')
 
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Cần bật assert khi đối chiếu số liệu.')
+    if sys.argv[1:]==['--manuals']:
+        for file,label,src in [('Bat-dau','Cách chơi','Choi-va-trinh-bay'),('Van-hanh','Cài đặt và vận hành','Van-hanh'),
+                                ('API','API và sự kiện','API'),('Kiem-chung','Kiểm chứng lần 5','Kiem-chung')]:
+            document(file,label,(DOC/(src+'.md')).read_text('utf-8'))
+        specification()
+        print('Đã dựng năm tài liệu hiện hành, giữ nguyên báo cáo các lần trước.')
+        raise SystemExit(0)
     if '--collect' in sys.argv:collect()
     L=read('tai.json')
     P=read('trang.json')

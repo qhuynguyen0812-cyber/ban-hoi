@@ -1,0 +1,17 @@
+{
+ "profile": "qa",
+ "stopped": [
+  "worker",
+  "mail"
+ ],
+ "unchanged": [
+  "db",
+  "web",
+  "socket",
+  "config"
+ ],
+ "messages": [
+  "OK - phat hien dung hai tac vu nen.",
+  "OK - khoi phuc hai tac vu nen, giu nguyen PHP, MySQL, Socket.IO va cau hinh."
+ ]
+}

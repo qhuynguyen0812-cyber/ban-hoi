@@ -1,0 +1,517 @@
+{
+  "retry": [
+    {
+      "case": "navigation_retry",
+      "run": 1,
+      "engine": "webkit",
+      "version": "17.4",
+      "seconds": 11.453,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-early",
+            "sameMatch": false,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                19
+              ],
+              [
+                "leaving",
+                23
+              ],
+              [
+                "frame",
+                34
+              ],
+              [
+                "retry",
+                119
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "cancel-late",
+            "sameMatch": true,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                19
+              ],
+              [
+                "leaving",
+                22
+              ],
+              [
+                "retry",
+                120
+              ],
+              [
+                "resume",
+                343
+              ],
+              [
+                "frame",
+                343
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "not-restored",
+            "slug": "chess",
+            "step": "cancel-early",
+            "ms": 6156
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_retry",
+      "run": 1,
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "seconds": 11.812,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-early",
+            "sameMatch": false,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                19
+              ],
+              [
+                "leaving",
+                19
+              ],
+              [
+                "frame",
+                21
+              ],
+              [
+                "retry",
+                120
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "cancel-late",
+            "sameMatch": false,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                18
+              ],
+              [
+                "leaving",
+                18
+              ],
+              [
+                "frame",
+                19
+              ],
+              [
+                "retry",
+                119
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "not-restored",
+            "slug": "chess",
+            "step": "cancel-early",
+            "ms": 4516
+          },
+          {
+            "kind": "not-restored",
+            "slug": "chess",
+            "step": "cancel-late",
+            "ms": 8438
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    }
+  ],
+  "session": [
+    {
+      "case": "navigation_finish",
+      "run": 1,
+      "engine": "webkit",
+      "version": "17.4",
+      "seconds": 14.797,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": false,
+            "boxes": 0,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "missing-result",
+            "slug": "chess",
+            "step": "cancel-summary",
+            "ms": 11891,
+            "boxes": 0
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_finish",
+      "run": 2,
+      "engine": "webkit",
+      "version": "17.4",
+      "seconds": 16.625,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": false,
+            "boxes": 0,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "missing-result",
+            "slug": "chess",
+            "step": "cancel-summary",
+            "ms": 13703,
+            "boxes": 0
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_finish",
+      "run": 1,
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "seconds": 10.875,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": false,
+            "boxes": 0,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "missing-result",
+            "slug": "chess",
+            "step": "cancel-summary",
+            "ms": 7500,
+            "boxes": 0
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_finish",
+      "run": 2,
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "seconds": 10.266,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": false,
+            "boxes": 0,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "missing-result",
+            "slug": "chess",
+            "step": "cancel-summary",
+            "ms": 7516,
+            "boxes": 0
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_finish",
+      "run": 1,
+      "engine": "webkit",
+      "version": "27.2",
+      "seconds": 9.75,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": false,
+            "boxes": 0,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "missing-result",
+            "slug": "chess",
+            "step": "cancel-summary",
+            "ms": 7703,
+            "boxes": 0
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_finish",
+      "run": 2,
+      "engine": "webkit",
+      "version": "27.2",
+      "seconds": 9.609,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": false,
+            "boxes": 0,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "missing-result",
+            "slug": "chess",
+            "step": "cancel-summary",
+            "ms": 7781,
+            "boxes": 0
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_session",
+      "run": 1,
+      "engine": "webkit",
+      "version": "17.4",
+      "seconds": 11.641,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-after-renewal",
+            "refresh": [
+              200
+            ],
+            "sameMatch": false,
+            "sameDocument": true,
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "lost-session",
+            "slug": "chess",
+            "step": "cancel-after-renewal",
+            "ms": 7296
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_session",
+      "run": 1,
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "seconds": 8.703,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-after-renewal",
+            "refresh": [
+              200
+            ],
+            "sameMatch": false,
+            "sameDocument": true,
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "lost-session",
+            "slug": "chess",
+            "step": "cancel-after-renewal",
+            "ms": 5375
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    },
+    {
+      "case": "navigation_session",
+      "run": 1,
+      "engine": "webkit",
+      "version": "27.2",
+      "seconds": 8.25,
+      "exit": 1,
+      "report": {
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "cancel-after-renewal",
+            "refresh": [
+              200
+            ],
+            "sameMatch": false,
+            "sameDocument": true,
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [
+          {
+            "kind": "lost-session",
+            "slug": "chess",
+            "step": "cancel-after-renewal",
+            "ms": 5578
+          }
+        ],
+        "complete": true,
+        "passed": false
+      }
+    }
+  ]
+}

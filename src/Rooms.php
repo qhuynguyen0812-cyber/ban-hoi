@@ -8,7 +8,9 @@ final class Rooms {
             'chess'=>['clock'=>choice(num($a['clock']??600),[180,300,600,900,1800])],
             'sac'=>['hand'=>num($a['hand']??6,4,9)],
             'ludo'=>['safe'=>flag($a['safe']??false)],
-            'pho'=>['rounds'=>choice(num($a['rounds']??18),[8,12,18,25,40])]
+            'pho'=>['rounds'=>choice(num($a['rounds']??18),[8,12,18,25,40])],
+            'cau-may'=>['wind'=>choice(num($a['wind']??2),[1,2,3])],
+            'dao-ngoc'=>['voyages'=>choice(num($a['voyages']??9),[6,9,12])]
         };
     }
     public static function room(int $id,bool $lock=true): array {
@@ -19,7 +21,7 @@ final class Rooms {
     }
     public static function seats(int $id): array {
         $items=rows("SELECT s.seat_no,s.user_id,s.ready,u.display_name,u.avatar_url,u.username,u.role,
-            COALESCE(u.last_seen>NOW(3)-INTERVAL 25 SECOND,0) AS online
+            COALESCE(u.status='active' AND u.last_seen>NOW(3)-INTERVAL 25 SECOND,0) AS online
             FROM room_seats s LEFT JOIN users u ON u.id=s.user_id WHERE s.room_id=? ORDER BY s.seat_no",[$id]);
         foreach($items as &$s)if(!$s['user_id']){
             $s['display_name']='Máy '.['Mít','Na','Bơ','Ổi','Mận','Dâu'][$s['seat_no']-1];
@@ -64,7 +66,14 @@ final class Rooms {
         $secs=choice(num($a['seconds']??45),[15,30,45,60,90,120]);
         $rules=$preset?decode($g['default_rules']):($a['rules']??[]);
         demand(is_array($rules));
-        return [$n,$secs,encode(self::rule($g['slug'],$rules))];
+        $rules=self::rule($g['slug'],$rules);
+        if(array_key_exists('botLevel',$a)){
+            $levels=$g['slug']==='chess' && Stockfish::installed()?['practice','club','strong','expert']:['practice','expert'];
+            $level=choice($a['botLevel'],$levels);
+            // Giữ JSON mặc định khớp các phòng ghép nhanh từ phiên bản trước.
+            if($level!=='expert')$rules['botLevel']=$level;
+        }
+        return [$n,$secs,encode($rules)];
     }
     private static function access(array $a,?array $r=null): array {
         $mode=choice($a['access']??'public',['public','pin','invite']);
@@ -99,7 +108,7 @@ final class Rooms {
     private static function make(array $g,array $a,int $host,bool $quick=false,bool $ranked=false): array {
         [$n,$secs,$rules]=self::options($a,$g,$quick||$ranked);
         [$mode,$secret]=self::access($quick||$ranked?[]:$a);
-        $title=$ranked?'Xếp hạng · '.$g['name']:($quick?'Ghép nhanh · '.$g['name']:field($a,'name',2,72));
+        $title=$ranked?'Xếp hạng · '.$g['name']:($quick?(!empty($a['solo'])?'Chơi với máy · ':'Ghép nhanh · ').$g['name']:field($a,'name',2,72));
         $watch=$ranked||$quick||flag($a['spectators']??true);
         for($i=0;;$i++){
             $code=(string)random_int(100000,999999);
@@ -123,15 +132,23 @@ final class Rooms {
         $g=row('SELECT * FROM games WHERE slug=? AND enabled=1 FOR UPDATE',[$slug]);
         demand($g,'Trò chơi đang tạm đóng.',404);
         self::idle($uid);
-        if($op==='ranked')return self::enqueue($a,$g,$uid);
         $solo=$op==='quick' && flag($a['solo']??false);
+        if(!$solo && $op!=='create'){
+            demand(!array_key_exists('botLevel',$a) && !isset($a['rules']['botLevel']),'Chỉ chọn trình độ cho phòng có máy.');
+        }
+        if($op==='ranked')return self::enqueue($a,$g,$uid);
         if($op==='quick' && !$solo){
             [$n,$sec,$rules]=self::options($a,$g,true);
             $candidates=rows("SELECT id FROM rooms WHERE game_id=? AND state='waiting' AND mode='casual' AND access_mode='public'
                 AND capacity=? AND turn_seconds=? AND rules=CAST(? AS JSON) ORDER BY id",[$g['id'],$n,$sec,$rules]);
             foreach($candidates as $c){
                 $r=row("SELECT * FROM rooms WHERE id=? AND state='waiting' AND access_mode='public' AND capacity=? AND turn_seconds=? AND rules=CAST(? AS JSON) FOR UPDATE",[$c['id'],$n,$sec,$rules]);
-                if(!$r||val('SELECT COUNT(*) FROM room_seats WHERE room_id=?',[$r['id']])>=$n || !self::compatible($r['id'],$uid))continue;
+                if(!$r)continue;
+                // Dùng cùng điều kiện trực tuyến như lúc bắt đầu ván. Giữ ghế cho người
+                // đang nối lại, nhưng không đẩy người ghép nhanh vào một bàn bị kẹt.
+                $seats=self::seats($r['id']);
+                if(count($seats)>=$n || array_filter($seats,static fn($p)=>$p['user_id'] && !$p['online'])
+                    || !self::compatible($r['id'],$uid))continue;
                 self::seat($r,$uid,false);
                 self::changed($r['id']);
                 return ['id'=>$r['id']];
@@ -204,7 +221,7 @@ final class Rooms {
             // Vé chơi có thể dùng để xem. Vé xem chỉ hợp lệ ở thao tác watch, kể cả khi ghế vừa trống.
             $inv=row('SELECT * FROM invitations WHERE room_id=? AND token_hash IN (?,?) AND used_at IS NULL AND expires_at>NOW(3) FOR UPDATE',
                 [$id,digest($token),$watch?digest('watch:'.$token):null]);
-            demand($inv && (!$inv['recipient_id']||$inv['recipient_id']===$uid) && !blocked($inv['sender_id'],$uid),'Lời mời đã dùng, hết hạn hoặc không dành cho bạn.',403);
+            demand($inv && val('SELECT 1 FROM room_seats WHERE room_id=? AND user_id=?',[$id,$inv['sender_id']]) && (!$inv['recipient_id']||$inv['recipient_id']===$uid) && !blocked($inv['sender_id'],$uid),'Lời mời đã dùng, hết hạn hoặc không dành cho bạn.',403);
             query('UPDATE invitations SET used_at=NOW(3) WHERE id=?',[$inv['id']]);
         }elseif($r['access_mode']!=='public'){
             $pin=field($a,'pin',0,6,'');
@@ -256,6 +273,9 @@ final class Rooms {
         $old=val('SELECT user_id FROM room_seats WHERE room_id=? AND seat_no=?',[$id,$seat]);
         demand($old!==false,'Ghế đang trống.');
         query('DELETE FROM room_seats WHERE room_id=? AND seat_no=?',[$id,$seat]);
+        // Mọi đường rời ghế đều qua đây, kể cả dọn ghế mất kết nối.
+        // Thu hồi cả vé chơi lẫn vé xem của đúng người vừa rời.
+        if($old!==null)query('UPDATE invitations SET used_at=NOW(3) WHERE room_id=? AND sender_id=? AND used_at IS NULL',[$id,$old]);
         if($old===$r['host_id']){
             $next=val('SELECT user_id FROM room_seats WHERE room_id=? AND user_id IS NOT NULL ORDER BY seat_no LIMIT 1',[$id]);
             if(!$next && $r['state']==='waiting'){self::close($id);queueEvent('table',[$old],['id'=>$id,'closed'=>true]);return;}

@@ -28,6 +28,12 @@ final class Chess {
             if(self::idx($m,2)===$s['ep'] && strtolower($s['board'][self::idx($m)])==='p'){$ep=$s['ep'];break;}
         return hash('sha256',$s['board'].$s['turn'].$s['rights'].'/'.$ep);
     }
+    // FEN của chính bàn cờ trên máy chủ, dùng khi trao đổi với bộ máy cờ.
+    public static function fen(array $s): string {
+        $rows=array_map(static fn($r)=>preg_replace_callback('/\.+/',static fn($m)=>(string)strlen($m[0]),$r),str_split($s['board'],8));
+        return implode('/',$rows).' '.($s['turn']?'b':'w').' '.($s['rights']?:'-').' '
+            .($s['ep']<0?'-':self::square($s['ep'])).' '.$s['half'].' '.(intdiv($s['ply'],2)+1);
+    }
     public static function check(string $board,int $side): bool {
         return self::attacked($board,strpos($board,$side?'k':'K'),1-$side);
     }
@@ -166,7 +172,13 @@ final class Chess {
         $move=$a['move']??null;
         demand($i===$s['turn'] && $type==='move' && in_array($move,$s['legal'],true),'Nước cờ không hợp lệ.');
         if($s['offer']!==$i)$s['offer']=null;
+        $remember=isset($s['botLevel']) && $s['botLevel']!=='practice';
+        if($remember)$position=$s['uciPosition']??self::fen($s);
         $s=self::step($s,$move);
+        if($remember){
+            // Các nước có thể lặp lại được gửi kèm để máy cân nhắc hòa ba lần.
+            $s['uciPosition']=$s['half']===0?self::fen($s):$position.(str_contains($position,' moves ')?' ':' moves ').$move;
+        }
         $s['legal']=self::legal($s);
         $s['check']=self::check($s['board'],$s['turn']);
         if($s['half']===0)$s['seen']=[];
@@ -183,8 +195,70 @@ final class Chess {
     }
     public static function view(array $s,?int $i): array {
         $s['canOffer']=$s['turn']===$i && $s['offer']===null && ($s['offeredAt']??-1)!==$s['ply'];
-        unset($s['seen'],$s['offeredAt']);
+        unset($s['seen'],$s['offeredAt'],$s['uciPosition']);
         return $s;
+    }
+    // Máy dự phòng bằng PHP tính cả phản công, nước bắt tiếp theo và vị trí quân.
+    private static function evaluate(array $s): int {
+        $board=$s['board'];$white=0;$count=64-substr_count($board,'.');
+        for($j=0;$j<64;$j++){
+            $piece=$board[$j];if($piece==='.')continue;
+            $x=$j%8;$y=intdiv($j,8);$side=self::side($piece);
+            $advance=$side?$y:7-$y;
+            $center=7-abs(3.5-$x)-abs(3.5-$y);
+            $p=strtolower($piece);
+            $white+=($side?-1:1)*(self::WEIGHT[$p]+match($p){
+                'p'=>[0,0,4,12,23,46,120,0][$advance]+2*$center,
+                'n','b'=>7*$center-($advance===0?12:0),
+                'r'=>$advance===6?16:0,
+                'q'=>2*$center,
+                'k'=>$count<=10?6*$center:($advance>0?-45:(in_array($x,[2,6],true)?42:0))
+            });
+        }
+        return (int)($s['turn']?-$white:$white);
+    }
+    private static function search(array $s,int $depth,int $alpha,int $beta,int &$budget): int {
+        if(--$budget<0)return self::evaluate($s);
+        $check=self::check($s['board'],$s['turn']);
+        if($depth<1 && !$check){
+            $score=self::evaluate($s);
+            if($score>=$beta || $depth<0)return $score;
+            $alpha=max($alpha,$score);
+        }elseif($depth<-1)return self::evaluate($s);
+        $legal=self::legal($s);
+        if(!$legal)return $check?-100000-$depth:0;
+        $moves=[];
+        foreach($legal as $move){
+            $victim=strtolower($s['board'][self::idx($move,2)]);
+            if($depth<=0 && !$check && $victim==='.' && !isset($move[4]))continue;
+            $moves[$move]=self::WEIGHT[$victim]+(isset($move[4])?self::WEIGHT[$move[4]]:0);
+        }
+        arsort($moves);
+        foreach($moves as $move=>$_){
+            $value=-self::search(self::step($s,$move),$depth-1,-$beta,-$alpha,$budget);
+            if($value>$alpha)$alpha=$value;
+            if($alpha>=$beta || $budget<0)break;
+        }
+        return $alpha;
+    }
+    public static function expert(array $s): array {
+        $budget=1350;
+        $best=-200000;$choice=$s['legal'][0];
+        $ordered=[];
+        foreach($s['legal'] as $move){
+            $next=self::step($s,$move);
+            $ordered[$move]=-self::evaluate($next)+(self::check($next['board'],$next['turn'])?1300:0);
+        }
+        arsort($ordered);
+        foreach($ordered as $move=>$_){
+            $next=self::step($s,$move);
+            $score=-self::search($next,1,-200000,-$best,$budget);
+            if($budget<0)break;
+            if($next['half']>0 && ($s['seen'][self::key($next)]??0)>=2)$score=0;
+            if($score>$best){$best=$score;$choice=$move;}
+            if($best>=99000)break;
+        }
+        return ['type'=>'move','move'=>$choice];
     }
     public static function bot(array $s): array {
         $best=-INF; $choice=null;

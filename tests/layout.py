@@ -38,7 +38,7 @@ def view(page,selector,width,height=900,name=None):
       }).map(el=>el.innerText),
       broken:[...document.images].filter(x=>!x.naturalWidth).map(i=>i.src),
       buttons:[...document.querySelectorAll('button,a.button')].filter(b=>b.clientWidth&&b.scrollWidth>b.clientWidth+3).map(b=>b.innerText).slice(0,4),
-      board:[...document.querySelectorAll('.chess-board,.color-table,.ludo-board,.town-board')].map(b=>[b.offsetWidth,b.offsetHeight]),
+      board:[...document.querySelectorAll('.chess-board,.color-table,.ludo-board,.town-board,.sky-grid,.sea-map')].map(b=>[b.offsetWidth,b.offsetHeight]),
       clipped:[...document.querySelectorAll('.lot,.seat,.color-card,.game-actions,.player-strip')].filter(b=>b.scrollWidth>b.clientWidth+5||b.scrollHeight>b.clientHeight+5).map(b=>b.className).slice(0,3)})""")
     if name: page.screenshot(path=str(ART/(name+'.png')),animations='disabled',full_page=True)
     return info
@@ -122,7 +122,7 @@ def inspect_layout(engine='chrome',og=False,skip_play=False):
         page.wait_for_selector('.hero')
         if og:preview(page)
         nav_count=nav_edges(page,issues,'Trước đăng nhập')
-        for route,sel in [('home','.hero'),('rooms','.filters'),('games','.gamegrid'),('game/pho','.detail-head'),('ranking','.ranking'),('search','form.filters'),('guide','.prose'),('contact','.prose')]:
+        for route,sel in [('home','.hero'),('rooms','.filters'),('games','.gamegrid'),('game/pho','.detail-head'),('game/cau-may','.detail-head'),('game/dao-ngoc','.detail-head'),('ranking','.ranking'),('search','form.filters'),('guide','.prose'),('contact','.prose')]:
             page.goto(URL+'#'+route)
             page.wait_for_selector(sel)
             for w in widths:
@@ -130,7 +130,7 @@ def inspect_layout(engine='chrome',og=False,skip_play=False):
                 v=view(page,sel,w,name=name)
                 if any(v.values()):issues.append((route,w,v))
         if not skip_play:
-            for slug in ('pho','chess','sac','ludo'):
+            for slug in ('pho','chess','sac','ludo','cau-may','dao-ngoc'):
                 page.set_viewport_size({'width':1440,'height':900})
                 solo(page,slug)
                 for w in widths:
@@ -142,7 +142,7 @@ def inspect_layout(engine='chrome',og=False,skip_play=False):
             page.wait_for_selector('.profile-toggle')
             nav_count+=nav_edges(page,issues,'Đã có tài khoản khách')
         browser.close()
-    report={'engine':engine,'version':browser.version,'widths':widths,'pages':8,'boards':0 if skip_play else 4,'navChecks':nav_count,'issues':issues}
+    report={'engine':engine,'version':browser.version,'widths':widths,'pages':10,'boards':0 if skip_play else 6,'navChecks':nav_count,'issues':issues}
     (ART/('layout-'+engine+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(engine,'vấn đề',len(issues),issues[:8])
     assert not issues

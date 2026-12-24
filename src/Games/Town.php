@@ -179,6 +179,66 @@ final class Town {
     public static function view(array $s,?int $i): array {
         return $s+['worth'=>self::worth($s),'map'=>self::map()];
     }
+    // Phân bố tổng hai xúc xắc qua các lượt còn lại. Ô tạm giữ đưa người chơi về trạm.
+    private static function visits(int $pos,int $turns): array {
+        static $memo=[];
+        if(isset($memo[$pos][$turns]))return $memo[$pos][$turns];
+        $count=array_fill(0,40,0.0);
+        if($turns>0){
+            if($turns>1)$count=self::visits($pos,$turns-1);
+            $dist=$turns===1?[$pos=>1.0]:$memo[$pos]['at'][$turns-1];
+            $next=[];
+            foreach($dist as $from=>$chance)foreach([1,2,3,4,5,6,5,4,3,2,1] as $k=>$ways){
+                $spot=($from+2+$k)%40;
+                if($spot===26)$spot=10;
+                $next[$spot]=($next[$spot]??0)+$chance*$ways/36;
+            }
+            $memo[$pos]['at'][$turns]=$next;
+            foreach($next as $spot=>$p)$count[$spot]+=$p;
+        }
+        return $memo[$pos][$turns]=$count;
+    }
+    public static function expert(array $s): array {
+        $i=$s['turn'];$cash=$s['coins'][$i];$left=$s['limit']-$s['round'];
+        $map=self::map();
+        // Giữ tiền và tránh trả phí khi gần hết ván. Không biết trước kết quả tung.
+        if($s['phase']==='roll')return ['type'=>'roll'];
+        $visits=array_fill(0,40,0.0);
+        foreach($s['pos'] as $p=>$pos){
+            if($p===$i || in_array($p,$s['out'],true))continue;
+            $remaining=max(0,$left+(int)($p>$i)-(int)($s['jail'][$p]>0));
+            foreach(self::visits($pos,$remaining) as $j=>$n)$visits[$j]+=$n;
+        }
+        $best=-INF;$sale=INF;$build=$sell=null;$want=false;
+        foreach($s['owner'] as $j=>$owner){
+            $offer=$owner===null && $j===$s['pos'][$i] && $s['phase']==='buy';
+            if(!$offer && $owner!==$i)continue;
+            $level=$s['level'][$j];$lot=$map[$j];$rent=$lot['rent'];$fee=$lot['build'];
+            $price=$offer?$lot['cost']:0;
+            if($s['phase']==='debt'){
+                $lost=$rent[$level]-($level?$rent[$level-1]:0);
+                $impact=$lost*$visits[$j]/max(1,self::resale($s,$j));
+                if($impact<$sale){$sale=$impact;$sell=$j;}
+                continue;
+            }
+            // Chỉ đầu tư khi tiền thuê dự kiến bù được phần mất khi bán lại.
+            $base=$offer?0:$rent[$level];
+            $reserve=$left>2?125:0;
+            for($to=$level+($offer?0:1);$to<=3;$to++){
+                $expense=$price+($to-$level)*$fee;
+                if($expense+$reserve>$cash || $s['actions']+$to-$level>6)break;
+                $gain=($rent[$to]-$base)*$visits[$j];
+                $net=1.8*$gain-.31*$expense;
+                $utility=$net/sqrt($expense);
+                if($net>0 && $offer)$want=true;
+                if(!$offer && $utility>$best){$best=$utility;$build=$j;}
+            }
+        }
+        if($s['phase']==='debt')return ['type'=>'sell','lot'=>$sell];
+        if($want)return ['type'=>'buy'];
+        if($best>0 && $build!==null)return ['type'=>'build','lot'=>$build];
+        return ['type'=>'end'];
+    }
     public static function bot(array $s): array {
         $i=$s['turn'];$map=self::map();$available=$s['coins'][$i];
         if($s['phase']==='roll')return ['type'=>$s['jail'][$i] && $available>350?'bail':'roll'];

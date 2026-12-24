@@ -3,13 +3,44 @@ declare(strict_types=1);
 namespace BanHoi;
 require __DIR__.'/../src/bootstrap.php';
 $origin=config('url');$ws=str_replace(['https://','http://'],['wss://','ws://'],config('originSocket'));
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' $ws; frame-ancestors 'none'; form-action 'self'");
+// Bản đồ nhập mô-đun giữ cùng một bản ui.js cho cả mã chính và các import tương đối.
+// Đổi nội dung tệp nào thì URL của tệp đó tự đổi. Không đặt dữ liệu phiên vào đây.
+function assetUrl(string $path): string {
+    return $path.'?v='.substr(hash_file('sha256',__DIR__.'/'.$path),0,16);
+}
+$imports=[];
+foreach(['ui','browse','account','room','boards','islands','motion','admin'] as $module){
+    $path='assets/'.$module.'.js';
+    $imports['./'.$path]='./'.assetUrl($path);
+}
+// Cổng chia sẻ đang chạy bản cũ chưa có các tệp mới trong danh sách cho phép.
+$studio=!(config()['friendsOnly']??false) || ($_SERVER['HTTP_X_BANHOI_ART']??'')==='1';
+if($studio){
+    $art=[
+        'poster'=>'assets/ban-hoi.webp','scene'=>'lib/tableau.js',
+        'lobby'=>'assets/doi-ban.webp','trophy'=>'assets/cup-vang.webp'
+    ];
+    foreach(['cau-may','dao-ngoc','chess','sac','ludo','pho'] as $slug){
+        $art[$slug]='assets/box-'.$slug.'.webp';
+    }
+    // Khi chép dở một bản cập nhật, dùng sảnh cũ cho tới khi đủ tệp.
+    foreach([...array_values($art),'assets/landing.js','assets/landing.css'] as $path){
+        if(!is_file(__DIR__.'/'.$path)){$studio=false;break;}
+    }
+}
+if($studio){
+    foreach($art as $name=>$path)$art[$name]=assetUrl($path);
+    $imports['./assets/landing.js']='./'.assetUrl('assets/landing.js');
+}
+$map=encode(['imports'=>$imports]);
+$mapHash=base64_encode(hash('sha256',$map,true));
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-$mapHash'; worker-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' $ws; frame-ancestors 'none'; form-action 'self'");
 header('Referrer-Policy: no-referrer');
 header('X-Content-Type-Options: nosniff');
 header('Permissions-Policy: microphone=(), camera=(), geolocation=()');
 header('Cache-Control: no-store');
 $title='Bàn Hội · Chơi boardgame trực tuyến';
-$desc='Chọn một trong bốn trò, rủ bạn vào bàn hoặc thử sức với máy.';
+$desc='Chơi Cầu Mây, Đảo Ngọc và các boardgame khác cùng bạn bè hoặc thử sức với máy.';
 $url=$origin.'/';
 if(is_string($_GET['room']??null) && preg_match('/^\d{6}$/D',$_GET['room'])){
     $title='Một lời mời từ Bàn Hội';
@@ -44,20 +75,27 @@ if(is_string($_GET['profile']??null) && ctype_digit($_GET['profile'])){
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Gấu trúc đỏ và bàn cờ Bàn Hội">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-<link rel="stylesheet" href="lib/bootstrap.min.css">
-<link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/play.css">
-<link rel="stylesheet" href="assets/people.css">
-<link rel="preload" href="lib/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<?php // Tải song song các mô-đun luôn dùng, kể cả khi mở phòng qua đường truyền chậm. ?>
-<?php foreach(['ui','browse','account','room','boards','motion','admin'] as $module): ?>
-<link rel="modulepreload" href="assets/<?=$module?>.js">
+<script type="importmap"><?=$map?></script>
+<?php foreach(['lib/bootstrap.min.css','assets/style.css','assets/play.css','assets/islands.css','assets/people.css'] as $sheet): ?>
+<link rel="stylesheet" href="<?=html(assetUrl($sheet))?>">
 <?php endforeach ?>
-<script src="lib/socket.io.min.js" defer></script>
-<script type="module" src="assets/app.js"></script>
+<?php foreach(['be-vietnam-pro-latin-400','be-vietnam-pro-vietnamese-400','baloo-2-latin-wght','baloo-2-vietnamese-wght'] as $font): ?>
+<link rel="preload" href="lib/<?=$font?>-normal.woff2" as="font" type="font/woff2" crossorigin>
+<?php endforeach ?>
+<?php if($studio): ?>
+<link rel="stylesheet" id="landing-style" href="<?=html(assetUrl('assets/landing.css'))?>" data-art="<?=html(encode($art))?>">
+<?php endif ?>
+<?php foreach($imports as $path): ?>
+<link rel="modulepreload" href="<?=html($path)?>">
+<?php endforeach ?>
+<script src="<?=html(assetUrl('lib/socket.io.min.js'))?>" defer></script>
+<script type="module" src="<?=html(assetUrl('assets/app.js'))?>"></script>
+<?php if(!$studio && !isset($_GET['room']) && !isset($_GET['result']) && !isset($_GET['profile'])): ?>
+<link rel="preload" href="assets/hero.svg" as="image" fetchpriority="low">
+<?php endif ?>
 </head>
 <body>
-<a class="visually-hidden-focusable" href="#main" id="skip">Bỏ qua trình đơn</a>
+<a class="visually-hidden-focusable" href="#main" id="skip" tabindex="0">Bỏ qua trình đơn</a>
 <header id="header"></header>
 <div id="livebar"></div>
 <main id="main" class="wrap" tabindex="-1"><div class="welcome"><img src="assets/logo.svg" width="60" alt=""><strong>Đang mở Bàn Hội…</strong></div></main>

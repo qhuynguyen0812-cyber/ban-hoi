@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('start','stop','restart','status')][string]$Action='start',
+    [ValidateSet('start','stop','restart','status','check','repair')][string]$Action='start',
     [ValidateSet('site','qa','trial','friends')][string]$ProfileName='site',
     [string]$PublicOrigin='',
     [switch]$Open
@@ -9,7 +9,7 @@ $root=(Resolve-Path -LiteralPath "$PSScriptRoot\..").Path
 Set-Location -LiteralPath $root
 $offset=@{site=0;qa=10;trial=20;friends=30}[$ProfileName]
 $sharing=$ProfileName -eq 'friends'
-if($sharing -and $Action -in @('start','restart')){
+if($sharing -and $Action -in @('start','restart','repair')){
     if($Open -or $PublicOrigin -cnotmatch '^https://[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:8443$'){
         throw 'Hay dung Mo-cho-ban-be.cmd de nhan dia chi HTTPS.'
     }
@@ -69,6 +69,29 @@ function Test-BanHoiReady {
         return ($health.ok -and $signal -eq 'banhoi-ws')
     }catch{return $false}
 }
+# Chi doi trang thai dich vu khi co lenh mo hoac khoi phuc.
+if($Action -eq 'check'){
+    if(Test-BanHoiReady){exit 0}
+    exit 3
+}
+function Start-BanHoiApplication {
+    [IO.File]::WriteAllText("$data\workers.state",'run')
+    Start-BanHoiProcess 'socket' $node @('bin/realtime.mjs') $ws
+    Start-BanHoiProcess 'web' $apache @('-f',"""$data\apache.conf""") $web
+    foreach($name in 'worker','mail'){
+        if(Test-Path -LiteralPath "bin/$name.php"){Start-BanHoiProcess $name $php @("bin/$name.php")}
+    }
+    # WinNT co the mo cong som, truoc khi tien trinh con nap xong PHP.
+    $healthy=$false
+    for($attempt=1;$attempt -le 12;$attempt++){
+        if(Test-BanHoiReady){$healthy=$true;break}
+        Start-Sleep -Milliseconds 350
+    }
+    if(!$healthy){throw "Chua mo duoc Ban Hoi. Kiem tra $data\apache.log, web.err.log va worker.err.log."}
+    if($sharing){Write-Output 'Ban Hoi: friends ready';return}
+    Write-Output "Ban Hoi: http://127.0.0.1:$web/"
+    if($Open){Start-Process "http://127.0.0.1:$web/"}
+}
 function Invoke-BanHoiAction {
     # Mo lai trong trinh duyet khong can ghi lai tai nguyen khi ung dung dang chay.
     if($Action -eq 'start' -and $Open -and (Test-BanHoiReady)){
@@ -124,13 +147,33 @@ function Invoke-BanHoiAction {
         Write-Output 'Da dung Ban Hoi.'
         if($Action -eq 'stop'){return}
     }
-    if(!(Test-Path -LiteralPath $php) -or !(Test-Path -LiteralPath $apache) -or !(Test-Path 'vendor/autoload.php') -or !(Test-Path 'node_modules/socket.io')){
+    if($Action -eq 'repair' -and !(Test-Path -LiteralPath "$data\mysql\auto.cnf")){
+        throw 'Khong khoi tao du lieu moi khi khoi phuc.'
+    }
+    if(!(Test-Path -LiteralPath $php) -or !(Test-Path -LiteralPath $apache) -or !(Test-Path 'vendor/autoload.php') -or !(Test-Path 'node_modules/socket.io') -or
+       !(Test-Path 'node_modules/three') -or !(Test-Path 'node_modules/esbuild')){
+        if($Action -eq 'repair'){throw 'Thieu goi cai dat. Hay kiem tra lai sau khi ket thuc cac van.'}
         & "$PSScriptRoot\install.ps1"
     }
     $mysql=(Get-Command mysqld.exe -ErrorAction SilentlyContinue).Source
     if(!$mysql -and (Test-Path -LiteralPath "$env:ProgramFiles\MySQL")){$mysql=Get-ChildItem -LiteralPath "$env:ProgramFiles\MySQL" -Filter mysqld.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName}
     if(!$mysql){throw 'Can MySQL Server 8 de chay Ban Hoi.'}
     $node=(Get-Command node.exe).Source
+    if($Action -eq 'repair'){
+        # Giu nguyen cau hinh, tai nguyen va cac tien trinh tot. Tuyet doi khong chay setup/install.
+        $cfg=[IO.File]::ReadAllText("$data\config.json") | ConvertFrom-Json
+        $url=if($sharing){$PublicOrigin}else{"http://127.0.0.1:$web"}
+        $origin=if($sharing){$PublicOrigin}else{"http://127.0.0.1:$ws"}
+        if($cfg.url -cne $url -or $cfg.originSocket -cne $origin -or $cfg.db.port -ne $port -or
+           $cfg.db.host -ne '127.0.0.1' -or ($ProfileName -ne 'site' -and $cfg.mail.mode -ne 'preview') -or
+           ($sharing -and (!$cfg.friendsOnly -or $cfg.relayOrigin -ne "http://127.0.0.1:$ws" -or
+           $cfg.oauth.google.id -or $cfg.oauth.facebook.id)) -or (Test-Path -LiteralPath "$data\setup.sql")){
+            throw 'Sai cau hinh ho so, khong khoi phuc.'
+        }
+        Start-BanHoiProcess 'db' $mysql @("--defaults-file=""$data\my.ini""",'--console') $port
+        Start-BanHoiApplication
+        return
+    }
     if($sharing){
         foreach($service in 'web','socket','db','worker','mail'){
             if(Get-BanHoiProcess $service){throw 'Hay tat ho so friends truoc khi doi ten mien.'}
@@ -150,26 +193,11 @@ function Invoke-BanHoiAction {
     Start-BanHoiProcess 'db' $mysql $mysqlArgs $port
     & $php bin/local.php install
     if($LASTEXITCODE){throw 'Loi cai dat co so du lieu.'}
-    if(!$sharing -or !(Test-Path -LiteralPath 'public/lib/icons.svg')){
+    if(!$sharing -or !(Test-Path -LiteralPath 'public/lib/icons.svg') -or !(Test-Path -LiteralPath 'public/lib/tableau.js')){
         & $node bin/assets.mjs
         if($LASTEXITCODE){throw 'Loi xuat tai nguyen.'}
     }
-    [IO.File]::WriteAllText("$data\workers.state",'run')
-    Start-BanHoiProcess 'socket' $node @('bin/realtime.mjs') $ws
-    Start-BanHoiProcess 'web' $apache @('-f',"""$data\apache.conf""") $web
-    foreach($name in 'worker','mail'){
-        if(Test-Path -LiteralPath "bin/$name.php"){Start-BanHoiProcess $name $php @("bin/$name.php")}
-    }
-    # WinNT co the mo cong som, truoc khi tien trinh con nap xong PHP.
-    $healthy=$false
-    for($attempt=1;$attempt -le 12;$attempt++){
-        if(Test-BanHoiReady){$healthy=$true;break}
-        Start-Sleep -Milliseconds 350
-    }
-    if(!$healthy){throw "Chua mo duoc Ban Hoi. Kiem tra $data\apache.log, web.err.log va worker.err.log."}
-    if($sharing){Write-Output 'Ban Hoi: friends ready';return}
-    Write-Output "Ban Hoi: http://127.0.0.1:$web/"
-    if($Open){Start-Process "http://127.0.0.1:$web/"}
+    Start-BanHoiApplication
 }
 
 # Hai lan nhay dup gan nhau khong duoc cung tao du lieu hoac chay trung worker.

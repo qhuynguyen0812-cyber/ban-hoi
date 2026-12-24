@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Sáu trò và sức máy · Bàn Hội</title>
+<link rel="icon" href="../public/assets/logo.svg"><link rel="stylesheet" href="doc.css"></head>
+<body id="dau"><header><div class="frame"><a class="brand" href="../Doc-truoc.html"><img src="../public/assets/logo.svg" alt="">Bàn Hội</a>
+<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="Sau-tro.html" aria-current="page">Kiểm thử</a><a href="Doi-chieu.html">Đặc tả</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
+<main class="manual"><article class="sheet"><span class="part">Nhóm 5 · Bàn Hội</span><h1 id="sau-tro-va-o-kho-cua-may">Sáu trò và độ khó của máy</h1>
+<p><strong>Bàn Hội · Nhóm 5 · Lần 4 · 19/12/2026</strong></p>
+<p>Chọn <strong>Chơi với máy → Cao thủ → Tiếp tục</strong> để thử mức mặc định. Cả sáu trò có mức <strong>Tập chơi</strong>. Khi đã cài Stockfish 19, Cờ vua có thêm <strong>Câu lạc bộ</strong> và <strong>Thi đấu</strong>. Chủ phòng có thể đổi độ khó trong lúc chờ. Ván có máy không tăng hoặc giảm điểm xếp hạng.</p>
+<p><a href="Bat-dau.html">Luật sáu trò</a> · <a href="../public/assets/ban-choi.pdf">Hai bàn in A4</a> · <a href="sau-tro/menu.png">Hộp chọn độ khó</a> · <a href="sau-tro/chess.png">Bàn Cờ vua</a></p>
+<h2 id="may-moi-manh-en-au">Máy mới mạnh đến đâu?</h2>
+<p>Máy Cao thủ Cờ vua dùng Stockfish 19 đạt <strong>100%</strong> trong <strong>24 ván</strong> đổi màu, vượt mục tiêu trên 70% điểm qua ít nhất 20 ván. PHP dựng thế cờ và kiểm tra nước trả về. Khi Stockfish chưa sẵn sàng, máy PHP tự tìm nước bằng cách tính cả nước đáp trả và các chuỗi bắt quân.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Trò và động cơ</th>
+<th style="text-align: right;">Ván</th>
+<th style="text-align: right;">Thắng</th>
+<th style="text-align: right;">Hòa</th>
+<th style="text-align: right;">Thua</th>
+<th style="text-align: right;">Điểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="sau-tro/chess.json">Cờ vua · Stockfish 19</a></td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td><a href="sau-tro/chess-php.json">Cờ vua · PHP</a></td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td><a href="sau-tro/cau-may.json">Cầu Mây</a></td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">96,36%</td>
+</tr>
+<tr>
+<td><a href="sau-tro/dao-ngoc.json">Đảo Ngọc</a></td>
+<td style="text-align: right;">2.400</td>
+<td style="text-align: right;">1.281</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">1.086</td>
+<td style="text-align: right;">54,06%</td>
+</tr>
+<tr>
+<td><a href="sau-tro/sac.json">Sắc màu</a></td>
+<td style="text-align: right;">2.400</td>
+<td style="text-align: right;">1.321</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.079</td>
+<td style="text-align: right;">55,04%</td>
+</tr>
+<tr>
+<td><a href="sau-tro/ludo.json">Cờ cá ngựa</a></td>
+<td style="text-align: right;">2.400</td>
+<td style="text-align: right;">1.404</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">996</td>
+<td style="text-align: right;">58,50%</td>
+</tr>
+<tr>
+<td><a href="sau-tro/pho.json">Phố hội</a></td>
+<td style="text-align: right;">2.400</td>
+<td style="text-align: right;">1.791</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">607</td>
+<td style="text-align: right;">74,67%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bấm tên trò trong bảng để xem từng cặp ván. Mỗi thế mở đầu được chơi hai lần. Máy Cao thủ đổi ghế ở lượt thứ hai. Một ván thắng tính 1 điểm, hòa tính 0,5 điểm. Tỷ lệ trên là tổng điểm chia số ván. Đối thủ là máy Tập chơi, dùng cách đánh cũ ở bốn trò ban đầu và chiến thuật cơ bản ở hai trò mới.</p>
+<p>Máy thử tách nguồn ngẫu nhiên dùng để chia bài, tạo bàn hoặc tung xúc xắc khỏi nguồn ngẫu nhiên dùng để chọn nước. Hai lượt đổi ghế bắt đầu từ cùng cấu hình và cùng hạt giống. Sau khi chọn các hành động khác nhau, diễn biến có thể khác nhau. Các phép đối chứng đều có <strong>hai ghế</strong>. Tỷ lệ này chỉ mô tả sức máy so với đối thủ đã chọn, chưa đo tỷ lệ thắng trước người hoặc ở bàn nhiều người.</p>
+<p>Mức 1.600 và 2.200 là mục tiêu điều chỉnh sức chơi của Stockfish qua UCI. Chưa hiệu chuẩn Elo với kỳ thủ. Mức Cao thủ yêu cầu tối đa 110.000 nút tìm kiếm hoặc 180 mili giây tính nước. Khởi động, chờ lượt và truyền tin mất thêm thời gian. Trên giao diện, xem chữ <strong>Stockfish</strong> hoặc <strong>PHP</strong> sau khi máy đi để biết động cơ thực sự đã trả nước.</p>
+<h2 id="may-quyet-inh-the-nao">Máy quyết định thế nào?</h2>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Trò</th>
+<th>Ví dụ chiến thuật đã kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cờ vua</td>
+<td>Máy PHP tìm nước Hậu d8–h4 chiếu hết. Đối chiếu 21.281 thế cờ với python-chess 1.11.2, không phát hiện sai khác trong mẫu về nước hợp lệ, chiếu và thiếu lực.</td>
+</tr>
+<tr>
+<td><a href="sau-tro/cau-may.png">Cầu Mây</a></td>
+<td>Tính trước nước của đối thủ, ưu tiên đèn vàng khi hai bên cùng tranh được. Tính cả nối hai trục, lượt thưởng và trường hợp hết đường.</td>
+</tr>
+<tr>
+<td><a href="sau-tro/dao-ngoc.png">Đảo Ngọc</a></td>
+<td>Xét cả hai khả năng thành công và gặp xoáy trong tối đa bốn lượt. Về bến khi đã đủ thắng, chọn Vực Sâu khi cần 7 điểm hoặc lấy đúng màu còn thiếu để nhận 5 điểm.</td>
+</tr>
+<tr>
+<td>Sắc màu</td>
+<td>Tìm chuỗi đánh hết bài. Mô phỏng các cách chia từ thông tin công khai và bài của chính mình. Đổi toàn bộ bài kín và đảo chồng rút trong ca thử vẫn cho cùng quyết định.</td>
+</tr>
+<tr>
+<td>Cờ cá ngựa</td>
+<td>Xét nguy cơ bị đá, chặn ngựa sắp về đích của đối thủ và ưu tiên nước đưa quân cuối cùng về chuồng.</td>
+</tr>
+<tr>
+<td>Phố hội</td>
+<td>Ước tính cơ hội thu tiền thuê, ngừng mua khi đối thủ hết lượt ghé đất, bán đúng đất để trả nợ.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ở Sắc màu và Đảo Ngọc, lợi thế đo được nhỏ hơn Cầu Mây. Chia bài và kết quả lặn vẫn ảnh hưởng lớn. Máy không được xem trước kết quả gieo. Cả hai mức cùng dùng một bộ luật PHP, cùng xác suất và cùng đồng hồ. Khi người đang chơi mất kết nối, máy thay tạm ở bàn thường dùng mức cơ bản. Bàn xếp hạng không thêm máy.</p>
+<p><a href="sau-tro/api.json">Kiểm tra chiến thuật và API</a> · <a href="sau-tro/oracle.json">Đối chiếu Cờ vua</a> · <a href="../tests/strength.php">Kịch bản đấu đổi bên</a></p>
+<h2 id="hai-ban-moi">Hai bàn mới</h2>
+<p><strong>Cầu Mây</strong> dành cho hai người. Hai điểm xuất phát đối xứng ở A1 và F6. Tranh đèn vàng, dùng gió vượt cờ, nối cầu để lấy thêm điểm. Sau mỗi bốn cờ mới, người vừa đặt được chơi thêm nếu còn đường. Bộ thử chạy 1.200 ván, 40.800 nước trên 589 bố cục. Kết quả thắng của hai ghế lần lượt là 509 và 446 ván, hòa 245 ván. Mẫu này dùng để thử luật và nhánh kết thúc, chưa đủ kết luận hai ghế cân bằng tuyệt đối.</p>
+<p><strong>Đảo Ngọc</strong> dành cho 2–6 người. Ba bãi lặn dùng chung có mức thưởng và nguy cơ thay đổi theo lựa chọn của cả bàn. Về bến để giữ điểm hoặc gom đủ ba màu để tự cất. Bộ thử chạy 3.000 ván, 108.000 lượt và kiểm 300 trường hợp mặt xúc xắc theo bãi và bậc sóng.</p>
+<p>Trong hai phòng riêng, người xem theo dõi đủ 46 nước, gồm 34 nước Cầu Mây và 12 lượt Đảo Ngọc ở cấu hình 6 vòng. Hai bàn đều kiểm tra vé vào chơi, vé xem, chat, bàn phím, tải lại, tệp in và xem lại ván. Để chơi trực tiếp, in một mặt hai tờ A4 rồi cắt 20 thẻ ở trang Đảo Ngọc.</p>
+<p><a href="sau-tro/luat.txt">Nhật ký mô phỏng</a> · <a href="../public/assets/ban-choi.pdf">Bàn chơi để in</a> · <a href="sau-tro/giaodien.json">Dữ liệu giao diện</a></p>
+<h2 id="luat-giao-dien-va-du-lieu">Luật, giao diện và dữ liệu</h2>
+<ul>
+<li><strong>Máy chủ</strong> đã qua 14 bộ kiểm thử. Cả 63 tệp PHP và JavaScript được kiểm tra đều đúng cú pháp. Trong đó có 20 kiểm tra chiến thuật. Xác thực quyền, phiên, lệnh trùng và sai lượt diễn ra tại PHP. Socket.IO chuyển tín hiệu để các ghế đọc lại dữ liệu được phép xem.</li>
+<li><strong>Trình duyệt</strong> đã qua 768 tổ hợp bố cục trên Chrome, Edge, Firefox và WebKit ở 12 chiều rộng từ 320 đến 1.440 px. Chrome và WebKit còn kiểm thao tác chạm trên cả sáu trò. Đây là trình duyệt có mô phỏng kích thước màn hình và cảm ứng.</li>
+<li><strong>Ván chơi</strong> gồm sáu ván với máy và năm ván nhiều người, có bàn Đảo Ngọc và Sắc màu đủ sáu ghế. 1.552 lệnh, trong đó 242 lệnh máy, khớp từng ghế với nhật ký MySQL. Các phiên chơi kiểm tra tải lại, vé mời, đổi kết nối và quyền xem.</li>
+<li><strong>Độ dễ đọc</strong> được kiểm qua 34 lượt quét axe-core. Không ghi nhận vi phạm tự động. Kiểm tra riêng 48 màu nền đặc và 178 vị trí chữ trên nền ảnh hoặc nền pha màu. Chưa kiểm đủ mọi tổ hợp màu, trình đọc màn hình và thiết bị thật.</li>
+<li><strong>Nâng cấp</strong> đã thử từ 005 lên 006. Giữ nguyên người dùng, điểm, huy hiệu, phòng, ván, ghế và bốn sự kiện của ván cũ. Khởi động lại giữ nguyên dữ liệu và danh mục sáu trò. Thử thêm đường dự phòng PHP khi chưa cài Stockfish.</li>
+</ul>
+<p><a href="sau-tro/doi-chieu.json">Đối chiếu 16 tình huống</a> · <a href="sau-tro/nang-cap.json">Nâng cấp thử</a> · <a href="sau-tro/giaodien.json">Kết quả theo ghế</a></p>
+<h2 id="toc-o-tren-may-kiem-thu">Tốc độ trên máy kiểm thử</h2>
+<p>Bài tải chạy 10 phút, có 10 tài khoản và 90 khách, mỗi phiên dùng HTTP và Socket.IO riêng. Tổng cộng 35 bàn gồm 12 Cờ vua, 10 Cầu Mây, 4 Sắc màu, 4 Cờ cá ngựa, 3 Phố hội và 2 Đảo Ngọc. Cả 100 phiên duy trì kết nối. Đối chiếu 10.458 lệnh thuộc 176 ván với MySQL, không thiếu hoặc trùng lệnh trong mẫu. Phân vị 95% (p95) là thời gian mà ít nhất 95% mẫu không vượt quá.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Từ lúc gửi lệnh đến khi</th>
+<th style="text-align: right;">Trung vị</th>
+<th style="text-align: right;">p95</th>
+<th style="text-align: right;">Chậm nhất</th>
+<th style="text-align: right;">Dưới 500 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PHP xác nhận</td>
+<td style="text-align: right;">22,94 ms</td>
+<td style="text-align: right;">59,85 ms</td>
+<td style="text-align: right;">282,65 ms</td>
+<td style="text-align: right;">10.458</td>
+</tr>
+<tr>
+<td>Ghế cuối nhận tín hiệu</td>
+<td style="text-align: right;">65,92 ms</td>
+<td style="text-align: right;">111,79 ms</td>
+<td style="text-align: right;">314,11 ms</td>
+<td style="text-align: right;">10.458</td>
+</tr>
+<tr>
+<td>Tất cả ghế đọc lại ván</td>
+<td style="text-align: right;">90,06 ms</td>
+<td style="text-align: right;">148,27 ms</td>
+<td style="text-align: right;">345,18 ms</td>
+<td style="text-align: right;">10.458</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bài đo tách riêng <strong>12 bàn Cờ vua cùng đấu máy</strong>. Hai người đầu hàng khi đang chờ, cả hai ván dừng đúng lệnh thứ hai. 10 trên 10 bàn còn lại nhận nước Stockfish. Thời gian từ khi gửi lượt đầu đến lúc kiểm tra thấy nước đáp từ 3,34 đến 5,55 giây. Cùng lúc đó, hai phiên ở bàn thứ 13 chơi đến chiếu hết sau bốn nước. Mỗi tín hiệu tới trong 32–69 ms. Đây là một đợt mở máy đồng loạt.</p>
+<p>Bài tải trang dùng Chrome, tắt bộ nhớ đệm, độ trễ mô phỏng 50 ms, tải xuống 10 Mbps và tải lên 2 Mbps. Mỗi trang chạy 30 lần ở 1.366 × 768 và 30 lần ở 390 × 844. Đo đến khi có nội dung, ảnh, phông chữ và hai khung hình. Phòng chờ còn cần kết nối trực tiếp. Có 360 trong 360 lượt dưới 3 giây, lâu nhất 993 ms.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Trang</th>
+<th style="text-align: right;">p95 máy tính</th>
+<th style="text-align: right;">p95 màn hình hẹp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trang chủ</td>
+<td style="text-align: right;">939 ms</td>
+<td style="text-align: right;">854 ms</td>
+</tr>
+<tr>
+<td>Danh mục trò</td>
+<td style="text-align: right;">818 ms</td>
+<td style="text-align: right;">809 ms</td>
+</tr>
+<tr>
+<td>Tìm phòng</td>
+<td style="text-align: right;">789 ms</td>
+<td style="text-align: right;">799 ms</td>
+</tr>
+<tr>
+<td>Xếp hạng</td>
+<td style="text-align: right;">836 ms</td>
+<td style="text-align: right;">787 ms</td>
+</tr>
+<tr>
+<td>Chi tiết Cờ vua</td>
+<td style="text-align: right;">795 ms</td>
+<td style="text-align: right;">774 ms</td>
+</tr>
+<tr>
+<td>Phòng chờ</td>
+<td style="text-align: right;">819 ms</td>
+<td style="text-align: right;">818 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Máy chủ và máy tạo tải cùng chạy trên một máy Windows. Bài 100 phiên dùng chương trình gửi lệnh, không mở 100 trình duyệt đồ họa. Tốc độ qua Internet còn phụ thuộc thiết bị và đường truyền. Kết quả này chưa xác nhận 100 người chơi qua Internet hoặc 100 máy Cờ vua đồng thời.</p>
+<p><a href="sau-tro/tai.json">Tải 100 phiên</a> · <a href="sau-tro/lenh.csv">CSV từng lệnh</a> · <a href="sau-tro/mysql.json">Đối chiếu MySQL</a> · <a href="sau-tro/tables.json">Bàn máy đồng thời</a> · <a href="sau-tro/trang.json">Tốc độ tải trang</a> · <a href="sau-tro/luot-tai.jsonl">360 mẫu</a></p>
+<h2 id="kiem-tra-lai">Kiểm tra lại</h2>
+<p>Ở thư mục chứa <code>Mo-Ban-Hoi.cmd</code>, chạy <code>python -X utf8 tests/verify_six.py</code> để đối chiếu các biên bản đi kèm. Không cần mở máy chủ khi chỉ đối chiếu. Để chạy lại các trận, khởi động hồ sơ <code>qa</code> theo <a href="Van-hanh.html">hướng dẫn vận hành</a> rồi dùng PowerShell.</p>
+<pre><code class="language-powershell">$env:BANHOI_DATA = Join-Path $PWD '.local/qa'
+.\.local\php\php.exe tests/tactics.php
+.\.local\php\php.exe tests/islands.php --long
+.\.local\php\php.exe tests/strength.php chess 12 51912
+.\.local\php\php.exe tests/strength.php chess 10 51912 --php
+.\.local\php\php.exe tests/strength.php cau-may 55 51912
+foreach ($game in 'sac','ludo','pho','dao-ngoc') {
+    .\.local\php\php.exe tests/strength.php $game 1200 763217
+}
+node tests/bot_tables.mjs
+</code></pre>
+<p>Các số ngay sau tên trò là số cặp đấu và hạt giống. Stockfish cần được cài để thử động cơ này. Thời gian thực thi và lựa chọn nước có thể thay đổi theo máy. Kết quả mới ghi vào <code>output/strength</code>, tách khỏi biên bản bàn giao.</p>
+<h2 id="pham-vi-trinh-bay">Phạm vi trình bày</h2>
+<p>Website ưu tiên ghép phòng và chơi trực tuyến, cho phép khách thử. Phần hẹn gặp theo địa điểm, duyệt tham gia và đánh giá từng người sau buổi hẹn là phần mở rộng. Bản chia sẻ dùng cổng 8443, cần giữ máy chủ có điện, có mạng và kết nối Tailscale. Mỗi vé mời chỉ dùng một lần trong 15 phút. Trong hồ sơ chia sẻ, quản trị bị chặn, đăng nhập mạng xã hội tắt và email ở chế độ xem trước.</p>
+<p><a href="Doi-chieu.html">Đối chiếu 27 yêu cầu gốc</a> · <a href="Ra-soat.html">Báo cáo bốn trò lần 3</a> · <a href="Bao-cao.html">Hồ sơ trước đó</a></p></article></main>
+<footer class="row"><span>Bàn Hội · Nhóm 5 · Tài liệu ngoại tuyến</span><a href="#dau">Về đầu trang ↑</a></footer></body></html>

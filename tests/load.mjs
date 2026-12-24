@@ -10,9 +10,12 @@ import assert from 'node:assert/strict';
 const smoke=process.argv.includes('--smoke');
 const duration=smoke?25000:600000;
 const mixed=process.argv.includes('--mixed');
-const games=['chess','sac','ludo','pho'];
-const plan=smoke?games:[...Array(20).fill('chess'),...Array.from({length:5},()=>games.slice(1)).flat()];
-const tables=plan.map((game,index)=>({game,index,n:game==='chess'?2:4,players:[],actions:0,completed:0}));
+// Vẫn 35 bàn và 100 phiên. Hai bàn Đảo Ngọc dùng đủ sáu ghế.
+const sizes={chess:2,sac:4,ludo:4,pho:4,'cau-may':2,'dao-ngoc':6};
+const games=Object.keys(sizes);
+const copies=[12,4,4,3,10,2];
+const plan=smoke?games:games.flatMap((g,k)=>Array(copies[k]).fill(g));
+const tables=plan.map((game,index)=>({game,index,n:sizes[game],players:[],actions:0,completed:0}));
 const seats=tables.reduce((a,t)=>a+t.n,0);
 const clients=[],failures=[],measurements={},sampleLog=[],details=[];
 const signalErrors=[],availableMiB=[];
@@ -58,6 +61,7 @@ async function view(t){
  for(const [i,q] of t.snapshots.entries()){
    assert(q&&q.id===m.id&&q.version===m.version&&q.me===i&&q.state.turn===m.state.turn,'Lệch trạng thái giữa các ghế');
    assert.equal(q.people[i].user_id,t.players[i].user.id);
+   if(t.game==='cau-may'||t.game==='dao-ngoc')assert.deepEqual(q.state,m.state);
    if(t.game==='sac'){
      assert(!('deck' in q.state||'hands' in q.state||'discard' in q.state),'Lộ dữ liệu bài');
      assert.equal(q.state.hand.length,q.state.counts[i]);
@@ -102,6 +106,14 @@ function strategy(game,s){
     if(!s.die)return {type:'roll'};
     const target=Object.keys(s.legal).sort((a,b)=>s.legal[b]-s.legal[a])[0];
     return {type:'horse',horse:Number(target)};
+ }
+ if(game==='cau-may'){
+    const moves=Object.keys(s.legal);
+    return {type:'bridge',cell:Number(moves[randomInt(moves.length)])};
+ }
+ if(game==='dao-ngoc'){
+    if(s.cargo[i]>=6 && randomInt(3)!==0)return {type:'bank'};
+    return {type:'dive',reef:randomInt(3)};
  }
  if(s.phase==='roll')return {type:'roll'};
  if(s.phase==='buy'&&s.coins[i]>s.map[s.pos[i]].cost+140)return {type:'buy'};

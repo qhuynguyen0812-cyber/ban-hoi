@@ -1,0 +1,1666 @@
+{
+  "navigation-poll-webkit": {
+    "profile": "trial",
+    "engine": "webkit",
+    "version": "17.4",
+    "checks": [
+      {
+        "step": "poll-active",
+        "pulse": 200,
+        "room": 200
+      },
+      {
+        "step": "poll-reload-1",
+        "events": [
+          "leaving",
+          "tick",
+          "pulse",
+          "room",
+          "room",
+          "tick",
+          "hide",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true
+      },
+      {
+        "step": "poll-reload-2",
+        "events": [
+          "leaving",
+          "tick",
+          "pulse",
+          "room",
+          "room",
+          "tick",
+          "hide",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true
+      },
+      {
+        "step": "poll-reload-3",
+        "events": [
+          "leaving",
+          "tick",
+          "pulse",
+          "room",
+          "room",
+          "tick",
+          "hide",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true
+      },
+      {
+        "step": "bot-reload",
+        "version": 2,
+        "posts": 1,
+        "sameMatch": true,
+        "chat": true,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "tick",
+          "room",
+          "hide",
+          "show"
+        ]
+      },
+      {
+        "step": "close",
+        "posts": 2,
+        "closed": true
+      }
+    ],
+    "issues": [
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-1",
+        "ms": 17203,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "pulse",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 122,
+            "column": 22
+          },
+          {
+            "file": "app.js",
+            "function": "pulse",
+            "line": 119,
+            "column": 22
+          },
+          {
+            "file": "app.js",
+            "line": 522,
+            "column": 70
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=pulse due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-1",
+        "ms": 17203,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 523,
+            "column": 38
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-1",
+        "ms": 17203,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "late-read",
+        "slug": "chess",
+        "step": "poll-reload-1",
+        "ms": 17593
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-2",
+        "ms": 24531,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "pulse",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 122,
+            "column": 22
+          },
+          {
+            "file": "app.js",
+            "function": "pulse",
+            "line": 119,
+            "column": 22
+          },
+          {
+            "file": "app.js",
+            "line": 522,
+            "column": 70
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=pulse due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-2",
+        "ms": 24531,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 523,
+            "column": 38
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-2",
+        "ms": 24531,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "late-read",
+        "slug": "chess",
+        "step": "poll-reload-2",
+        "ms": 24922
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-3",
+        "ms": 31859,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "pulse",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 122,
+            "column": 22
+          },
+          {
+            "file": "app.js",
+            "function": "pulse",
+            "line": 119,
+            "column": 22
+          },
+          {
+            "file": "app.js",
+            "line": 522,
+            "column": 70
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=pulse due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-3",
+        "ms": 31859,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 523,
+            "column": 38
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "poll-reload-3",
+        "ms": 31859,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "late-read",
+        "slug": "chess",
+        "step": "poll-reload-3",
+        "ms": 32359
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "bot-reload",
+        "ms": 34625,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 69,
+            "column": 19
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 39004
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38770
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38434
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 44571
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      }
+    ],
+    "complete": true,
+    "passed": false
+  },
+  "navigation-poll-chrome": {
+    "profile": "trial",
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "checks": [
+      {
+        "step": "poll-active",
+        "pulse": 200,
+        "room": 200
+      },
+      {
+        "step": "poll-reload-1",
+        "events": [
+          "leaving",
+          "tick",
+          "pulse",
+          "room",
+          "tick",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true
+      },
+      {
+        "step": "poll-reload-2",
+        "events": [
+          "leaving",
+          "tick",
+          "pulse",
+          "room",
+          "tick",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true
+      },
+      {
+        "step": "poll-reload-3",
+        "events": [
+          "leaving",
+          "tick",
+          "pulse",
+          "room",
+          "tick",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true
+      },
+      {
+        "step": "bot-reload",
+        "version": 2,
+        "posts": 1,
+        "sameMatch": true,
+        "chat": true,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "room",
+          "show"
+        ]
+      },
+      {
+        "step": "close",
+        "posts": 2,
+        "closed": true
+      }
+    ],
+    "issues": [],
+    "complete": true,
+    "passed": true
+  },
+  "navigation-receipt-webkit": {
+    "profile": "trial",
+    "engine": "webkit",
+    "version": "17.4",
+    "checks": [
+      {
+        "step": "saved-play",
+        "saved": true,
+        "posts": 2,
+        "manualRetry": false,
+        "receipts": 0,
+        "warnings": [
+          "uncertain"
+        ],
+        "replay": 3,
+        "closed": true
+      },
+      {
+        "step": "saved-receipt",
+        "saved": true,
+        "posts": 2,
+        "manualRetry": false,
+        "receipts": 0,
+        "warnings": [
+          "uncertain"
+        ],
+        "replay": 3,
+        "closed": true
+      },
+      {
+        "step": "unsent-play",
+        "saved": false,
+        "posts": 3,
+        "manualRetry": true,
+        "receipts": 0,
+        "warnings": [
+          "uncertain"
+        ],
+        "replay": 3,
+        "closed": true
+      },
+      {
+        "step": "unsent-receipt",
+        "saved": false,
+        "posts": 3,
+        "manualRetry": true,
+        "receipts": 0,
+        "warnings": [
+          "uncertain"
+        ],
+        "replay": 3,
+        "closed": true
+      }
+    ],
+    "issues": [
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "saved-play",
+        "ms": 3547,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "receipt",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "boards.js",
+            "line": 177,
+            "column": 16
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=receipt due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "saved-play",
+        "ms": 3547,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "function": "afterMove",
+            "line": 199,
+            "column": 26
+          },
+          {
+            "file": "boards.js",
+            "line": 181,
+            "column": 38
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "saved-play",
+        "ms": 3657,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "missing-receipt",
+        "slug": "chess",
+        "step": "saved-play",
+        "ms": 7922,
+        "count": 0
+      },
+      {
+        "kind": "notice",
+        "slug": "chess",
+        "step": "saved-play",
+        "ms": 8125,
+        "warnings": [
+          "uncertain"
+        ]
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "saved-receipt",
+        "ms": 13141,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "function": "afterMove",
+            "line": 199,
+            "column": 26
+          },
+          {
+            "file": "boards.js",
+            "line": 181,
+            "column": 38
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "saved-receipt",
+        "ms": 13250,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "missing-receipt",
+        "slug": "chess",
+        "step": "saved-receipt",
+        "ms": 17469,
+        "count": 0
+      },
+      {
+        "kind": "notice",
+        "slug": "chess",
+        "step": "saved-receipt",
+        "ms": 17672,
+        "warnings": [
+          "uncertain"
+        ]
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "unsent-play",
+        "ms": 23141,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "receipt",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "boards.js",
+            "line": 177,
+            "column": 16
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=receipt due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "unsent-play",
+        "ms": 23141,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "function": "afterMove",
+            "line": 199,
+            "column": 26
+          },
+          {
+            "file": "boards.js",
+            "line": 181,
+            "column": 38
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "unsent-play",
+        "ms": 23235,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "missing-receipt",
+        "slug": "chess",
+        "step": "unsent-play",
+        "ms": 27469,
+        "count": 0
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "unsent-receipt",
+        "ms": 35110,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "function": "afterMove",
+            "line": 199,
+            "column": 26
+          },
+          {
+            "file": "boards.js",
+            "line": 181,
+            "column": 38
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "chess",
+        "step": "unsent-receipt",
+        "ms": 35219,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "missing-receipt",
+        "slug": "chess",
+        "step": "unsent-receipt",
+        "ms": 39469,
+        "count": 0
+      }
+    ],
+    "complete": true,
+    "passed": false
+  },
+  "navigation-receipt-chrome": {
+    "profile": "trial",
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "checks": [
+      {
+        "step": "saved-play",
+        "saved": true,
+        "posts": 2,
+        "manualRetry": false,
+        "receipts": 1,
+        "warnings": [],
+        "replay": 3,
+        "closed": true
+      },
+      {
+        "step": "saved-receipt",
+        "saved": true,
+        "posts": 2,
+        "manualRetry": false,
+        "receipts": 0,
+        "warnings": [
+          "uncertain"
+        ],
+        "replay": 3,
+        "closed": true
+      },
+      {
+        "step": "unsent-play",
+        "saved": false,
+        "posts": 3,
+        "manualRetry": true,
+        "receipts": 1,
+        "warnings": [
+          "uncertain"
+        ],
+        "replay": 3,
+        "closed": true
+      },
+      {
+        "step": "unsent-receipt",
+        "saved": false,
+        "posts": 3,
+        "manualRetry": true,
+        "receipts": 0,
+        "warnings": [
+          "uncertain"
+        ],
+        "replay": 3,
+        "closed": true
+      }
+    ],
+    "issues": [
+      {
+        "kind": "missing-receipt",
+        "slug": "chess",
+        "step": "saved-receipt",
+        "ms": 10531,
+        "count": 0
+      },
+      {
+        "kind": "notice",
+        "slug": "chess",
+        "step": "saved-receipt",
+        "ms": 10734,
+        "warnings": [
+          "uncertain"
+        ]
+      },
+      {
+        "kind": "missing-receipt",
+        "slug": "chess",
+        "step": "unsent-receipt",
+        "ms": 25609,
+        "count": 0
+      }
+    ],
+    "complete": true,
+    "passed": false
+  },
+  "navigation-island-webkit": {
+    "profile": "trial",
+    "engine": "webkit",
+    "version": "17.4",
+    "checks": [
+      {
+        "step": "bot-reload-1",
+        "posts": 3,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "room",
+          "match",
+          "room",
+          "tick",
+          "room",
+          "room",
+          "tick",
+          "hide",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true,
+        "version": 2,
+        "docked": true,
+        "replay": 5,
+        "closed": true
+      },
+      {
+        "step": "bot-reload-2",
+        "posts": 3,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "room",
+          "match",
+          "tick",
+          "room",
+          "tick",
+          "room",
+          "room",
+          "tick",
+          "hide",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true,
+        "version": 2,
+        "docked": true,
+        "replay": 5,
+        "closed": true
+      },
+      {
+        "step": "bot-reload-3",
+        "posts": 3,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "room",
+          "match",
+          "room",
+          "tick",
+          "room",
+          "room",
+          "tick",
+          "hide",
+          "show"
+        ],
+        "sameMatch": true,
+        "chat": true,
+        "version": 2,
+        "docked": true,
+        "replay": 5,
+        "closed": true
+      }
+    ],
+    "issues": [
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-1",
+        "ms": 6828,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 69,
+            "column": 19
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 39004
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38770
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38434
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 44571
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-1",
+        "ms": 6828,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-1",
+        "ms": 6828,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 523,
+            "column": 38
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-1",
+        "ms": 6828,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "late-read",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-1",
+        "ms": 7203
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-2",
+        "ms": 17281,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 69,
+            "column": 19
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 39004
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38770
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38434
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 44571
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-2",
+        "ms": 17281,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-2",
+        "ms": 17281,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 523,
+            "column": 38
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-2",
+        "ms": 17281,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "late-read",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-2",
+        "ms": 17625
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-3",
+        "ms": 27719,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 69,
+            "column": 19
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 39004
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38770
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 38434
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 7589
+          },
+          {
+            "file": "socket.io.min.js",
+            "line": 6,
+            "column": 44571
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-3",
+        "ms": 27734,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-3",
+        "ms": 27734,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          },
+          {
+            "file": "ui.js",
+            "function": "request",
+            "line": 95,
+            "column": 24
+          },
+          {
+            "file": "app.js",
+            "line": 165,
+            "column": 20
+          },
+          {
+            "file": "app.js",
+            "function": "syncTable",
+            "line": 160,
+            "column": 26
+          },
+          {
+            "file": "app.js",
+            "line": 523,
+            "column": 38
+          },
+          {
+            "file": "app.js",
+            "line": 514,
+            "column": 19
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "pageerror",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-3",
+        "ms": 27734,
+        "name": "Error",
+        "reason": "access-control",
+        "op": "room",
+        "stack": [
+          {
+            "file": "ui.js",
+            "line": 108,
+            "column": 21
+          }
+        ],
+        "message": "Fetch API cannot load /api.php?op=room due to access control checks."
+      },
+      {
+        "kind": "late-read",
+        "slug": "dao-ngoc",
+        "step": "bot-reload-3",
+        "ms": 28047
+      }
+    ],
+    "complete": true,
+    "passed": false
+  },
+  "navigation-island-chrome": {
+    "profile": "trial",
+    "engine": "chrome",
+    "version": "159.0.8154.110",
+    "checks": [
+      {
+        "step": "bot-reload-1",
+        "posts": 3,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "room",
+          "match",
+          "tick",
+          "tick",
+          "show",
+          "hide"
+        ],
+        "sameMatch": true,
+        "chat": true,
+        "version": 2,
+        "docked": true,
+        "replay": 5,
+        "closed": true
+      },
+      {
+        "step": "bot-reload-2",
+        "posts": 3,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "room",
+          "match",
+          "tick",
+          "tick",
+          "tick",
+          "show",
+          "hide"
+        ],
+        "sameMatch": true,
+        "chat": true,
+        "version": 2,
+        "docked": true,
+        "replay": 5,
+        "closed": true
+      },
+      {
+        "step": "bot-reload-3",
+        "posts": 3,
+        "events": [
+          "leaving",
+          "tick",
+          "tick",
+          "room",
+          "match",
+          "tick",
+          "tick",
+          "tick",
+          "show",
+          "hide"
+        ],
+        "sameMatch": true,
+        "chat": true,
+        "version": 2,
+        "docked": true,
+        "replay": 5,
+        "closed": true
+      }
+    ],
+    "issues": [],
+    "complete": true,
+    "passed": true
+  }
+}

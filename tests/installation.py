@@ -40,7 +40,7 @@ def page(browser,width):
     p.on('pageerror', lambda e: errors.append(type(e).__name__))
     p.on('response', lambda r:errors.append(r.status) if r.status>=500 else None)
     p.goto(URL)
-    expect(p.locator('#home-games .game-card')).to_have_count(4)
+    expect(p.locator('#home-games .game-card')).to_have_count(6)
     return p
 
 def act(p,key):
@@ -81,8 +81,8 @@ def main():
         assert http.get(URL+'health.php').json()['ok']
         assert http.get(cfg['originSocket']+'/health').text()=='banhoi-ws'
         boot=http.get(URL+'api.php?op=boot').json()['data']
-        assert not boot['providers'] and not boot['user'] and len(boot['games'])==4
-        passed('Bốn trò, PHP, MySQL và Socket.IO sẵn sàng')
+        assert not boot['providers'] and not boot['user'] and len(boot['games'])==6
+        passed('Sáu trò, PHP, MySQL và Socket.IO sẵn sàng')
         user='thu'+secrets.token_hex(6)
         address=user+'@example.test'
         password=secrets.token_hex(16)
@@ -150,6 +150,29 @@ def main():
         expect(admin.locator('.chart>div')).to_have_count(14)
         assert admin.context.request.get(URL+'api.php?op=admin&type=overview').ok
         passed('Đóng phòng, lưu lịch sử và mở bảng quản trị riêng')
+        # Kiểm tra cả hai đường đi bằng cùng một ván trên bản cài sạch và bản nâng cấp.
+        a.goto(URL+'#home')
+        a.locator('#home-games [data-game=chess][data-action=play-options]').click()
+        dialog=a.locator('form[data-form=play-options]')
+        expect(dialog.locator('[name=botLevel]')).to_have_value('expert')
+        expect(dialog.locator('[name=botLevel] option')).to_have_count(4 if boot['stockfish'] else 2)
+        dialog.locator('[type=submit]').click()
+        a.locator('.chess-board').wait_for()
+        a.locator('[data-square=e2]').click()
+        a.locator('.legal[data-square=e4]').click()
+        a.locator('.board-label[data-version="2"]').wait_for()
+        bot='Stockfish' if boot['stockfish'] else 'PHP'
+        expect(a.locator('#table-head')).to_contain_text('Cao thủ ('+bot+')')
+        a.locator('button[data-type=resign]').click()
+        a.locator('#confirm-ok').click()
+        a.locator('#modal .final-box').wait_for()
+        a.locator('#modal .modal-top button').click()
+        a.locator('.waiting-panel').wait_for()
+        act(a,'close-room')
+        a.locator('#confirm-ok').click()
+        a.wait_for_url('**/#rooms')
+        assert http.get(URL+'api.php?op=pulse').json()['data']['room'] is None
+        passed('Cờ vua dùng mặc định Cao thủ, trả nước bằng '+bot+' và đóng phòng')
         assert not outside and not errors,(outside,errors)
         b.close()
         edge.close()

@@ -76,6 +76,51 @@ final class Ludo {
         $s['legal']=self::legal($s);
         return $s;
     }
+    // Đếm số mặt xúc xắc có thể đưa quân đối phương tới đúng ô trong một lần đổ.
+    private static function danger(array $s,int $i,int $at): float {
+        if($at<0 || $at>=52 || ($s['safe'] && $at%13===0))return 0;
+        $square=($s['starts'][$i]+$at)%52;
+        $survive=1.0;
+        foreach($s['horses'] as $p=>$horses){
+            if($p===$i || in_array($p,$s['out'],true))continue;
+            $enemy=($square+52-$s['starts'][$p])%52;
+            $faces=[];
+            foreach($horses as $start){
+                if($start===-1 && $enemy===0)$faces[6]=true;
+                elseif($start>=0 && $enemy>$start && $enemy-$start<=6)$faces[$enemy-$start]=true;
+            }
+            $survive*=1-count($faces)/6;
+        }
+        return (1-$survive)*($at+12);
+    }
+    public static function expert(array $s): array {
+        if(!$s['die'])return ['type'=>'roll'];
+        $i=$s['turn'];$horses=$s['horses'][$i];$best=-INF;
+        $active=count(array_filter($horses,static fn($n)=>$n>=0 && $n<57));
+        foreach(self::legal($s) as $k=>$dest){
+            if($dest===57 && $active===1 && count(array_keys($horses,57,true))===3)return ['type'=>'horse','horse'=>$k];
+            $from=$horses[$k];$target=self::targets($s,$i,$dest);
+            $after=$s;
+            self::act($after,$i,['type'=>'horse','horse'=>$k]);
+            // Đá ngựa sắp về có giá trị hơn đá quân vừa xuất. Giữ đường ra cho lượt kế.
+            $value=$dest*.065;
+            if($target){
+                [$enemy,$victim]=$target;
+                $value+=11+$s['horses'][$enemy][$victim]*.92;
+                if(count(array_keys($s['horses'][$enemy],57,true))===3)$value+=20;
+            }
+            if($dest===0)$value+=($active<=1?7:2);
+            if($from===0 && in_array(-1,$horses,true))$value+=3;
+            if($dest===57)$value+=10;
+            elseif($dest>=52 && $from<52)$value+=9;
+            elseif($dest>=52)$value-=6;
+            // Khi đổ 6 có thêm một lượt để rời khỏi ô nguy hiểm.
+            $value+=self::danger($s,$i,$from)-($s['die']===6?.55:1.15)*self::danger($after,$i,$dest);
+            if($s['safe'] && $dest<52 && $dest%13===0)$value+=4;
+            if($value>$best){$best=$value;$horse=$k;}
+        }
+        return ['type'=>'horse','horse'=>$horse];
+    }
     public static function bot(array $s): array {
         if(!$s['die'])return ['type'=>'roll'];
         $best=-1;$horse=0;

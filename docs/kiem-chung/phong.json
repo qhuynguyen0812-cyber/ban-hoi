@@ -1,0 +1,41 @@
+{
+ "checks": [
+  {
+   "name": "Vé chưa dùng của ghế bị mời ra hết hiệu lực, vé của chủ còn dùng được",
+   "details": {
+    "people": 2
+   }
+  },
+  {
+   "name": "Hai thẻ gửi lại cùng lệnh, hai lệnh khác nhau và mười lệnh kết thúc chỉ tính điểm một lần",
+   "details": {
+    "commands": 27,
+    "stored": 3,
+    "rematch": true
+   }
+  },
+  {
+   "name": "Ghế trống ở giữa, bài kín và tái đấu khi một ghế rời bàn",
+   "details": {
+    "seats": [
+     1,
+     3,
+     4
+    ],
+    "next": [
+     3,
+     4
+    ],
+    "viewer": true
+   }
+  },
+  {
+   "name": "Ghép nhanh bỏ qua bàn vắng và dùng lại khi chủ quay về",
+   "details": {
+    "online": false,
+    "foundWhenBack": true
+   }
+  }
+ ],
+ "problems": []
+}

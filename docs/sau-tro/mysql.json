@@ -1,0 +1,10 @@
+{
+  "started": "2026-12-18T19:31:48.291Z",
+  "stopped": "2026-12-18T19:41:48.338Z",
+  "total": 10458,
+  "uniqueCommands": 10458,
+  "matches": 176,
+  "playerActions": 10458,
+  "csvSHA256": "a95b926afabc13d32115609039f5acce1f2ee58a8aaaf8c892c87c48997a1127",
+  "eventsSHA256": "8292c6d1d94e9fea98c303ffb8983575bf6d9feb38b03c3fd7a313b80af34e5f"
+}

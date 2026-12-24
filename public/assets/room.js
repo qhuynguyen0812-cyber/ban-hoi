@@ -1,4 +1,4 @@
-import {$,$$,h,icon,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,sound,now} from './ui.js'
+import {$,$$,h,icon,state,avatar,userName,game,printBoard,botNames,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,sound,now} from './ui.js'
 import {reportBtn} from './account.js'
 import {board,ticks,mark} from './boards.js'
 import {transition} from './motion.js'
@@ -9,13 +9,22 @@ export function chatShell(room,peer,readOnly=false){
  ${readOnly?'<p class="hint">Khán giả chỉ đọc cuộc trò chuyện.</p>':`<div class="reactions">${['👍','😄','❤️','👏','🤔','🎉'].map(item=>`<button data-action="react" aria-label="Gửi ${item}" data-text="${item}">${item}</button>`).join('')}</div>
  <form class="message-form" data-form="message"><input autocomplete="off" class="form-control" maxlength="600" name="body" placeholder="Nhập tin nhắn…" aria-label="Tin nhắn" required><button class="button primary square" aria-label="Gửi">${icon('send')}</button></form>`}</section>`
 }
+// Khi đổi phòng, khung chat cũ có thể còn hiển thị trong lúc tải trang kế tiếp.
+// Tín hiệu nối lại socket không được đọc hoặc gửi vào phòng đã rời.
+function currentChat(el){
+ if(!el||!state.user||el!==$('#chat'))return false
+ const [page,id]=route()
+ const room=Number(el.dataset.room)
+ if(room)return page==='room'&&+id===room&&state.table?.id===room&&state.closing!==room
+ return page==='dm'&&+id===Number(el.dataset.user)
+}
 let chatSeq=0
 export async function loadChat(before=null){
  const el=$('#chat')
- if(!el)return
+ if(!currentChat(el))return
  const seq=++chatSeq
  const o=await get('messages',{...el.dataset,...before?{before}:{}})
- if(seq!==chatSeq || el!==$('#chat'))return
+ if(seq!==chatSeq||!currentChat(el))return
  const list=$('#messages')
  const prev=list.scrollHeight,atEnd=list.scrollTop+list.clientHeight+50>=prev
  const html=(o.more?action('older','Xem tin cũ','history','plain mini',`data-id="${o.items[0].id}"`):'')+o.items.map(m=>{
@@ -34,8 +43,9 @@ export async function loadChat(before=null){
 }
 export async function sendChat(body){
  const target=$('#chat')
- if(!target||!body.trim())return
+ if(!currentChat(target)||!body.trim())return
  await post('message',{...target.dataset,body})
+ if(!currentChat(target))return
  const input=$('input[name="body"]',target);if(input&&input.value===body){input.value='';input.focus()}
  await loadChat()
 }
@@ -50,15 +60,32 @@ const me=r=>r.seats.find(p=>p.user_id===state.user?.id)
 const canStart=r=>r.seats.length>=2 && r.seats.every(p=>p.ready&&(p.online||!p.user_id))
 export function ruleText(r){
  const v=r.rules
- return ({chess:v.clock/60+' phút mỗi bên',sac:v.hand+' lá ban đầu',ludo:v.safe?'Vạch an toàn':'Đá trên mọi ô',pho:v.rounds+' vòng'})[r.slug]
+ return ({chess:v.clock/60+' phút mỗi bên',sac:v.hand+' lá ban đầu',ludo:v.safe?'Vạch an toàn':'Đá trên mọi ô',pho:v.rounds+' vòng',
+  'cau-may':v.wind+' gió mỗi bên','dao-ngoc':v.voyages+' vòng đi biển'})[r.slug]
+}
+export function connectionBadge(){
+ const [kind,symbol,label,hint]=!navigator.onLine
+   ? ['','wifi-off','Ngoại tuyến','Kiểm tra kết nối mạng để tiếp tục.']
+   : state.roomRead===false
+   ? ['','wifi-off','Đang nối lại','Đang đọc lại bàn. Hãy chờ đồng bộ trước khi đi tiếp.']
+   : state.live
+   ? ['ok','wifi','Trực tiếp','Nhận ngay tín hiệu khi bàn thay đổi.']
+   : state.roomRead===true
+   ? ['backup','refresh-cw','Dự phòng','Bạn vẫn chơi được. Khi mở bàn, trò chơi tự kiểm tra nước mới khoảng mỗi 1,5 giây.']
+   : ['','wifi-off','Đang nối lại','Đang kiểm tra kết nối đến bàn.']
+ return `<span class="connection ${kind}" title="${hint}" aria-label="${label}. ${hint}" role="status">${icon(symbol,16)} ${label}</span>`
 }
 export function roomHead(r){
  const live=r.state==='playing',ranked=r.mode==='ranked'
+ const level=r.match?.state.botLevel||r.rules.botLevel||'expert'
+ const bot=r.seats.some(p=>!p.user_id)
+ const engine=r.match?.state.lastBotEngine
+ const badge=bot?' · Máy '+botNames[level]+(r.slug==='chess'&&level!=='practice'&&engine?(engine==='stockfish'?' (Stockfish)':' (PHP)'):''):''
  return `<div class="table-heading"><div class="row-flex grow">
  <img src="assets/${r.slug}.svg" alt="" width="84" height="61" class="thumb">
- <div class="grow"><small>${h(r.game)} · ${ranked?'Xếp hạng':r.access_mode==='public'?'Công khai':'Riêng tư'} ${r.watching?'· Đang xem':''}</small>
+ <div class="grow"><small>${h(r.game)} · ${ranked?'Xếp hạng':r.access_mode==='public'?'Công khai':'Riêng tư'} ${r.watching?'· Đang xem':''}${h(badge)}</small>
  <h1>${h(r.name)}</h1></div></div>
- <div class="actions"><span class="connection ${state.live?'ok':''}">${icon(state.live?'wifi':'wifi-off',16)} ${state.live?'Trực tiếp':'Đang nối lại'}</span>
+ <div class="actions">${connectionBadge()}
  ${action('copy',h(r.code),'copy','soft code',`data-url="${h(r.code)}" title="Sao chép mã phòng"`)}
  ${!ranked&&!r.watching&&(!inviteToWatch(r)||r.allow_spectators)?action('invite',inviteToWatch(r)?'Mời xem':'Mời bạn','user-plus','pale'):''}
  ${only('rules','Luật chơi','book-open')}
@@ -68,7 +95,7 @@ export function roomHead(r){
 function slots(r){
  const mine=me(r)
  return `<section class="panel waiting-panel">
- <div class="section-head"><h2>Phòng chờ · ${r.seats.length}/${r.capacity}</h2><span class="tag">${icon('eye',15)} ${r.spectators} khán giả</span></div>
+ <div class="section-head"><h2 tabindex="-1">Phòng chờ · ${r.seats.length}/${r.capacity}</h2><span class="tag">${icon('eye',15)} ${r.spectators} khán giả</span></div>
  <div class="tags">${[r.turn_seconds+' giây mỗi lượt',ruleText(r),r.allow_spectators?'Cho phép xem':'Không khán giả'].map(t=>`<span class="tag">${h(t)}</span>`).join('')}</div>
  <div class="seat-grid">${Array.from({length:r.capacity},(_,i)=>{
    const p=r.seats.find(t=>t.seat_no===i+1)
@@ -77,7 +104,7 @@ function slots(r){
    return `<div class="seat ${p.ready?'is-ready':''}">
    <div class="seat-tools">${!self&&p.user_id?reportBtn(p.user_id):''}${isHost(r)&&!self?only('kick','Mời ra khỏi phòng','user-minus',`data-seat="${p.seat_no}"`):''}</div>
    ${avatar(p,'big')}<strong>${p.user_id&&p.role!=='guest'?profileLink(p):h(p.display_name)}${self?' (bạn)':''}</strong>
-   <span class="badge-soft ${p.ready?'':'full'}">${host?icon('crown',15)+' Chủ phòng':p.user_id&&!p.online?'Mất kết nối':p.ready?icon('check',15)+' Sẵn sàng':'Chưa sẵn sàng'}</span></div>`
+   <span class="badge-soft ${p.ready?'':'full'}">${host?icon('crown',15)+(p.online?' Chủ phòng':' Chủ phòng · Mất kết nối'):p.user_id&&!p.online?'Mất kết nối':p.ready?icon('check',15)+' Sẵn sàng':'Chưa sẵn sàng'}</span></div>`
  }).join('')}</div>
  ${r.last?`<a class="last-game" href="#replay/${r.last.id}">${icon('history')} <div class="grow"><b>Ván gần nhất · ${results[r.last.outcome]} ${r.last.score!=null?'· '+r.last.score+' điểm':''}</b><small>${h(r.last.reason)}</small></div>Xem lại ${icon('chevron-right')}</a>`:''}
  <div class="actions center">${isHost(r)?action('start','Bắt đầu','play','primary large',canStart(r)?'':'disabled')+action('close-room','Đóng phòng','','plain red'):mine?action('ready',mine.ready?'Hủy sẵn sàng':'Sẵn sàng','check',mine.ready?'soft large':'primary large'):''}
@@ -101,13 +128,19 @@ function matchPanel(r){
  ${action('players','Người chơi','users','soft mini')}</div>${logs(m)}`
 }
 export function tableMarkup(r){
+ state.roomRead=true
  state.table=r
  return `<div id="table-head">${roomHead(r)}</div><div class="table-grid"><div id="board-zone" tabindex="-1">${r.match?matchPanel(r):slots(r)}</div>${chatShell(r.id,null,r.watching)}</div>`
 }
 export function redrawTable(r){
  const prev=state.table
  if(!$('#board-zone')||prev?.id!==r.id || (prev.version>r.version) || (r.match&&prev.match?.id===r.match.id&&prev.match.version>r.match.version))return
- const different=prev.version!==r.version||prev.match?.version!==r.match?.version||prev.match?.id!==r.match?.id||prev.spectators!==r.spectators||prev.seats.some((p,i)=>p.online!==r.seats[i]?.online||p.display_name!==r.seats[i]?.display_name||p.avatar_url!==r.seats[i]?.avatar_url)
+ // Việc quay về hoặc chuyển quyền cho máy không nhất thiết tạo nước mới.
+ const presence=r.match?.people.some((p,i)=>{
+   const old=prev.match?.people[i]
+   return old?.controller!==p.controller||old?.disconnected_at!==p.disconnected_at
+ })
+ const different=presence||prev.version!==r.version||prev.match?.version!==r.match?.version||prev.match?.id!==r.match?.id||prev.spectators!==r.spectators||prev.seats.length!==r.seats.length||prev.seats.some((p,i)=>p.online!==r.seats[i]?.online||p.display_name!==r.seats[i]?.display_name||p.avatar_url!==r.seats[i]?.avatar_url)
  if(!different)return
  if(prev.match&&r.match?.version!==prev.match.version && $('#modal [data-action="wild"],#modal [data-action="promote"],#modal .lot-info'))close()
  if(prev.match&&r.match?.state.turn===r.match?.me&&prev.match.state.turn!==prev.match.me)sound()
@@ -126,7 +159,7 @@ export function redrawTable(r){
 }
 export function playersDialog(){
  const m=state.table.match
- modal('Người chơi',m.people.map((p,i)=>`<div class="person">${avatar({...p,avatar_url:p.avatar_url||'bot'})}<div class="grow"><strong>${p.user_id?profileLink(p):h(userName(p))}</strong><small>Ghế ${p.seat_no} · ${state.table.slug!=='chess'?'Số '+(i+1)+' · ':''}${p.controller==='bot'?'Máy':'Người chơi'}</small></div>${p.user_id&&p.user_id!==state.user.id?reportBtn(p.user_id,`data-match="${m.id}"`):''}</div>`).join(''))
+ modal('Người chơi',m.people.map((p,i)=>`<div class="person">${avatar({...p,avatar_url:p.avatar_url||'bot'})}<div class="grow"><strong>${p.user_id?profileLink(p):h(userName(p))}</strong><small>Ghế ${p.seat_no} · ${state.table.slug!=='chess'?'Số '+(i+1)+' · ':''}${p.controller==='bot'?(p.user_id?'Máy chơi thay':'Máy '+(botNames[m.state.botLevel]||botNames.practice)):'Người chơi'}</small></div>${p.user_id&&p.user_id!==state.user.id?reportBtn(p.user_id,`data-match="${m.id}"`):''}</div>`).join(''))
 }
 export async function inviteDialog(){
  const r=state.table
@@ -136,12 +169,12 @@ export async function inviteDialog(){
  const watch=inviteToWatch(r),attrs=`data-room="${r.id}" data-watch="${watch?1:0}"`
  modal(watch?'Mời bạn xem bàn':'Mời bạn vào bàn',`<div class="stack">${watch?'<p>Bàn đã đủ người hoặc đang chơi. Liên kết sẽ mở ở chế độ khán giả.</p>':''}<div class="line"><span>Mã phòng</span>${action('copy',h(r.code),'copy','soft code',`data-url="${h(r.code)}"`)}</div>
  <p>${r.access_mode==='public'?'Chia sẻ mã phòng hoặc tạo một liên kết mời.':'Khi dùng mã phòng, người vào cần thêm mã bảo vệ. Dùng liên kết mời để bỏ qua bước nhập mã.'}</p>
- ${action('invite-link','Tạo liên kết mời','link','primary',attrs)}<p class="hint">Liên kết chỉ dùng một lần và hết hạn sau 15 phút.</p>
+ ${action('invite-link','Tạo liên kết mời','link','primary',attrs)}<p class="hint">Liên kết dùng một lần trong 15 phút và hết hiệu lực khi bạn rời ghế hoặc chủ phòng đổi cài đặt.</p>
  ${list.length?`<h3>Mời trực tiếp</h3><div>${list.map(p=>`<div class="person">${avatar(p)}<div class="grow"><b>${h(p.display_name)}</b></div>${action('invite-user','Mời','send','soft mini',`${attrs} data-user="${p.id}"`)}</div>`).join('')}</div>`:''}</div>`)
 }
 export function ruleDialog(slug){
  const g=game(slug)
- modal(g?.name||'Luật chơi',`<article class="prose">${(g?.instructions||'Luật được giữ nguyên theo cấu hình khi bắt đầu ván.').split('\n').map(t=>'<p>'+h(t)+'</p>').join('')}</article>`,true)
+ modal(g?.name||'Luật chơi',`<article class="prose">${(g?.instructions||'Luật được giữ nguyên theo cấu hình khi bắt đầu ván.').split('\n').map(t=>'<p>'+h(t)+'</p>').join('')}${printBoard(slug)}</article>`,true)
 }
 export function finalBox(o,summary=false){
  const self=o.people.find(p=>p.user_id===state.user?.id)

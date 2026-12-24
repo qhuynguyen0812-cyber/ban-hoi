@@ -1,0 +1,30 @@
+{
+ "sac": {
+  "full": 240,
+  "moves": 8508,
+  "leaves": 560,
+  "other": 286,
+  "decisions": 777
+ },
+ "ludo": {
+  "full": 240,
+  "moves": 81152,
+  "leaves": 360,
+  "other": 173,
+  "decisions": 7374
+ },
+ "pho": {
+  "full": 240,
+  "moves": 26840,
+  "leaves": 360,
+  "other": 157,
+  "decisions": 2435
+ },
+ "dao-ngoc": {
+  "full": 240,
+  "moves": 5772,
+  "leaves": 576,
+  "other": 289,
+  "decisions": 517
+ }
+}

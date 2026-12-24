@@ -4,13 +4,19 @@ Mở **Mo-Ban-Hoi.cmd** trong thư mục gốc. Trình duyệt sẽ mở [trang 
 
 ## Thử ngay một ván
 
-- **Chơi một mình.** Trong thẻ trò chơi, chọn **Chơi ngay** → **Chơi với máy**, đặt tổng số người rồi chọn **Tiếp tục**. Máy đi sau khoảng một giây khi đến lượt. Tên khách có hiệu lực tối đa 24 giờ. Có thể đăng ký từ trình đơn ảnh đại diện của khách để giữ cùng định danh và ghế.
+- **Chơi một mình.** Trong thẻ trò chơi, chọn **Chơi ngay** → **Chơi với máy**, đặt tổng số người và **Độ khó máy** rồi chọn **Tiếp tục**. Mặc định là **Cao thủ**. Khi muốn làm quen, chọn **Tập chơi**. Máy thường cần khoảng một đến vài giây mỗi nước. Tên khách có hiệu lực tối đa 24 giờ. Có thể đăng ký từ trình đơn ảnh đại diện của khách để giữ cùng định danh và ghế.
 - **Tìm người cùng chơi.** Chọn **Ghép nhanh** để tìm bàn công khai cùng trò, số ghế, giới hạn lượt và luật mặc định. Khi chưa có bàn phù hợp, người đầu tiên là chủ phòng. Chủ chọn **Thêm máy** ngay tại ghế muốn dành cho máy. Khi có ít nhất hai người và tất cả ghế đã có người đều sẵn sàng, chủ bấm **Bắt đầu**.
 - **Tìm đủ ghế.** Trong **Tìm phòng**, gõ tên bàn, tên trò có dấu hoặc mã sáu số. **Sức chứa** tính cả chủ phòng. **Chỗ trống** chỉ tìm bàn đang chờ có đúng số ghế còn lại. Bàn có một người trong ba ghế hiện khi chọn hai chỗ trống.
 - **Chơi riêng.** Đăng ký thành viên rồi chọn [Tìm phòng](http://127.0.0.1:8785/#rooms) → **Tạo phòng**. Tên và mã phòng giúp tìm bàn. Mã bảo vệ là dãy sáu chữ số riêng, giữ được số 0 ở đầu. Chọn quyền khán giả, thời gian và luật. Chủ sửa cài đặt thì người khác phải sẵn sàng lại.
 - **Mời bạn.** Nhấn **Mời bạn** để gửi đến bạn bè hoặc tạo liên kết riêng. Mỗi vé sử dụng một lần trong 15 phút. Vé đích danh cần đúng người nhận. Vào bằng mã phòng riêng vẫn cần mã bảo vệ. Chia sẻ mạng xã hội bị vô hiệu hóa khi chạy cục bộ.
 - **Mời xem.** Khi bàn đủ ghế hoặc đang chơi và cho phép khán giả, nút **Mời xem** tạo vé chỉ dành cho người xem. Vé vẫn chỉ dùng để xem khi có người vừa rời ghế. Nếu bạn mở hộp mời người chơi rồi ghế cuối bị lấp, trang sẽ báo hết chỗ. Hãy đóng hộp mời và chọn **Mời xem** nếu muốn mời khán giả. Muốn mời người đó vào chơi, đợi đến phòng chờ còn ghế rồi gửi vé mới.
 - **Xem và trò chuyện.** Khách và thành viên vào phòng với tùy chọn khán giả khi chủ cho phép. Khán giả được đọc chat, theo dõi và báo cáo, không thể đi quân hoặc nhắn gợi ý. Trên điện thoại dùng **Chat** và **Về bàn** để chuyển nhanh.
+
+### Đấu với máy
+
+- Ở Cờ vua, nếu máy chủ có Stockfish 19, mức **Câu lạc bộ** và **Thi đấu** đặt mục tiêu lần lượt 1.600 và 2.200 Elo. **Cao thủ** dùng sức tối đa trong thời gian mỗi nước. Các con số chỉ là cài đặt của máy. Máy chủ có thể dùng PHP dự phòng khi Stockfish chưa sẵn sàng.
+- Trong năm trò còn lại, chọn **Cao thủ** để gặp máy biết tính nước đáp trả, dự báo rủi ro hoặc giữ bài. Máy không nhìn thấy tay bài của bạn và không biết trước kết quả gieo.
+- Trình độ hiện trên đầu bàn. Chủ phòng là thành viên có thể đổi độ khó trong **Cài đặt phòng** trước khi bắt đầu ván tiếp theo. Trận có máy không cộng trừ Elo. [Xem kết quả máy đấu đổi bên](Sau-tro.html).
 
 ### Hai máy khác nhau
 
@@ -22,7 +28,7 @@ Giữ máy chủ có mạng và tránh để máy ngủ. Sau khi chơi xong, k�
 
 | Bước | Thao tác | Dấu hiệu cần nhìn |
 | --- | --- | --- |
-| 1 | Mở Chrome thường và cửa sổ InPrivate của Edge. Ở Chrome đăng ký một tài khoản. | Hai cửa sổ giữ hai phiên độc lập. Trang chủ có bốn trò và số phòng hiện tại. |
+| 1 | Mở Chrome thường và cửa sổ InPrivate của Edge. Ở Chrome đăng ký một tài khoản. | Hai cửa sổ giữ hai phiên độc lập. Trang chủ có sáu trò và số phòng hiện tại. |
 | 2 | Tạo bàn Cờ vua, chọn hai người, 60 giây mỗi lượt, cho phép khán giả và đặt mã bảo vệ. Dùng cửa sổ thứ hai nhập mã phòng và mã bảo vệ. | Cả hai thấy cùng số ghế. Trò chuyện hoặc gửi biểu cảm rồi bấm sẵn sàng. |
 | 3 | Chủ phòng bấm **Bắt đầu**. Trắng đi f2 → f3, Đen đi e7 → e5, Trắng đi g2 → g4, Đen đi d8 → h4. | Ván kết thúc bằng chiếu hết sau bốn nửa nước. Có thể tải lại giữa ván để chứng minh nước đi nằm ở máy chủ. |
 | 4 | Mở **Xem lại**, bấm về đầu rồi tự phát. Đóng bàn sau khi xem. Vào trang chi tiết Cờ vua để đánh giá. | Người từng chơi có thể đánh giá. Kết quả trận thường không thay đổi Elo. |
@@ -32,9 +38,35 @@ Giữ máy chủ có mạng và tránh để máy ngủ. Sau khi chơi xong, k�
 
 Mẹo khi không thấy người thứ hai vào phòng — hai thẻ thường dùng chung cookie. Hãy dùng phiên riêng tư hoặc trình duyệt khác. Khi đang có ghế, chọn **Về bàn** rồi rời phòng đó trước khi tìm bàn mới.
 
-## Luật bốn trò
+## Luật sáu trò
 
 Một lượt dùng chung một đồng hồ cho tất cả các bước. Ví dụ, với lượt 30 giây, nếu mất 8 giây để tung xúc xắc ở Phố hội, bạn còn khoảng 22 giây để mua đất, xây, bán và kết thúc lượt. Máy chủ quyết định thời điểm hết giờ. Khi xem lại, thanh trượt đi theo từng thao tác đã ghi.
+
+### Cầu Mây · 2 người
+
+[Bắt đầu tại Cầu Mây](http://127.0.0.1:8785/#game/cau-may) hoặc [in bàn A4](../public/assets/ban-choi.pdf) và dùng bút chì. Chọn cờ số 1 ở A1 hoặc số 2 ở F6 khi chơi trên giấy. Trên mạng, số cờ theo thứ tự ghế và các đảo đặc biệt được đặt ngẫu nhiên thành cặp đối xứng qua tâm.
+
+1. Cờ 1 đi trước. Chọn một đảo trống có điểm, đi ngang hoặc dọc từ bất kỳ cờ nào của mình. Đảo thường cho 1 điểm, đèn vàng cho 4. Đảo gió cho 1 điểm và thêm 1 gió.
+2. Bay qua một ô tốn 1 gió, kể cả khi ô giữa có cờ đối thủ. Đích bay có viền đứt và dấu gió. Nếu có cờ của bạn sát đích, máy tự đi miễn phí. Mỗi bên có 1, 2 hoặc 3 gió ban đầu theo cài đặt phòng. Bản in dùng 2.
+3. Nếu hai bên sát ô vừa đặt có cờ của mình, bạn nhận thêm 2 điểm mỗi trục vừa nối. Ví dụ, nếu bạn đã chiếm A1 và C1, đặt cờ ở B1 trên đảo thường được 3 điểm. Số trên ô đã cộng thưởng.
+4. Sau mỗi 4 cờ mới của cả bàn, ai vừa đặt được đi tiếp nếu còn đường. Hai cờ đầu ở góc không tính. Thử đi B1, E6, C1, D6 để thấy bên thứ hai được thêm lượt. Trên web thanh đổi gió sẽ nhắc trước.
+5. Hết đường thì bỏ lượt. Hết giờ máy chọn một nước hợp lệ. Khi cả hai đều hết đường, bên nhiều điểm hơn thắng, bằng điểm thì hòa. Mỗi ván có tối đa 34 nước đặt cờ.
+
+### Đảo Ngọc · 2–6 người
+
+[Mở Đảo Ngọc](http://127.0.0.1:8785/#game/dao-ngoc) hoặc [in trang 2 và cắt thẻ](../public/assets/ban-choi.pdf). Đặt các bãi ở bậc 0. Chọn 6, 9 hoặc 12 vòng. Mỗi người có một lượt mỗi vòng. Chỉ điểm trong kho được tính khi hết ván.
+
+| Bãi lặn | Điểm từ bậc 0 | Nguy cơ ban đầu | Mặt xúc xắc gặp xoáy ban đầu |
+| --- | --- | --- | --- |
+| Bãi Cạn | 2 | 0% | Không có |
+| Rạn Hồng | 4 | 15% | 1–3 |
+| Vực Sâu | 7 | 35% | 1–7 |
+
+- **Lặn** ở một bãi. Thành công thì nhận điểm và màu ngọc trên thuyền. Bãi đó tăng 1 bậc cho tất cả người chơi, tối đa 4 bậc. Mỗi bậc cộng 1 điểm và thêm 15 điểm phần trăm nguy cơ, tối đa 80%. Máy chủ gieo xúc xắc 20 mặt. Khi chơi giấy, rút một thẻ rồi trả lại và trộn đều.
+- **Gặp xoáy** sẽ mất toàn bộ ngọc trên thuyền và đưa riêng bãi đó về bậc 0. Kho vẫn còn nguyên.
+- **Về bến** tốn một lượt, cất điểm trên thuyền vào kho và hạ cả ba bãi một bậc, thấp nhất là 0. Nếu bạn có 8 điểm trên thuyền, về bến sẽ giữ chắc 8 điểm. Lặn tiếp có thể mất cả 8.
+- **Đủ ba màu** cộng 5 điểm và tự cất ngay. Lặn thành công ở vòng cuối cũng tự cất. Tự cất giữ nguyên sóng sau lần lặn. Gặp xoáy ở vòng cuối vẫn mất ngọc chưa cất.
+- **Hết giờ** thì tự cất nếu thuyền có ngọc, nếu trống thì lặn ở bãi ít nguy hiểm nhất. Những người còn chơi có điểm kho cao nhất cùng hòa nếu bằng điểm nhau.
 
 ### Cờ vua · 2 người
 

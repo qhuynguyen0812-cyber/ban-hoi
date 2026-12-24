@@ -5,7 +5,7 @@ use function BanHoi\{choice,demand,flag,num};
 
 final class Colors {
     public const SUITS=['g'=>'Lá','y'=>'Nắng','b'=>'Sóng','r'=>'Đào'];
-    public static function init(int $n,array $rules): array {
+    private static function pack(): array {
         $deck=[];
         foreach(self::SUITS as $color=>$name){
             foreach([...range(1,9),'s','r','2+'] as $label)
@@ -13,6 +13,10 @@ final class Colors {
         }
         for($i=0;$i<6;$i++)$deck[]='*w';
         for($i=0;$i<3;$i++)$deck[]='*4+';
+        return $deck;
+    }
+    public static function init(int $n,array $rules): array {
+        $deck=self::pack();
         self::mix($deck);
         $hands=[];
         for($j=0;$j<$n;$j++)$hands[]=array_splice($deck,0,$rules['hand']);
@@ -64,6 +68,8 @@ final class Colors {
         ++$s['steps'];
         $s['announced']=false;
         if($type==='draw'){
+            // Chỉ ghi nhớ màu công khai lúc đối phương rút, không đọc lá vừa rút.
+            if(($s['botLevel']??'practice')!=='practice')$s['lastDraw'][$i]=[$s['suit'],substr(self::top($s),1)];
             $drawn=self::draw($s,$i,1);
             $s['note']=$drawn?'Rút một lá':'Hết bài để rút, qua lượt';
             $s['turn']=self::next($s,$i);
@@ -75,6 +81,7 @@ final class Colors {
             $face=substr($c,1);
             $suit=$c[0]==='*'?choice($a['suit']??null,array_keys(self::SUITS)):$c[0];
             $double=ctype_digit($face) && self::top($s)===$c;
+            unset($s['lastDraw'][$i]);
             $s['suit']=$suit;
             $s['discard'][]=$c;
             array_splice($s['hands'][$i],$k,1);
@@ -125,6 +132,96 @@ final class Colors {
         $s['legal']=$i===$s['turn']?self::legal($s,$i):[];
         unset($s['hands'],$s['discard'],$s['deck']);
         return $s;
+    }
+    // Tìm chuỗi đánh hết bài trước khi nhường lượt. Chỉ dùng bài trên tay máy và lá trên cùng.
+    private static function finishLine(array $hand,string $top,string $suit,bool $two,int &$budget): ?array {
+        if(--$budget<0)return null;
+        $has=false;
+        foreach($hand as $c)if($c[0]===$suit)$has=true;
+        foreach(array_unique($hand) as $k=>$c){
+            $face=substr($c,1);
+            if($c==='*4+' && $has)continue;
+            if($c[0]!=='*' && $c[0]!==$suit && $face!==substr($top,1))continue;
+            $again=($two && in_array($face,['s','r','2+','4+'],true)) || ($c===$top && ctype_digit($face));
+            if(count($hand)>1 && !$again)continue;
+            $left=$hand;unset($left[$k]);
+            foreach($c[0]==='*'?array_keys(self::SUITS):[$c[0]] as $color){
+                if(!$left || self::finishLine($left,$c,$color,$two,$budget))
+                    return ['type'=>'card','index'=>$k,'declare'=>true,'suit'=>$color];
+            }
+        }
+        return null;
+    }
+    public static function expert(array $s): array {
+        $i=$s['turn'];
+        // Không có tay bài đối thủ hay chồng rút thật trong dữ liệu dùng để quyết định.
+        $s=self::view($s,$i);
+        if(!$s['legal'])return ['type'=>'draw'];
+        $two=$s['n']-count($s['out'])===2;
+        $budget=200;
+        if(count($s['hand'])<=8 && ($out=self::finishLine($s['hand'],$s['top'],$s['suit'],$two,$budget)))return $out;
+        $options=$tried=[];
+        $plain=false;
+        foreach($s['legal'] as $key)if($s['hand'][$key][0]!=='*')$plain=true;
+        foreach($s['legal'] as $k){
+            $c=$s['hand'][$k];
+            if(isset($tried[$c]))continue;
+            if($plain && $c[0]==='*' && $s['counts'][self::next($s,$i)]>1)continue;
+            $tried[$c]=true;
+            foreach($c[0]==='*'?array_keys(self::SUITS):[$c[0]] as $suit)
+                $options[]=['type'=>'card','index'=>$k,'declare'=>true,'suit'=>$suit];
+        }
+        if(count($options)===1)return $options[0];
+
+        // Cùng một tập bài giả định cho mọi cách đi. Tách hẳn bộ sinh số khỏi bộ bài thật.
+        $pool=self::pack();
+        foreach([...$s['hand'],$s['top']] as $c){
+            $key=array_search($c,$pool,true);
+            if($key!==false)unset($pool[$key]);
+        }
+        $rng=new \Random\Randomizer(new \Random\Engine\Mt19937(crc32(serialize([$i,$s['hand'],$s['top'],$s['suit'],$s['counts'],$s['steps']]))));
+        $values=array_fill(0,count($options),0);
+        // Giới hạn số ván giả lập khi có nhiều lá và nhiều màu để chọn.
+        $samples=min(40,max(12,intdiv(160,count($options))));
+        for($j=0;$j<$samples;$j++){
+            $deck=$rng->shuffleArray($pool);
+            $hands=[];
+            foreach($s['counts'] as $p=>$size){
+                if($p===$i){$hands[]=$s['hand'];continue;}
+                $cards=[];
+                for($b=0;$b<$size;$b++){
+                    $c=array_pop($deck);
+                    // Màu đối thủ vừa rút là một dấu hiệu, vẫn có thể họ đang giữ màu này.
+                    if(isset($s['lastDraw'][$p]) && $b>0){
+                        [$color,$face]=$s['lastDraw'][$p];
+                        for($tries=0;$tries<16 && $deck && ($c[0]==='*'||$c[0]===$color||substr($c,1)===$face);$tries++){
+                            array_unshift($deck,$c);
+                            $c=array_pop($deck);
+                        }
+                    }
+                    $cards[]=$c;
+                }
+                $hands[]=$cards;
+            }
+            $sample=['n'=>$s['n'],'turn'=>$i,'suit'=>$s['suit'],'dir'=>$s['dir'],'out'=>$s['out'],
+                'discard'=>[$s['top']],'hands'=>$hands,'deck'=>$deck,'steps'=>$s['steps'],'stuck'=>$s['stuck']];
+            foreach($options as $k=>$a){
+                $line=$sample;
+                for($t=0;$t<32 && count($line['deck'])>=4;$t++){
+                    self::act($line,$line['turn'],$t?self::bot($line):$a);
+                    if(isset($line['winners']))break;
+                }
+                if(isset($line['winners']))$points=$line['winners']?($line['winners'][0]===$i?1:0):.5;
+                else{
+                    $mine=count($line['hands'][$i]);
+                    $nearest=100;
+                    foreach($line['hands'] as $p=>$cards)if($p!==$i && $cards)$nearest=min($nearest,count($cards));
+                    $points=$nearest/($mine+$nearest);
+                }
+                $values[$k]+=$points;
+            }
+        }
+        return $options[array_search(max($values),$values,true)];
     }
     public static function bot(array $s): array {
         $i=$s['turn'];

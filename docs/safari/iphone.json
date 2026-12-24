@@ -1,0 +1,2309 @@
+{
+  "ios": "27.2.1",
+  "method": "Safari WebDriver + Web Inspector",
+  "input": "DOM click",
+  "builds": [
+    {
+      "ui.js": "4baf0d0698f965d679ba79108e33261b0fe8ab45aebdacdcf593a77ff6c021a9",
+      "app.js": "5c7f1f60fac16697dc01c5ca8b74160e8754109f5e74652f0f15464322df5cad"
+    },
+    {
+      "ui.js": "04bdfce97c84679ddc40a502f8c949ba6281375e5b996c555110f22f2e1e330c",
+      "app.js": "5c7f1f60fac16697dc01c5ca8b74160e8754109f5e74652f0f15464322df5cad"
+    },
+    {
+      "ui.js": "4fffdb97be6f7180174f6770391f066a987f8128081bb9a2b14aba34e4d0e494",
+      "app.js": "5c7f1f60fac16697dc01c5ca8b74160e8754109f5e74652f0f15464322df5cad"
+    }
+  ],
+  "baseline": {
+    "device": {
+      "iphone": true,
+      "safari": true,
+      "width": 375,
+      "height": 679,
+      "touch": 5,
+      "https": true,
+      "correct": true,
+      "games": 6,
+      "overflow": 0,
+      "visible": true,
+      "ui": "4baf0d0698f965d6",
+      "app": "5c7f1f60fac16697",
+      "inspectable": true
+    },
+    "game": "chess",
+    "windows": [
+      [
+        [
+          "reload",
+          0,
+          ""
+        ],
+        [
+          "nav",
+          1,
+          "reload"
+        ],
+        [
+          "get",
+          119,
+          "room"
+        ],
+        [
+          "pagehide",
+          321,
+          "visible"
+        ],
+        [
+          "visibilitychange",
+          321,
+          "hidden"
+        ]
+      ],
+      [
+        [
+          "reload",
+          0,
+          ""
+        ],
+        [
+          "nav",
+          0,
+          "reload"
+        ],
+        [
+          "tick",
+          482,
+          ""
+        ],
+        [
+          "tick",
+          986,
+          ""
+        ],
+        [
+          "pagehide",
+          1475,
+          "visible"
+        ],
+        [
+          "visibilitychange",
+          1475,
+          "hidden"
+        ]
+      ],
+      [
+        [
+          "reload",
+          0,
+          ""
+        ],
+        [
+          "nav",
+          1,
+          "reload"
+        ],
+        [
+          "tick",
+          28,
+          ""
+        ],
+        [
+          "get",
+          29,
+          "pulse"
+        ],
+        [
+          "get",
+          30,
+          "room"
+        ],
+        [
+          "get",
+          131,
+          "room"
+        ],
+        [
+          "tick",
+          533,
+          ""
+        ],
+        [
+          "tick",
+          1037,
+          ""
+        ],
+        [
+          "pagehide",
+          1461,
+          "visible"
+        ],
+        [
+          "visibilitychange",
+          1462,
+          "hidden"
+        ]
+      ],
+      [
+        [
+          "reload",
+          0,
+          ""
+        ],
+        [
+          "nav",
+          1,
+          "reload"
+        ],
+        [
+          "tick",
+          333,
+          ""
+        ],
+        [
+          "tick",
+          838,
+          ""
+        ],
+        [
+          "get",
+          973,
+          "room"
+        ],
+        [
+          "match",
+          974,
+          ""
+        ],
+        [
+          "get",
+          1076,
+          "room"
+        ],
+        [
+          "tick",
+          1342,
+          ""
+        ],
+        [
+          "get",
+          1343,
+          "room"
+        ],
+        [
+          "get",
+          1445,
+          "room"
+        ],
+        [
+          "tick",
+          1846,
+          ""
+        ],
+        [
+          "tick",
+          2350,
+          ""
+        ],
+        [
+          "pagehide",
+          2370,
+          "visible"
+        ],
+        [
+          "visibilitychange",
+          2370,
+          "hidden"
+        ]
+      ]
+    ],
+    "closed": true,
+    "passed": false,
+    "sameMatch": true,
+    "currentVersion": 2,
+    "console": [
+      {
+        "reason": "access-control",
+        "op": "room",
+        "source": "javascript"
+      },
+      {
+        "reason": "access-control",
+        "op": "pulse",
+        "source": "javascript"
+      },
+      {
+        "reason": "access-control",
+        "op": "room",
+        "source": "javascript"
+      },
+      {
+        "reason": "access-control",
+        "op": "room",
+        "source": "javascript"
+      },
+      {
+        "reason": "access-control",
+        "op": "room",
+        "source": "javascript"
+      },
+      {
+        "reason": "access-control",
+        "op": "room",
+        "source": "javascript"
+      },
+      {
+        "reason": "access-control",
+        "op": "room",
+        "source": "javascript"
+      },
+      {
+        "reason": "access-control",
+        "op": "room",
+        "source": "javascript"
+      }
+    ],
+    "delays": [
+      0,
+      1200,
+      1200,
+      2100
+    ],
+    "errors": [],
+    "posts": [
+      "guest",
+      "quick",
+      "play",
+      "play",
+      "close"
+    ],
+    "touches": 0,
+    "playRequests": 2,
+    "clockBeforeFirstReload": false
+  },
+  "interim": [
+    {
+      "device": {
+        "iphone": true,
+        "safari": true,
+        "width": 375,
+        "height": 679,
+        "touch": 5,
+        "https": true,
+        "correct": true,
+        "games": 6,
+        "overflow": 0,
+        "visible": true,
+        "ui": "04bdfce97c84679d",
+        "app": "5c7f1f60fac16697",
+        "inspectable": true
+      },
+      "game": "chess",
+      "windows": [
+        {
+          "doc": 1,
+          "mode": "plain",
+          "ms": 0,
+          "events": [
+            [
+              "reload",
+              0,
+              "plain"
+            ],
+            [
+              "nav",
+              11,
+              "reload"
+            ],
+            [
+              "pagehide",
+              601,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              601,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 2,
+          "mode": "poll",
+          "ms": 1400,
+          "events": [
+            [
+              "reload",
+              0,
+              "poll"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "tick",
+              461,
+              ""
+            ],
+            [
+              "tick",
+              966,
+              ""
+            ],
+            [
+              "tick",
+              1470,
+              ""
+            ],
+            [
+              "pagehide",
+              1671,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              1672,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 3,
+          "mode": "poll",
+          "ms": 1400,
+          "events": [
+            [
+              "reload",
+              0,
+              "poll"
+            ],
+            [
+              "nav",
+              1,
+              "reload"
+            ],
+            [
+              "tick",
+              464,
+              ""
+            ],
+            [
+              "tick",
+              968,
+              ""
+            ],
+            [
+              "tick",
+              1472,
+              ""
+            ],
+            [
+              "pagehide",
+              1758,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              1758,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 4,
+          "mode": "cancel",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "cancel"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "tick",
+              458,
+              ""
+            ],
+            [
+              "tick",
+              961,
+              ""
+            ],
+            [
+              "stop",
+              1151,
+              ""
+            ],
+            [
+              "tick",
+              1466,
+              ""
+            ],
+            [
+              "tick",
+              1970,
+              ""
+            ],
+            [
+              "get",
+              1971,
+              "pulse"
+            ],
+            [
+              "get",
+              1973,
+              "room"
+            ],
+            [
+              "tick",
+              2474,
+              ""
+            ],
+            [
+              "tick",
+              2978,
+              ""
+            ]
+          ],
+          "late": [],
+          "resumed": [
+            "pulse",
+            "room"
+          ],
+          "sameMatch": true,
+          "version": 0,
+          "passed": false
+        },
+        {
+          "doc": 4,
+          "mode": "bot",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "bot"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "tick",
+              321,
+              ""
+            ],
+            [
+              "tick",
+              824,
+              ""
+            ],
+            [
+              "match",
+              830,
+              ""
+            ],
+            [
+              "tick",
+              1329,
+              ""
+            ],
+            [
+              "tick",
+              1833,
+              ""
+            ],
+            [
+              "tick",
+              2337,
+              ""
+            ],
+            [
+              "pagehide",
+              2718,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              2719,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 2,
+          "passed": true
+        }
+      ],
+      "closed": true,
+      "passed": false,
+      "sameMatch": true,
+      "currentVersion": 2,
+      "console": [],
+      "delays": [
+        0,
+        1400,
+        1400,
+        2450,
+        2450
+      ],
+      "errors": [],
+      "posts": [
+        "guest",
+        "quick",
+        "play",
+        "play",
+        "close"
+      ],
+      "touches": 0,
+      "screens": [
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 1
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 2
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 3
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 4
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 4
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 2,
+          "doc": 5
+        }
+      ],
+      "playRequests": 2,
+      "clockBeforeFirstReload": false
+    },
+    {
+      "device": {
+        "iphone": true,
+        "safari": true,
+        "width": 375,
+        "height": 679,
+        "touch": 5,
+        "https": true,
+        "correct": true,
+        "games": 6,
+        "overflow": 0,
+        "visible": true,
+        "ui": "04bdfce97c84679d",
+        "app": "5c7f1f60fac16697",
+        "inspectable": true
+      },
+      "game": "dao-ngoc",
+      "windows": [
+        {
+          "doc": 1,
+          "mode": "plain",
+          "ms": 0,
+          "events": [
+            [
+              "reload",
+              0,
+              "plain"
+            ],
+            [
+              "nav",
+              12,
+              "reload"
+            ],
+            [
+              "pagehide",
+              448,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              449,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 2,
+          "mode": "poll",
+          "ms": 1400,
+          "events": [
+            [
+              "reload",
+              0,
+              "poll"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "tick",
+              460,
+              ""
+            ],
+            [
+              "tick",
+              964,
+              ""
+            ],
+            [
+              "tick",
+              1468,
+              ""
+            ],
+            [
+              "pagehide",
+              1707,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              1707,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 3,
+          "mode": "cancel",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "cancel"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "probe",
+              301,
+              ""
+            ],
+            [
+              "blocked",
+              301,
+              ""
+            ],
+            [
+              "tick",
+              463,
+              ""
+            ],
+            [
+              "tick",
+              967,
+              ""
+            ],
+            [
+              "stop",
+              1151,
+              ""
+            ],
+            [
+              "reads-resumed",
+              1153,
+              "visible"
+            ],
+            [
+              "get",
+              1155,
+              "pulse"
+            ],
+            [
+              "get",
+              1156,
+              "room"
+            ],
+            [
+              "get",
+              1157,
+              "messages"
+            ],
+            [
+              "tick",
+              1471,
+              ""
+            ],
+            [
+              "tick",
+              1975,
+              ""
+            ],
+            [
+              "get",
+              1976,
+              "pulse"
+            ],
+            [
+              "get",
+              1978,
+              "room"
+            ],
+            [
+              "tick",
+              2479,
+              ""
+            ],
+            [
+              "tick",
+              2983,
+              ""
+            ]
+          ],
+          "late": [],
+          "resumed": [
+            "pulse",
+            "room",
+            "messages",
+            "pulse",
+            "room"
+          ],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 3,
+          "mode": "bot",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "bot"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "tick",
+              172,
+              ""
+            ],
+            [
+              "tick",
+              676,
+              ""
+            ],
+            [
+              "match",
+              951,
+              ""
+            ],
+            [
+              "tick",
+              1180,
+              ""
+            ],
+            [
+              "tick",
+              1684,
+              ""
+            ],
+            [
+              "tick",
+              2188,
+              ""
+            ],
+            [
+              "tick",
+              2692,
+              ""
+            ],
+            [
+              "pagehide",
+              2751,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              2752,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 2,
+          "passed": true
+        }
+      ],
+      "closed": true,
+      "passed": true,
+      "sameMatch": true,
+      "currentVersion": 2,
+      "console": [],
+      "delays": [
+        0,
+        1400,
+        2450,
+        2450
+      ],
+      "errors": [],
+      "posts": [
+        "guest",
+        "quick",
+        "play",
+        "play",
+        "close"
+      ],
+      "touches": 0,
+      "screens": [
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 1
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 2
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 3
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 3
+        },
+        {
+          "js": [
+            "04bdfce97c84679d",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 2,
+          "doc": 4
+        }
+      ],
+      "dock": true,
+      "playRequests": 2,
+      "clockBeforeFirstReload": false
+    }
+  ],
+  "final": [
+    {
+      "device": {
+        "iphone": true,
+        "safari": true,
+        "width": 375,
+        "height": 679,
+        "touch": 5,
+        "https": true,
+        "correct": true,
+        "games": 6,
+        "overflow": 0,
+        "visible": true,
+        "ui": "4fffdb97be6f7180",
+        "app": "5c7f1f60fac16697",
+        "inspectable": true
+      },
+      "game": "chess",
+      "windows": [
+        {
+          "doc": 1,
+          "mode": "external",
+          "ms": 1650,
+          "events": [
+            [
+              "external",
+              0,
+              ""
+            ],
+            [
+              "probe",
+              271,
+              ""
+            ],
+            [
+              "probe",
+              981,
+              ""
+            ],
+            [
+              "pagehide",
+              1933,
+              "visible"
+            ],
+            [
+              "blocked",
+              1934,
+              ""
+            ],
+            [
+              "blocked",
+              1934,
+              ""
+            ],
+            [
+              "visibilitychange",
+              1934,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": false
+        },
+        {
+          "doc": 2,
+          "mode": "plain",
+          "ms": 0,
+          "events": [
+            [
+              "reload",
+              0,
+              "plain"
+            ],
+            [
+              "nav",
+              3,
+              "reload"
+            ],
+            [
+              "tick",
+              241,
+              ""
+            ],
+            [
+              "pagehide",
+              260,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              261,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 3,
+          "mode": "poll",
+          "ms": 1400,
+          "events": [
+            [
+              "reload",
+              0,
+              "poll"
+            ],
+            [
+              "nav",
+              1,
+              "reload"
+            ],
+            [
+              "tick",
+              461,
+              ""
+            ],
+            [
+              "tick",
+              965,
+              ""
+            ],
+            [
+              "tick",
+              1469,
+              ""
+            ],
+            [
+              "pagehide",
+              1663,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              1664,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 4,
+          "mode": "poll",
+          "ms": 1400,
+          "events": [
+            [
+              "reload",
+              0,
+              "poll"
+            ],
+            [
+              "nav",
+              1,
+              "reload"
+            ],
+            [
+              "tick",
+              461,
+              ""
+            ],
+            [
+              "tick",
+              965,
+              ""
+            ],
+            [
+              "tick",
+              1469,
+              ""
+            ],
+            [
+              "pagehide",
+              1735,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              1735,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 5,
+          "mode": "cancel",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "cancel"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "probe",
+              302,
+              ""
+            ],
+            [
+              "blocked",
+              304,
+              ""
+            ],
+            [
+              "tick",
+              462,
+              ""
+            ],
+            [
+              "tick",
+              966,
+              ""
+            ],
+            [
+              "stop",
+              1152,
+              ""
+            ],
+            [
+              "reads-resumed",
+              1174,
+              "visible"
+            ],
+            [
+              "get",
+              1198,
+              "pulse"
+            ],
+            [
+              "get",
+              1199,
+              "room"
+            ],
+            [
+              "get",
+              1200,
+              "messages"
+            ],
+            [
+              "tick",
+              1469,
+              ""
+            ],
+            [
+              "tick",
+              1974,
+              ""
+            ],
+            [
+              "get",
+              1978,
+              "pulse"
+            ],
+            [
+              "get",
+              1980,
+              "room"
+            ],
+            [
+              "tick",
+              2478,
+              ""
+            ],
+            [
+              "tick",
+              2982,
+              ""
+            ]
+          ],
+          "late": [],
+          "resumed": [
+            "pulse",
+            "room",
+            "messages",
+            "pulse",
+            "room"
+          ],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 5,
+          "mode": "bot",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "bot"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "tick",
+              177,
+              ""
+            ],
+            [
+              "tick",
+              681,
+              ""
+            ],
+            [
+              "match",
+              1041,
+              ""
+            ],
+            [
+              "tick",
+              1184,
+              ""
+            ],
+            [
+              "tick",
+              1689,
+              ""
+            ],
+            [
+              "tick",
+              2193,
+              ""
+            ],
+            [
+              "tick",
+              2697,
+              ""
+            ],
+            [
+              "pagehide",
+              2700,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              2700,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 2,
+          "passed": true
+        }
+      ],
+      "closed": true,
+      "passed": false,
+      "sameMatch": true,
+      "currentVersion": 2,
+      "console": [],
+      "delays": [
+        1650,
+        0,
+        1400,
+        1400,
+        2450,
+        2450
+      ],
+      "errors": [],
+      "posts": [
+        "guest",
+        "quick",
+        "play",
+        "play",
+        "close"
+      ],
+      "touches": 0,
+      "screens": [
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 1
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 2
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 3
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 4
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 5
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 5
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 2,
+          "doc": 6
+        }
+      ],
+      "playRequests": 2,
+      "clockBeforeFirstReload": false
+    },
+    {
+      "device": {
+        "iphone": true,
+        "safari": true,
+        "width": 375,
+        "height": 679,
+        "touch": 5,
+        "https": true,
+        "correct": true,
+        "games": 6,
+        "overflow": 0,
+        "visible": true,
+        "ui": "4fffdb97be6f7180",
+        "app": "5c7f1f60fac16697",
+        "inspectable": true
+      },
+      "game": "dao-ngoc",
+      "windows": [
+        {
+          "doc": 1,
+          "mode": "plain",
+          "ms": 0,
+          "events": [
+            [
+              "reload",
+              0,
+              "plain"
+            ],
+            [
+              "nav",
+              4,
+              "reload"
+            ],
+            [
+              "reads-resumed",
+              9,
+              "visible"
+            ],
+            [
+              "pagehide",
+              257,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              258,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 2,
+          "mode": "external",
+          "ms": 1650,
+          "events": [
+            [
+              "external",
+              0,
+              ""
+            ],
+            [
+              "probe",
+              271,
+              ""
+            ],
+            [
+              "tick",
+              299,
+              ""
+            ],
+            [
+              "tick",
+              801,
+              ""
+            ],
+            [
+              "probe",
+              981,
+              ""
+            ],
+            [
+              "tick",
+              1305,
+              ""
+            ],
+            [
+              "tick",
+              1809,
+              ""
+            ],
+            [
+              "pagehide",
+              2032,
+              "visible"
+            ],
+            [
+              "blocked",
+              2033,
+              ""
+            ],
+            [
+              "blocked",
+              2033,
+              ""
+            ],
+            [
+              "visibilitychange",
+              2033,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 3,
+          "mode": "poll",
+          "ms": 1400,
+          "events": [
+            [
+              "reload",
+              0,
+              "poll"
+            ],
+            [
+              "nav",
+              1,
+              "reload"
+            ],
+            [
+              "tick",
+              459,
+              ""
+            ],
+            [
+              "tick",
+              963,
+              ""
+            ],
+            [
+              "tick",
+              1467,
+              ""
+            ],
+            [
+              "tick",
+              1971,
+              ""
+            ],
+            [
+              "pagehide",
+              2346,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              2346,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 4,
+          "mode": "cancel",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "cancel"
+            ],
+            [
+              "nav",
+              1,
+              "reload"
+            ],
+            [
+              "probe",
+              302,
+              ""
+            ],
+            [
+              "blocked",
+              302,
+              ""
+            ],
+            [
+              "tick",
+              462,
+              ""
+            ],
+            [
+              "tick",
+              967,
+              ""
+            ],
+            [
+              "stop",
+              1152,
+              ""
+            ],
+            [
+              "reads-resumed",
+              1154,
+              "visible"
+            ],
+            [
+              "get",
+              1175,
+              "pulse"
+            ],
+            [
+              "get",
+              1176,
+              "room"
+            ],
+            [
+              "get",
+              1176,
+              "messages"
+            ],
+            [
+              "tick",
+              1470,
+              ""
+            ],
+            [
+              "tick",
+              1975,
+              ""
+            ],
+            [
+              "get",
+              1993,
+              "pulse"
+            ],
+            [
+              "get",
+              1994,
+              "room"
+            ],
+            [
+              "tick",
+              2479,
+              ""
+            ],
+            [
+              "tick",
+              2983,
+              ""
+            ]
+          ],
+          "late": [],
+          "resumed": [
+            "pulse",
+            "room",
+            "messages",
+            "pulse",
+            "room"
+          ],
+          "sameMatch": true,
+          "version": 0,
+          "passed": true
+        },
+        {
+          "doc": 4,
+          "mode": "bot",
+          "ms": 2450,
+          "events": [
+            [
+              "reload",
+              0,
+              "bot"
+            ],
+            [
+              "nav",
+              0,
+              "reload"
+            ],
+            [
+              "tick",
+              163,
+              ""
+            ],
+            [
+              "tick",
+              667,
+              ""
+            ],
+            [
+              "match",
+              941,
+              ""
+            ],
+            [
+              "tick",
+              1171,
+              ""
+            ],
+            [
+              "tick",
+              1674,
+              ""
+            ],
+            [
+              "tick",
+              2179,
+              ""
+            ],
+            [
+              "tick",
+              2683,
+              ""
+            ],
+            [
+              "pagehide",
+              2717,
+              "visible"
+            ],
+            [
+              "visibilitychange",
+              2718,
+              "hidden"
+            ]
+          ],
+          "late": [],
+          "resumed": [],
+          "sameMatch": true,
+          "version": 2,
+          "passed": true
+        }
+      ],
+      "closed": true,
+      "passed": true,
+      "sameMatch": true,
+      "currentVersion": 2,
+      "console": [],
+      "delays": [
+        0,
+        1650,
+        1400,
+        2450,
+        2450
+      ],
+      "errors": [],
+      "posts": [
+        "guest",
+        "quick",
+        "play",
+        "play",
+        "close"
+      ],
+      "touches": 0,
+      "screens": [
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 1
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 2
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 3
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 4
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 0,
+          "doc": 4
+        },
+        {
+          "js": [
+            "4fffdb97be6f7180",
+            "5c7f1f60fac16697"
+          ],
+          "secure": true,
+          "visible": true,
+          "width": 375,
+          "height": 679,
+          "overflow": 0,
+          "socket": true,
+          "version": 2,
+          "doc": 5
+        }
+      ],
+      "dock": true,
+      "playRequests": 2,
+      "clockBeforeFirstReload": false
+    }
+  ],
+  "firstExternal": {
+    "events": [
+      [
+        "ready",
+        0,
+        ""
+      ],
+      [
+        "probe",
+        122,
+        ""
+      ],
+      [
+        "get",
+        123,
+        "games"
+      ],
+      [
+        "failure",
+        128,
+        ""
+      ],
+      [
+        "probe",
+        651,
+        ""
+      ],
+      [
+        "get",
+        652,
+        "games"
+      ],
+      [
+        "failure",
+        653,
+        ""
+      ],
+      [
+        "probe",
+        1052,
+        ""
+      ],
+      [
+        "get",
+        1052,
+        "games"
+      ],
+      [
+        "failure",
+        1053,
+        ""
+      ],
+      [
+        "pagehide",
+        1971,
+        "visible"
+      ],
+      [
+        "visibilitychange",
+        1972,
+        "hidden"
+      ]
+    ],
+    "delays": [
+      1700
+    ],
+    "console": [
+      {
+        "reason": "access-control",
+        "op": "games",
+        "source": "javascript"
+      }
+    ]
+  },
+  "lastExternal": {
+    "events": [
+      [
+        "ready",
+        0,
+        ""
+      ],
+      [
+        "probe",
+        121,
+        ""
+      ],
+      [
+        "probe",
+        651,
+        ""
+      ],
+      [
+        "probe",
+        1051,
+        ""
+      ],
+      [
+        "pagehide",
+        2055,
+        "visible"
+      ],
+      [
+        "blocked",
+        2057,
+        ""
+      ],
+      [
+        "blocked",
+        2057,
+        ""
+      ],
+      [
+        "blocked",
+        2057,
+        ""
+      ],
+      [
+        "visibilitychange",
+        2058,
+        "hidden"
+      ]
+    ],
+    "delays": [
+      1700
+    ],
+    "console": []
+  },
+  "cancelExternal": {
+    "events": [
+      [
+        "ready",
+        0,
+        ""
+      ],
+      [
+        "probe",
+        121,
+        ""
+      ],
+      [
+        "probe",
+        652,
+        ""
+      ],
+      [
+        "probe",
+        1052,
+        ""
+      ],
+      [
+        "stop",
+        1212,
+        ""
+      ],
+      [
+        "get",
+        1242,
+        "games"
+      ],
+      [
+        "get",
+        1243,
+        "games"
+      ],
+      [
+        "get",
+        1243,
+        "games"
+      ],
+      [
+        "loaded",
+        1502,
+        "six"
+      ],
+      [
+        "loaded",
+        1502,
+        "six"
+      ],
+      [
+        "loaded",
+        1566,
+        "six"
+      ]
+    ],
+    "delays": [
+      1700
+    ],
+    "console": []
+  },
+  "timing": {
+    "events": [
+      [
+        "external",
+        0,
+        ""
+      ],
+      [
+        "probe",
+        271,
+        ""
+      ],
+      [
+        "tick",
+        440,
+        ""
+      ],
+      [
+        "tick",
+        940,
+        ""
+      ],
+      [
+        "probe",
+        981,
+        ""
+      ],
+      [
+        "tick",
+        1443,
+        ""
+      ],
+      [
+        "tick",
+        1947,
+        ""
+      ],
+      [
+        "pagehide",
+        1963,
+        "visible"
+      ],
+      [
+        "blocked",
+        1964,
+        ""
+      ],
+      [
+        "blocked",
+        1964,
+        ""
+      ],
+      [
+        "visibilitychange",
+        1964,
+        "hidden"
+      ]
+    ],
+    "delays": [
+      0,
+      1650
+    ],
+    "console": []
+  },
+  "database": [
+    {
+      "game": "chess",
+      "ranked": 0,
+      "status": "finished",
+      "version": 3,
+      "room": "closed",
+      "guests": 1,
+      "bots": 1,
+      "elo": 0,
+      "sources": "player,bot,player",
+      "commands": 3
+    },
+    {
+      "game": "chess",
+      "ranked": 0,
+      "status": "finished",
+      "version": 3,
+      "room": "closed",
+      "guests": 1,
+      "bots": 1,
+      "elo": 0,
+      "sources": "player,bot,player",
+      "commands": 3
+    },
+    {
+      "game": "dao-ngoc",
+      "ranked": 0,
+      "status": "finished",
+      "version": 3,
+      "room": "closed",
+      "guests": 1,
+      "bots": 1,
+      "elo": 0,
+      "sources": "player,bot,player",
+      "commands": 3
+    },
+    {
+      "game": "chess",
+      "ranked": 0,
+      "status": "finished",
+      "version": 3,
+      "room": "closed",
+      "guests": 1,
+      "bots": 1,
+      "elo": 0,
+      "sources": "player,bot,player",
+      "commands": 3
+    },
+    {
+      "game": "dao-ngoc",
+      "ranked": 0,
+      "status": "finished",
+      "version": 3,
+      "room": "closed",
+      "guests": 1,
+      "bots": 1,
+      "elo": 0,
+      "sources": "player,bot,player",
+      "commands": 3
+    }
+  ],
+  "observations": {
+    "cancelWithoutMiss": "interim.chess",
+    "noClockOnFirstDocument": "final.chess",
+    "unclassifiedHomeCheck": 1
+  }
+}

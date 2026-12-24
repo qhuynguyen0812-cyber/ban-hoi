@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
 namespace BanHoi;
-use BanHoi\Games\{Chess,Colors,Ludo,Town};
+use BanHoi\Games\{Chess,Colors,Ludo,Town,Skyways,Pearls};
 
 final class Play {
     public static function engine(string $slug): string {
-        return match($slug){'chess'=>Chess::class,'sac'=>Colors::class,'ludo'=>Ludo::class,'pho'=>Town::class};
+        return match($slug){'chess'=>Chess::class,'sac'=>Colors::class,'ludo'=>Ludo::class,'pho'=>Town::class,
+            'cau-may'=>Skyways::class,'dao-ngoc'=>Pearls::class};
     }
     private static function roster(int $mid): array {
         return rows("SELECT p.seat_no,p.user_id,p.controller,p.disconnected_at,p.outcome,p.score,p.elo_before,p.elo_after,
@@ -37,8 +38,14 @@ final class Play {
         }
         $engine=self::engine($r['slug']);
         $time=nowMs();
-        $s=$engine::init($n,decode($r['rules']))+['out'=>[],'n'=>$n,'at'=>$time,'note'=>'Bắt đầu ván'];
+        $rules=decode($r['rules']);
+        $s=$engine::init($n,$rules)+['out'=>[],'n'=>$n,'at'=>$time,'note'=>'Bắt đầu ván'];
+        if(in_array('bot',array_column($players,'controller'),true))$s['botLevel']=$rules['botLevel']??'expert';
         [$deadline,$wake]=self::timing($s,$players,$r['turn_seconds'],$time);
+        // Thức dậy một lần ở đầu ván để nạp máy cờ ngay trong lúc người chơi
+        // đang chọn nước đầu. Không thay đổi hạn lượt, không đi thay người.
+        if($engine===Chess::class && ($s['botLevel']??'practice')!=='practice' && $players[$s['turn']]['controller']==='human')
+            $wake=stamp($time);
         $initial=encode($s);
         $mid=insert("INSERT INTO matches(room_id,game_id,is_ranked,rules_version,rules,initial_state,server_state,deadline_at,wake_at)
             VALUES (?,?,?,?,?,?,?,?,?)",[$r['id'],$r['game_id'],$r['mode']==='ranked',$r['rules_version'],$r['rules'],$initial,$initial,$deadline,$wake]);
@@ -77,7 +84,10 @@ final class Play {
             $eliminated=array_search($i,$s['out'],true);
             $winner=in_array($i,$s['winners'],true);
             $results[$i]=$void?'void':($eliminated!==false?'loss':(!$s['winners']||($winner && count($s['winners'])>1)?'draw':($winner?'win':'loss')));
-            $order[$i]=$eliminated!==false?(-100+$eliminated):($winner?100000000:($s['score'][$i]??0));
+            // Một ván hòa toàn bàn không phân thắng bại bằng điểm phụ (ví dụ số ngựa
+            // đã vào đích). Người đã bị loại vẫn xếp sau những người còn chơi.
+            $order[$i]=$eliminated!==false?(-100+($s['exitRank'][$i]??$eliminated))
+                :(!$s['winners']?0:($winner?100000000:($s['score'][$i]??0)));
             if($ranked && !$void){
                 $rating=val("SELECT elo FROM game_ratings WHERE user_id=? AND game_id=? FOR UPDATE",[$p['user_id'],$m['game_id']]);
                 $points[$i]=$rating===false?1200:$rating;
@@ -113,13 +123,20 @@ final class Play {
         $s['out'][]=$i;
         $s['note']=$reason;
         $active=array_values(array_diff(range(0,$s['n']-1),$s['out']));
-        if(count($active)===1){$s['winners']=$active;$s['reason']=$reason;return;}
+        if(count($active)===1){
+            $s['winners']=$active;$s['reason']=$reason;
+            // Không gắn lời đầu hàng cho người vừa đi nước trước khi xem lại.
+            if($engine===Skyways::class)$s['last']=['by'=>$i,'type'=>'resign'];
+            if($engine===Pearls::class)Pearls::withdraw($s,$i);
+            return;
+        }
         $engine::withdraw($s,$i);
     }
     private static function autoMove(string $engine,array $s,bool $timer): array {
         if(!$timer)return $engine::bot($s);
         return match($engine){
             Colors::class=>['type'=>'draw'],
+            Pearls::class=>Pearls::timeout($s),
             Town::class=>match($s['phase']){
                 'roll'=>['type'=>'roll'], // Không tự trả phí ra trạm thay người hết giờ.
                 'debt'=>$engine::bot($s),
@@ -128,26 +145,73 @@ final class Play {
             default=>$engine::bot($s)
         };
     }
+    // Cùng một thứ tự xét hạn cho lệnh người chơi, đồng hồ và vòng kiểm tra kết nối.
+    // Hạn của lượt được ưu tiên nếu trùng đúng mili giây. Bỏ qua ghế đã bị loại.
+    private static function rankedExit(array $m,array $people,array $s,int $now): ?array {
+        if(!$m['is_ranked'])return null;
+        $limit=min($now,millis($m['deadline_at'])-1);
+        // Vòng kiểm tra kết nối có thể bị chậm. Đọc cùng một ảnh chụp cho mọi ghế,
+        // kể cả khi worker chưa kịp ghi disconnected_at. Không đưa last_seen ra API.
+        $seen=array_column(rows("SELECT u.id,u.last_seen FROM match_players p JOIN users u ON u.id=p.user_id
+            WHERE p.match_id=? AND u.status='active'",[$m['id']]),'last_seen','id');
+        $deadlines=[];
+        foreach($people as $i=>$p){
+            if(in_array($i,$s['out'],true))continue;
+            $last=millis($seen[$p['user_id']]??null);
+            $away=millis($p['disconnected_at'])??$last;
+            if($away===null)continue;
+            // Người chơi có thể đã trở lại đúng hạn và vắng lần nữa trước lần quét sau.
+            if($last!==null && $last>$away && $last<=$away+30000)$away=$last;
+            if($away+30000<=$limit)$deadlines[$i]=$away+30000;
+        }
+        if(!$deadlines)return null;
+        $at=min($deadlines);
+        $seats=array_keys($deadlines,$at,true);
+        $tie=count($seats)===count($people)-count($s['out']);
+        // Xử lý ghế đang đi sau cùng để so điểm cuối vòng khi đã loại đủ các ghế cùng hạn.
+        $actor=in_array($s['turn'],$seats,true)?$s['turn']:$seats[0];
+        return [$actor,['type'=>$tie?'disconnect_draw':'resign','expiredAt'=>$at,'seats'=>$seats]];
+    }
     // Mọi đường ghi đều khóa phòng trước rồi mới khóa ván, kể cả lệnh từ worker.
-    private static function apply(array $r,array $m,array $people,int $i,array $action,string $source,string $cmd): array {
+    private static function apply(array $r,array $m,array $people,int $i,array $action,string $source,string $cmd,?string $botEngine=null): array {
         $s=decode($m['server_state']);
         $engine=self::engine($r['slug']);
+        if($botEngine!==null && isset($s['botLevel']))$s['lastBotEngine']=$botEngine;
         $time=nowMs();
+        if($source==='timer' && ($exit=self::rankedExit($m,$people,$s,$time))){
+            [$i,$action]=$exit;
+            $source='system';
+        }
         $turn=$s['turn'];
         $type=field($action,'type',1,20);
         $isDraw=in_array($type,['offer','accept','decline'],true);
         $void=$type==='void' && $source==='system';
         $sameDeadline=$isDraw || ($type==='resign' && $turn!==$i);
         if($engine===Chess::class){
-            $spent=max(0,min($time,millis($m['deadline_at']))-$s['at']);
+            $stop=$source==='system'?($action['expiredAt']??$time):$time;
+            $spent=max(0,min($stop,millis($m['deadline_at']))-$s['at']);
             $s['clocks'][$turn]=max(0,$s['clocks'][$turn]-$spent);
         }
         $s['at']=$time;
-        if($void){$s['reason']=$s['note']='Quản trị viên hủy ván';$s['winners']=[];}
+        if($void){
+            $s['reason']=$s['note']='Quản trị viên hủy ván';$s['winners']=[];
+            if($engine===Skyways::class || $engine===Pearls::class)$s['last']=null;
+        }
         elseif(isset($s['clocks']) && $s['clocks'][$turn]<=0){
             $s['winners']=Chess::noForce($s['board'],1-$turn)?[]:[1-$turn];
             $s['reason']=$s['note']=$s['winners']?'Hết giờ toàn ván':'Hết giờ, đối phương không đủ lực chiếu hết';
+        }elseif($type==='disconnect_draw' && $source==='system'){
+            $s['winners']=[];
+            $s['note']=$s['reason']='Cùng hết hạn kết nối lại';
+            if($engine===Skyways::class || $engine===Pearls::class)$s['last']=null;
         }elseif($type==='resign'){
+            if($source==='system' && count($action['seats']??[])>1){
+                $sameRank=count($s['out']);
+                foreach($action['seats'] as $seat){
+                    $s['exitRank'][$seat]=$sameRank;
+                    if($seat!==$i)self::withdraw($s,$engine,$seat,'Mất kết nối quá hạn');
+                }
+            }
             self::withdraw($s,$engine,$i,$source==='system'?'Mất kết nối quá hạn':'Đầu hàng');
         }else{
             demand(!in_array($i,$s['out'],true),'Bạn đã bị loại.',409);
@@ -176,12 +240,25 @@ final class Play {
         else queueEvent('match',Rooms::audience($r['id']),['id'=>$r['id'],'match'=>$mid,'version'=>$seq]);
         return ['match'=>$mid,'version'=>$seq,'finished'=>$finished];
     }
+    private static function commandBytes(array $a): string {
+        $id=str_replace('-','',field($a,'command',32,36));
+        demand(preg_match('/^[a-f0-9]{32}$/Di',$id),'Mã lệnh không hợp lệ.');
+        return hex2bin($id);
+    }
+    // Chỉ xác nhận lệnh do chính ghế này gửi. Không phát lại thao tác hay trả dữ liệu bàn.
+    public static function receipt(array $a,array $u): ?array {
+        $mid=num($a['match']??null);
+        $cmd=self::commandBytes($a);
+        $ack=row("SELECT e.seq,m.state FROM match_events e
+            JOIN match_players p ON p.match_id=e.match_id AND p.seat_no=e.seat_no
+            JOIN matches m ON m.id=e.match_id
+            WHERE e.match_id=? AND e.command_id=? AND e.source='player' AND p.user_id=?",[$mid,$cmd,$u['id']]);
+        return $ack?['match'=>$mid,'version'=>$ack['seq'],'finished'=>$ack['state']!=='live']:null;
+    }
     public static function command(array $a,array $u): array {
         $mid=num($a['match']??null);
         $version=num($a['version']??null,0);
-        $id=field($a,'command',32,36);
-        demand(preg_match('/^[a-f0-9]{32}$/Di',str_replace('-','',$id)),'Mã lệnh không hợp lệ.');
-        $cmd=hex2bin(str_replace('-','',$id));
+        $cmd=self::commandBytes($a);
         $action=$a['action']??null;
         demand(is_array($action));
         $uid=$u['id'];
@@ -200,9 +277,11 @@ final class Play {
                 return ['match'=>$mid,'version'=>$prior['seq'],'duplicate'=>true,'finished'=>$m['state']!=='live'];
             }
             demand($m['state']==='live' && $version===$m['version'],'Bàn đã thay đổi. Đang tải lại nước mới nhất.',409);
-            demand(millis($m['deadline_at'])>nowMs(),'Hết thời gian lượt này.',409);
+            $now=nowMs();
+            demand(millis($m['deadline_at'])>$now,'Hết thời gian lượt này.',409);
+            if($m['is_ranked'] && self::rankedExit($m,$people,decode($m['server_state']),$now))
+                throw new Problem('Có người đã hết hạn kết nối lại. Đang cập nhật bàn.',409);
             if($people[$i]['disconnected_at']!==null){
-                demand(!$m['is_ranked'] || millis($people[$i]['disconnected_at'])+30000>nowMs(),'Đã hết thời gian kết nối lại.',409);
                 $people[$i]['controller']='human';
                 query("UPDATE match_players SET controller='human',disconnected_at=NULL WHERE match_id=? AND user_id=?",[$mid,$uid]);
             }
@@ -210,33 +289,70 @@ final class Play {
             return self::apply($room,$m,$people,$i,$action,'player',$cmd);
         });
     }
+    // Tính trước bằng ảnh chụp, không giữ khóa MySQL trong lúc tìm nước.
+    // Máy tạm thay người vắng mặt và quy tắc hết giờ không được hưởng mức Cao thủ.
+    private static function plan(array $job,array $s,array $people): ?array {
+        $i=$s['turn'];
+        $now=nowMs();
+        $deadline=millis($job['deadline_at']);
+        $expired=$deadline<=$now;
+        if(!$expired && isset($s['offer']) && $people[1-$s['offer']]['controller']==='bot')
+            return [1-$s['offer'],['type'=>'decline'],'bot',null];
+        $engine=self::engine($job['slug']);
+        if($people[$i]['controller']!=='bot'){
+            if(!$expired && !$job['version'] && $engine===Chess::class && ($s['botLevel']??'practice')!=='practice')
+                Stockfish::warmup();
+            return [$i,$expired?self::autoMove($engine,$s,true):null,'timer',null];
+        }
+        $level=$s['botLevel']??'practice';
+        if($people[$i]['user_id'] || $level==='practice')
+            return [$i,self::autoMove($engine,$s,false),'bot','basic'];
+        if($engine===Chess::class && !$expired){
+            $canStart=$now-millis($job['wake_at'])<6000 && $deadline-$now>450;
+            $move=Stockfish::request($job['id'].'-'.$job['version'],$s,$level,$canStart);
+            if($move===null && $deadline-$now>300)return null;
+            if($move && in_array($move,$s['legal'],true))
+                return [$i,['type'=>'move','move'=>$move],'bot','stockfish'];
+        }
+        return [$i,$engine::expert($s),'bot','php'];
+    }
     public static function due(): void {
-        foreach(rows("SELECT id,room_id FROM matches WHERE state='live' AND wake_at<=NOW(3) ORDER BY wake_at LIMIT 48") as $job){
-            tx(function()use($job){
+        $start=nowMs();
+        $jobs=rows("SELECT m.id,m.room_id,m.version,m.server_state,m.wake_at,m.deadline_at,g.slug
+            FROM matches m JOIN games g ON g.id=m.game_id
+            WHERE m.state='live' AND m.wake_at<=NOW(3) ORDER BY m.wake_at,m.id LIMIT 48");
+        foreach($jobs as $job){
+            $s=decode($job['server_state']);
+            $people=self::roster($job['id']);
+            $plan=self::plan($job,$s,$people);
+            if($plan===null)continue;
+            tx(function()use($job,$people,$plan){
                 if(!val("SELECT id FROM rooms WHERE id=? AND state='playing' FOR UPDATE",[$job['room_id']]))return;
                 $r=Rooms::room($job['room_id']);
-                $m=row("SELECT * FROM matches WHERE id=? AND state='live' AND wake_at<=NOW(3) FOR UPDATE",[$job['id']]);
+                $m=row("SELECT * FROM matches WHERE id=? AND state='live' AND version=? AND wake_at<=NOW(3) FOR UPDATE",
+                    [$job['id'],$job['version']]);
                 if(!$m)return;
-                $people=self::roster($m['id']);
-                $s=decode($m['server_state']);
-                $i=$s['turn'];
-                $expired=millis($m['deadline_at'])<=nowMs();
-                $bot=$people[$i]['controller']==='bot';
-                $engine=self::engine($r['slug']);
-                if(!$expired && isset($s['offer']) && $people[1-$s['offer']]['controller']==='bot'){
-                    $i=1-$s['offer'];
-                    $action=['type'=>'decline'];
-                }elseif(!$bot && !$expired){
-                    query('UPDATE matches SET wake_at=deadline_at WHERE id=?',[$m['id']]);return;
-                }else $action=self::autoMove($engine,$s,!$bot);
-                self::apply($r,$m,$people,$i,$action,$bot||!$expired?'bot':'timer',random_bytes(16));
+                [$i,$action,$source,$botEngine]=$plan;
+                $current=self::roster($m['id']);
+                if($people[$i]['controller']!==$current[$i]['controller'] ||
+                    $people[$i]['seat_no']!==$current[$i]['seat_no'] ||
+                    $people[$i]['user_id']!==$current[$i]['user_id'])return;
+                if(!$action){
+                    query('UPDATE matches SET wake_at=deadline_at WHERE id=?',[$m['id']]);
+                    return;
+                }
+                if($action['type']==='decline' && millis($m['deadline_at'])<=nowMs())return;
+                self::apply($r,$m,$current,$i,$action,$source,random_bytes(16),$botEngine);
             });
+            // Nhường thời gian cho thông báo, kiểm tra kết nối và các bàn còn lại.
+            if(nowMs()-$start>=240)break;
         }
     }
     public static function presence(): void {
         $jobs=rows("SELECT m.id,m.room_id,p.user_id FROM matches m JOIN match_players p ON p.match_id=m.id JOIN users u ON u.id=p.user_id JOIN room_seats rs ON rs.room_id=m.room_id AND rs.user_id=p.user_id
           WHERE m.state='live' AND ((p.disconnected_at IS NULL AND (u.last_seen IS NULL OR u.last_seen<NOW(3)-INTERVAL 16 SECOND OR u.status<>'active'))
-          OR (p.disconnected_at IS NOT NULL AND ((u.last_seen>NOW(3)-INTERVAL 16 SECOND AND u.status='active') OR (p.controller='human' AND p.disconnected_at<NOW(3)-INTERVAL 30 SECOND))))");
+          OR (p.disconnected_at IS NOT NULL AND ((u.last_seen>NOW(3)-INTERVAL 16 SECOND AND u.status='active') OR (p.controller='human' AND p.disconnected_at<NOW(3)-INTERVAL 30 SECOND))))
+          ORDER BY COALESCE(p.disconnected_at,u.last_seen),m.id,p.seat_no");
         foreach($jobs as $job)tx(function()use($job){
             if(!val("SELECT id FROM rooms WHERE id=? AND state='playing' FOR UPDATE",[$job['room_id']]))return;
             $m=row("SELECT * FROM matches WHERE id=? AND state='live' FOR UPDATE",[$job['id']]);
@@ -248,9 +364,12 @@ final class Play {
             $last=val("SELECT last_seen FROM users WHERE id=? AND status='active'",[$job['user_id']])?:null;
             $disc=millis($people[$i]['disconnected_at']);
             $isHere=$last && millis($last)>nowMs()-16000;
-            $expired=$disc!==null && nowMs()-$disc>=30000;
-            if($expired && $m['is_ranked'] && (!$isHere || millis($last)>$disc+30000)){
-                self::apply(Rooms::room($m['room_id']),$m,$people,$i,['type'=>'resign'],'system',random_bytes(16));return;
+            $away=$disc??millis($last);
+            $expired=$away!==null && nowMs()-$away>=30000;
+            if($expired && $m['is_ranked'] && (!$isHere || millis($last)>$away+30000)){
+                $exit=self::rankedExit($m,$people,$s,nowMs());
+                if($exit)self::apply(Rooms::room($m['room_id']),$m,$people,$exit[0],$exit[1],'system',random_bytes(16));
+                return;
             }elseif($isHere){
                 query("UPDATE match_players SET disconnected_at=NULL,controller='human' WHERE match_id=? AND user_id=?",[$m['id'],$job['user_id']]);
             }elseif(!$disc){

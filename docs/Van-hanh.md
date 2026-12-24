@@ -34,6 +34,14 @@ Khi đã có ba gói tải đúng mã băm, có thể dùng `bin/install.ps1 -Ca
 
 ### Phiên bản đã dùng trong phép thử
 
+### Cờ vua với Stockfish 19
+
+Trình cài thử nạp thêm Stockfish 19 x64 từ bản phát hành chính thức trong kho `official-stockfish/Stockfish` trên GitHub, nhãn `sf_19`. Mã nguồn và giấy phép GPLv3 thuộc dự án Stockfish. Bản ZIP Bàn Hội không chứa tệp chạy Stockfish. Khi cài, `bin/stockfish.ps1` kiểm tra SHA-256 của cả gói lẫn tệp chạy, giữ giấy phép và hướng dẫn ở `.local/stockfish-19`. Nếu cài ngoại tuyến, đặt thêm `stockfish-19-x64.zip` vào thư mục bộ nhớ đệm. Nếu thiếu gói, ứng dụng dùng máy PHP.
+
+Ở bản đã cài trước đây có thể chạy `powershell.exe -NoProfile -File bin/stockfish.ps1`, rồi mở lại Bàn Hội sau khi hết ván. Kiểm tra menu Cờ vua có bốn mức, đi một nước và xem chỉ báo Stockfish. Nếu thiếu hoặc động cơ tạm ngừng, kiểm tra `worker.err.log` trong đúng hồ sơ. Tiến trình dùng một luồng, bảng băm 16 MiB và nhận vị trí quân qua UCI. Trước mỗi lần mở, tiến trình PHP riêng `bin/uci.php` kiểm tra SHA-256 của tệp chạy. Việc nạp có thể bắt đầu trong khi người chơi đang nghĩ. Nếu sau khoảng 3,7 giây tính từ mốc muộn hơn giữa lúc bắt đầu nạp máy và đầu lượt mà máy chưa sẵn sàng, PHP chọn nước dự phòng. Khi quá 6 giây từ lịch đánh hoặc thời gian còn quá ngắn, hệ thống không mở thêm lượt tìm nước. Phiên nhàn rỗi khoảng 90 giây sẽ tự đóng. Không gửi vị trí tới máy chủ phân tích bên ngoài.
+
+### Phiên bản phần mềm
+
 XAMPP Portable 8.2.12 cung cấp Apache 2.4.58. Mô-đun PHP riêng là 8.2.36 Thread Safe x64. MySQL 8.0.45 chạy với InnoDB và `utf8mb4`. Node 24.14.1 chạy Socket.IO 4.8.4. Composer 2.11.4 tải PHPMailer 7.5.0 và firebase/php-jwt 7.3.1. Giao diện dùng Bootstrap 5.3.9, Lucide 0.548.0, Be Vietnam Pro và Baloo 2. Hình bàn, lá bài, linh vật và quân cờ dùng các tệp đồ họa của dự án trong `public/assets`.
 
 ## Quản lý dịch vụ và dữ liệu
@@ -42,6 +50,8 @@ Chạy các lệnh sau từ thư mục chứa `Mo-Ban-Hoi.cmd` khi cần kiểm 
 
 ```powershell
 powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action status
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action check
+powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action repair
 powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action start -Open
 powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action restart
 powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action stop
@@ -55,6 +65,7 @@ powershell.exe -NoProfile -File bin/site.ps1 -ProfileName site -Action stop
 | `worker` | Chuyển thông báo, ghép hạng, chạy máy, đồng hồ và xử lý mất kết nối. Xem `worker.err.log` khi máy không đi. |
 | `mail` | Xây dựng thư từ hàng đợi. Xem `mail.err.log` và thẻ gửi tin trong quản trị. |
 
+- `check` kiểm tra các tiến trình và phản hồi của dịch vụ. Mã 3 báo hồ sơ thiếu dịch vụ. Với hồ sơ đã có cấu hình và dữ liệu, dùng `repair` để khởi động phần thiếu. Kiểm tra lại bằng `check`. Khi chia sẻ, mở lại `Mo-cho-ban-be.cmd` để kiểm tra đường dẫn HTTPS và dịch vụ của hồ sơ `friends`.
 - Nếu cổng bị chiếm, kiểm tra đúng hồ sơ đã mở. Không dừng tiến trình lạ. Hai thư mục cài khác nhau chạy cùng hồ sơ sẽ đụng cổng. Có thể dùng `trial` cho một bản cài thử độc lập.
 - Nếu thiếu thư viện hoặc quá trình tải ngắt quãng, chạy lại `powershell.exe -NoProfile -File bin/install.ps1`. Nếu mã băm sai, trình cài sẽ dừng. Giữ tệp để đối chiếu với bản phát hành dự kiến.
 - Dữ liệu, thư thử, khóa, thông tin quản trị và mật khẩu chủ MySQL nằm trong `.local` ngoài thư mục phục vụ web. Tắt dịch vụ đúng hồ sơ trước khi sao lưu lạnh toàn bộ thư mục hồ sơ. Giữ bản sao riêng, bảo mật và dùng cùng phiên bản MySQL khi phục hồi. Đừng chép đè dữ liệu đang dùng. Thử phục hồi trong môi trường biệt lập trước.
@@ -82,6 +93,8 @@ powershell.exe -NoProfile -File bin/site.ps1 -ProfileName qa -Action start
 npm.cmd test
 ```
 
+Để các phòng QA trống trước khi chạy. `standings.php` dựng các tình huống đồng hồ, hòa và mất kết nối trong giao dịch rồi hoàn tác. `withdrawals.php` mô phỏng rời ghế bằng PHP CLI. `gateway.mjs` dùng cổng tạm cục bộ.
+
 Bộ trên kiểm tra cú pháp, luật, phiên, giành ghế, đồng bộ, chống gửi trùng, mất mạng, email, bạn bè, quản trị và OAuth mô phỏng. Trong `renewal.mjs`, phiên thứ hai tạm dừng đọc WebSocket để gói cũ tới muộn khi đổi vé. Phiên đầu phải nhận đúng tín hiệu trước khi đổi. Kiểm tra 6 nước và kết quả cuối ván. Kết quả ghi dưới `output/checks`. Đợi bộ này kết thúc trước các bước sau.
 
 Để đo trình duyệt, dùng Python có Playwright, Chrome và Edge đã cài trên máy, cùng Firefox và WebKit do Playwright quản lý. Máy nghiệm thu dùng Python Playwright 1.40.0. Ở máy mới, có thể chuẩn bị môi trường riêng như sau khi được phép tải gói.
@@ -99,6 +112,11 @@ Trong các lệnh sau, dùng `python` của môi trường có Playwright. Bộ 
 $env:PLAYWRIGHT_BROWSERS_PATH="$PWD\.local\browsers"
 foreach ($engine in 'chrome','msedge','firefox','webkit') {
     python -X utf8 tests/layout.py $engine
+    python -X utf8 tests/connection_loss.py $engine
+    python -X utf8 tests/weak_network.py $engine
+    python -X utf8 tests/presence_ui.py $engine
+    python -X utf8 tests/session_tabs.py $engine
+    python -X utf8 tests/theme.py $engine
 }
 python -X utf8 tests/installation.py qa
 python -X utf8 tests/specification.py
@@ -107,19 +125,31 @@ python -X utf8 tests/resilience.py
 python -X utf8 tests/invite_socket.py
 python -X utf8 tests/touch.py qa chrome
 python -X utf8 tests/touch.py qa webkit
+python -X utf8 tests/bot_ui.py
+python -X utf8 tests/island_rooms.py
+python -X utf8 tests/full_games.py cau-may chrome 1366
+python -X utf8 tests/full_games.py dao-ngoc webkit 390
 python -X utf8 tests/full_games.py chess firefox 1280
 python -X utf8 tests/full_games.py sac webkit 412
 python -X utf8 tests/full_games.py ludo chrome 390
 python -X utf8 tests/full_games.py pho msedge 1366
+python -X utf8 tests/tables.py cau-may 2 --long
+python -X utf8 tests/tables.py dao-ngoc 6
 python -X utf8 tests/tables.py sac 6
 python -X utf8 tests/tables.py ludo 4
 python -X utf8 tests/tables.py pho 4
-python -X utf8 tests/verify_games.py
+python -X utf8 tests/tables.py chess 2
+python -X utf8 tests/verify_games.py --all
+python -X utf8 tests/cache.py
 ```
+
+Để kiểm tra việc gia hạn thật, `tables.py cau-may 2 --long` đi hết ván trong hơn 16 phút. Bỏ `--long` khi chỉ cần thử luật và đồng bộ. Các nhóm dùng chung giới hạn tài khoản và ghế. Chạy lần lượt và kiểm tra số lần tạo khách, đăng ký gần đây trước khi thử tải.
+
+Khi chỉ còn HTTP, nhãn **Dự phòng** cho biết bàn đang đọc lại định kỳ. **Đang nối lại** báo chưa đọc được bàn. Nếu thấy **Ngoại tuyến**, kiểm tra mạng và trở về cùng trình duyệt. Trước khi đi lại một nước bị mất phản hồi, kiểm tra lượt và nhật ký. Thử riêng khi QA không có ván bằng `powershell.exe -NoProfile -File tests/recovery.ps1`. Phép thử tạm dừng riêng worker và dịch vụ thư của QA rồi kiểm tra khôi phục, không chạm vào bản chơi chung.
 
 Bài thử `invite_socket.py` chạy trên hồ sơ QA đã mở. Một cổng tạm ở 127.0.0.1 giữ kết nối của riêng cửa sổ Edge kiểm thử chậm ít nhất 1,3 giây. Bài thử kiểm tra mở vé bằng tên khách hoặc tài khoản, bỏ qua lời mời, vào nhanh từ trang chủ và nhận tin nhắn gửi lúc kênh trực tiếp đang mở. Cổng tạm đóng khi bài thử kết thúc. [Đối chiếu trước và sau khi sửa](ra-soat/ket-noi-cham.json).
 
-Bài thử `touch.py` mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo bốn ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ `trial` khi thử bản cài độc lập.
+Bài thử `touch.py` mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo sáu ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ `trial` khi thử bản cài độc lập.
 
 ### Thử thêm luật và giao diện
 
@@ -139,9 +169,14 @@ foreach ($engine in 'chrome','msedge','firefox','webkit') {
     python -X utf8 tests/invite_race.py $engine
     python -X utf8 tests/town_layout.py $engine
 }
+foreach ($engine in 'chrome','msedge','firefox') {
+    python -X utf8 tests/keyboard.py $engine
+}
 python -X utf8 tests/accessibility.py
 python -X utf8 tests/backgrounds.py
 ```
+
+Để đo màu ở bảng hạng, chạy bộ thử API trước cho hồ sơ QA có kết quả đấu hạng. `theme.py` đổi giao diện 32 lần mỗi trình duyệt, lấy ba khung hình đầu sau mỗi lần đổi, kiểm màu chữ và nền ở tên người chơi cùng các liên kết chân trang. `keyboard.py` dùng phím từ trang chủ tới khi đóng bàn cờ vua. Hai bài này chạy riêng, không chạy chung với thử tải.
 
 Sau bước quét axe-core, `backgrounds.py` đối chiếu màu chữ do Chrome tính với nền thực tế tại nét chữ, dùng hai ảnh chữ trắng và đen để tìm vị trí lấy mẫu. Các ngưỡng kiểm tra là 4,5 trên 1 cho chữ thường và 3 trên 1 cho chữ lớn. Các lá bài mẫu đủ năm màu được dựng trong giao diện thử. Thanh điều hướng cố định được ẩn khi đo ảnh dài của trang tìm kiếm ở chế độ tối để tránh che nhãn trên ảnh. Đây là phép kiểm tra bổ sung cho một số nền và cỡ chữ. Kết quả chưa bao quát chế độ tương phản cao, trình đọc màn hình hay mọi tổ hợp màu có thể xuất hiện.
 
@@ -149,7 +184,7 @@ Sau bước quét axe-core, `backgrounds.py` đối chiếu màu chữ do Chrome
 
 Chỉ chạy `tests/specification.py` khi QA không còn phòng mở. Phép thử này kiểm tra danh mục, tên tiếng Việt, gợi ý, quyền của khách và chủ, sức chứa, số ghế trống và mã hết hạn. Nó cũng đối chiếu danh sách với thẻ trò trên trang chủ khi có bàn mới, bàn đầy, trả ghế và đóng bàn. Nó đặt thời điểm hết hạn về quá khứ cho đúng hai mã thử vừa tạo trong QA. Ảnh và biên bản ở `output/specification`.
 
-Phép đối chiếu `verify_games.py` đọc các biên bản của bốn ván với máy và ba ván nhiều người, rồi so số lệnh từng loại ở từng ghế với nhật ký MySQL của đúng ván. Trong Sắc màu, chọn màu và báo lá cuối là thao tác đi kèm lệnh đánh bài. [Bản đối chiếu](minh-chung/doi-soat-van.json) chỉ chứa số đếm và thông tin ván thử. Dữ liệu xúc xắc và xào bài thay đổi nên số lệnh từng ván cũng đổi. Xem ảnh và JSON trong `output/playwright`. Bên cạnh 12 độ rộng của các trang và bàn chơi, bộ thử kiểm tra điều hướng ở 19 độ rộng, trước và sau khi có phiên khách. WebKit là bộ máy trình duyệt thử nghiệm. Các kích thước điện thoại được mô phỏng trên máy tính.
+Phép đối chiếu `verify_games.py` đọc các biên bản của sáu ván với máy và năm ván nhiều người, rồi so số lệnh từng loại ở từng ghế với nhật ký MySQL của đúng ván. Trong Sắc màu, chọn màu và báo lá cuối là thao tác đi kèm lệnh đánh bài. [Bản đối chiếu đợt trước](minh-chung/doi-soat-van.json) chỉ chứa số đếm và thông tin ván thử. Dữ liệu xúc xắc và xào bài thay đổi nên số lệnh từng ván cũng đổi. Xem ảnh và JSON trong `output/playwright`. Bên cạnh 12 độ rộng của các trang và bàn chơi, bộ thử kiểm tra điều hướng ở 19 độ rộng, trước và sau khi có phiên khách. WebKit là bộ máy trình duyệt thử nghiệm. Các kích thước điện thoại được mô phỏng trên máy tính.
 
 Chạy riêng từng phép đo, tránh tác vụ nặng khác. Giữ QA không có phòng chờ công khai hoặc người dùng ngoài thử nghiệm. Sau nhiều lần chạy sát nhau, giới hạn đăng ký 30 và tạo khách 150 theo IP trong cửa sổ 10 phút có thể trả HTTP 429. Chờ hết cửa sổ, giữ nguyên giới hạn.
 
@@ -162,15 +197,15 @@ powershell.exe -NoProfile -File bin/site.ps1 -ProfileName qa -Action stop
 
 - `performance.py` dùng 30 lần × 6 trang × 2 cỡ màn hình. Mỗi lần mở trang dùng ngữ cảnh mới, tắt bộ nhớ đệm và giữ hạn chờ 12 giây. Mở lại Chrome sau mỗi 60 lượt để giới hạn số ngữ cảnh trong một tiến trình. Lỗi làm dừng phép đo, không chạy bù. `--smoke` rút còn hai lần để chẩn đoán. Kết quả `output/performance` gồm JSON tổng hợp và từng mẫu JSONL.
 - Các trường `apiEndMs`, `scriptEndMs`, `fontEndMs` ghi nhận mốc nhận xong tài nguyên tương ứng gần nhất từ khi bắt đầu tải. Số 0 là không có mẫu tương ứng. Khi quá hạn, biên bản lưu bước và đường dẫn tài nguyên đang chờ, bỏ chuỗi truy vấn. [Lịch sử đo trang](minh-chung/lich-su-tai-trang.json) và [thử nghiệm tải sớm](minh-chung/thu-tai-som.json) được giữ riêng với số đo chính.
-- `load.mjs` dùng 100 phiên trong 35 phòng trong 600 giây, tải ván và đọc lại từng ghế qua API. `--mixed` dùng 10 thành viên và 90 khách. Bỏ cờ để dùng toàn khách. `--smoke` là lượt kiểm tra ngắn 25 giây với 4 phòng. Mỗi ghế đợi tín hiệu đúng ván với hạn 4,5 giây. Lúc thay vé, gắn bộ nhận trước khi kết nối và giữ kết nối cũ cho đến khi lượt đang đo đã nhận tín hiệu. Chỉ lần nhận đầu tiên được tính. Xem nhật ký thay kết nối `renewalLog`, JSON và CSV tại `output/load`.
-- Khi phép đo thành công, chạy `verify_load.py` trước khi dừng QA. Chương trình chỉ đọc sự kiện MySQL trong khoảng đo, so ván, thứ tự và loại hành động với từng dòng CSV, đếm mã lệnh riêng biệt và tạo `mysql.json` cạnh tệp CSV. [Kết quả đối soát](minh-chung/doi-soat-tai.json) không chứa mã lệnh hay dữ liệu phiên. Lệnh `evidence.py` có thể tính lại hai mã băm từ CSV khi không có cơ sở dữ liệu QA.
+- `load.mjs` dùng 100 phiên trong 35 phòng trong 600 giây, tải ván và đọc lại từng ghế qua API. `--mixed` dùng 10 thành viên và 90 khách. Bỏ cờ để dùng toàn khách. `--smoke` là lượt kiểm tra ngắn 25 giây với 6 phòng. Mỗi ghế đợi tín hiệu đúng ván với hạn 4,5 giây. Lúc thay vé, gắn bộ nhận trước khi kết nối và giữ kết nối cũ cho đến khi lượt đang đo đã nhận tín hiệu. Chỉ lần nhận đầu tiên được tính. Xem nhật ký thay kết nối `renewalLog`, JSON và CSV tại `output/load`.
+- Khi phép đo thành công, chạy `verify_load.py` trước khi dừng QA. Chương trình chỉ đọc sự kiện MySQL trong khoảng đo, so ván, thứ tự và loại hành động với từng dòng CSV, đếm mã lệnh riêng biệt và tạo `mysql.json` cạnh tệp CSV. [Kết quả đối soát đợt trước](minh-chung/doi-soat-tai.json) không chứa mã lệnh hay dữ liệu phiên. Lệnh `evidence.py` có thể tính lại hai mã băm từ CSV khi không có cơ sở dữ liệu QA.
 - Bộ đo giữ nguyên từng lần gửi, không thử lại khi gặp lỗi mạng. Trường `testLoop` cho biết độ trễ của vòng lặp trên máy phát tải, không trừ khỏi số đo. `availableMiB` là dung lượng bộ nhớ trống cùng lúc lấy từng mẫu. `signalErrors` phân biệt thiếu tín hiệu, nhận quá hạn và sai trạng thái kết thúc. [Biên bản 13 lỗi kiểm tra tín hiệu](minh-chung/lan-tin-hieu.json) cùng [1.066 lệnh đã lưu](minh-chung/doi-soat-tin-hieu.csv) được lập trước khi tách nguyên nhân. Thời gian từ khi gửi lệnh đến khi tất cả ghế đọc lại thành công nằm trong cột `allReadMs`. Nếu mất kết nối khi đọc, cần phân biệt lệnh đã được máy chủ ghi nhận với phần xác nhận đọc. [Biên bản đối soát](minh-chung/lan-doc.json) và [5.213 lệnh đã lưu](minh-chung/doi-soat-lenh.csv) ghi lại một lần như vậy.
 - Giao diện thử lại tối đa một lần khi bị gián đoạn ở thao tác đọc phòng, kết quả hoặc phát lại. Hai lần đọc dùng chung hạn 16 giây. Giao diện không tự gửi lại nước đi khi mất mạng. Bộ thử `resilience.py` kiểm tra cả số lần gọi khi bị từ chối quyền.
-- Bộ đo không chạy đồng thời 100 trình duyệt đồ họa. Nó dùng 100 phiên HTTP và Socket.IO tách biệt trên cùng máy. Tốc độ tải trang được đo riêng. Xem [bản rà soát mới nhất](Ra-soat.html) và [báo cáo đợt trước](Bao-cao.html) để biết các số thực đo và giới hạn.
+- Bộ đo không chạy đồng thời 100 trình duyệt đồ họa. Nó dùng 100 phiên HTTP và Socket.IO tách biệt trên cùng máy. Tốc độ tải trang được đo riêng. Xem [kiểm chứng lần 5](Kiem-chung.html), [kiểm thử sáu trò lần 4](Sau-tro.html), [rà soát lần 3](Ra-soat.html) và [báo cáo đợt trước](Bao-cao.html) để biết các số thực đo và giới hạn.
 
 ### Thử lại gói bàn giao
 
-Tại thư mục đã giải nén và cài phụ thuộc, dùng hồ sơ `trial` trên máy mà cả ba cổng thử đang trống. Cần Chrome, Edge và Python có Playwright. Không dùng tài khoản cá nhân. Bộ thử đọc thư trong thư mục thử để đăng ký, xác thực email, khôi phục mật khẩu, chơi bằng mã phòng giữa hai trình duyệt, xem lịch sử và mở quản trị. Mật khẩu và liên kết xác nhận không nằm trong báo cáo kết quả.
+Tại thư mục đã giải nén và cài phụ thuộc, dùng hồ sơ `trial` trên máy mà cả ba cổng thử đang trống. Cần Chrome, Edge và Python có Playwright. Không dùng tài khoản cá nhân. Bộ thử đọc thư trong thư mục thử để đăng ký, xác thực email, khôi phục mật khẩu, chơi bằng mã phòng giữa hai trình duyệt, xem lịch sử, mở quản trị và thử mức Cao thủ Cờ vua. Mật khẩu và liên kết xác nhận không nằm trong báo cáo kết quả.
 
 ```powershell
 powershell.exe -NoProfile -File bin/site.ps1 -ProfileName trial -Action start
@@ -183,20 +218,26 @@ Không chạy hồ sơ `trial` ở hai thư mục cùng lúc. Kết quả ghi t�
 
 ### Đối chiếu và kết xuất báo cáo
 
+[Kiểm chứng lần 5](Kiem-chung.html) lưu dữ liệu trong `docs/kiem-chung`. Từ thư mục ứng dụng, chạy `python -X utf8 tests/verify_round5.py` để đối chiếu ngoại tuyến mã triển khai, các ván, đồng bộ nhiều thẻ, CSV và số liệu hiệu năng. Chạy `python -X utf8 tests/evidence.py --manuals` nếu cần dựng lại hướng dẫn, API, vận hành và báo cáo lần 5 từ bản Markdown. Lệnh này cần gói Markdown và giữ nguyên các báo cáo cũ.
+
+[Kiểm thử sáu trò](Sau-tro.html) dùng dữ liệu đã lưu trong `docs/sau-tro`. Từ thư mục ứng dụng, chạy `python -X utf8 tests/verify_six.py` để kiểm tra từng cặp ván, kết quả theo ghế, độ tương phản, phân vị và mã băm các lệnh. Có thể chạy khi đã tắt máy chủ. `python -X utf8 tests/documents.py` mở cả chín trang tài liệu ở bảy cỡ màn hình. `python -X utf8 tests/documents.py --spec` in riêng bảng đối chiếu 27 yêu cầu mới nhất vào `output/pdf/Nhom-5-Ban-Hoi-Doi-chieu.pdf`. `python -X utf8 tests/print_six.py` kết xuất báo cáo lần 4 bằng Chrome. Nếu có tệp `Truc-tuyen.json` trong thư mục gốc của gói bàn giao, bộ in đối chiếu thêm bằng chứng kiểm tra qua Internet.
+
+Lệnh đối chứng đổi ghế và cách chọn hạt giống có ở cuối [báo cáo sáu trò](Sau-tro.html). Khi hồ sơ QA đang trống, chạy `node tests/bot_tables.mjs` để thử 12 bàn máy và một bàn hai người cùng lúc. Dùng `node tests/islands.mjs --timer` để kiểm tra riêng hai bàn mới lúc hết giờ.
+
 [Bản rà soát ngày 18/12/2026](Ra-soat.html) dùng các tệp trong `docs/ra-soat`. Chạy `python -X utf8 tests/audit.py` để đối chiếu số liệu ngoại tuyến, thêm `--html` để dựng trang. Chạy `python -X utf8 tests/documents.py --audit` để kiểm tra tài liệu và in riêng báo cáo này.
 
-Để kiểm tra bộ số liệu đợt trước mà không chạy lại máy chủ, dùng Python 3.11 và gói Markdown đã nêu trên. Lệnh thứ nhất đọc `docs/minh-chung`, đối chiếu CSV, JSON, JSONL rồi dựng lại năm tệp HTML. Lệnh thứ hai kiểm tra liên kết, bố cục và kết xuất ba bản A4 (kiểm thử đợt trước, đối chiếu và rà soát) vào `output/pdf` bằng Chrome qua Playwright.
+Để kiểm tra bộ số liệu đợt trước mà không chạy lại máy chủ, dùng Python 3.11 và gói Markdown đã nêu trên. Lệnh thứ nhất đọc `docs/minh-chung`, đối chiếu CSV, JSON, JSONL rồi dựng lại sáu tệp HTML. Lệnh thứ hai kiểm tra liên kết, bố cục và kết xuất ba bản A4 (kiểm thử đợt trước, đối chiếu và rà soát) vào `output/pdf` bằng Chrome qua Playwright.
 
 ```powershell
 python -X utf8 tests/evidence.py
 python -X utf8 tests/documents.py --pdf
 ```
 
-Chỉ dùng `python -X utf8 tests/evidence.py --collect` khi đã chạy đủ các bộ thử và muốn **thay bộ minh chứng** bằng dữ liệu mới trong `output`. Hãy làm trong bản sao riêng và kiểm tra thủ công bốn ảnh trước khi chia sẻ. Giữ lại bản nộp ban đầu để so sánh. Các lệnh đối chiếu cần bật kiểm tra `assert` mặc định của Python.
+Cờ `--collect` của `tests/evidence.py` chỉ dành cho bộ minh chứng bốn trò cũ. Giữ nguyên thư mục lưu trữ khi đo lại sáu trò. Kết quả chạy lại ở `output`, có thể so với các tệp đã nộp trong `docs/sau-tro`. Giữ lại bản nộp ban đầu để so sánh. Các lệnh đối chiếu cần bật kiểm tra `assert` mặc định của Python.
 
 ## Triển khai có tên miền sau này
 
-Đây là hướng dẫn cho máy chủ riêng khi nhóm cho phép triển khai. Bản bàn giao chỉ phục vụ trên máy cục bộ. Không đưa XAMPP dùng để trình diễn ra Internet.
+Đây là hướng dẫn cho máy chủ riêng khi nhóm cho phép triển khai. Mặc định các cổng của ứng dụng chỉ nhận yêu cầu cục bộ. Cổng chia sẻ có bộ lọc riêng. Không công khai trực tiếp Apache hoặc MySQL của máy trình diễn.
 
 1. Chuẩn bị máy chủ web với PHP tương thích mã nguồn, các phần mở rộng trong `bin/runtime.php`, MySQL 8, Node.js, Composer và npm. Chọn bản vá đang được hỗ trợ và chạy lại bộ kiểm thử trên môi trường thử nghiệm biệt lập. Tạo thư mục cấu hình riêng ngoài `public`, đặt `BANHOI_DATA` trỏ tới đó cho PHP web và cả ba tiến trình nền.
 2. Dùng `composer install --no-dev --prefer-dist --no-plugins --no-scripts --optimize-autoloader`, `npm ci --ignore-scripts` và `npm run assets`. Chỉ cấu hình máy chủ web phục vụ `public`. Chặn việc công khai cấu hình, nhật ký, thư, tệp SQL và mã máy chủ. Bật HTTPS và các tiêu đề bảo vệ tương đương `bin/local.php`.

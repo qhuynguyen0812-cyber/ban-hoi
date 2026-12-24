@@ -26,6 +26,25 @@ def act(page,slug,m,counts):
     s=m['state']
     me=m['me']
     assert me==s['turn']
+    if slug=='cau-may':
+        legal=dict(enumerate(s['legal'])) if isinstance(s['legal'],list) else s['legal']
+        assert len(legal)==page.locator('.sky-tile:enabled').count()
+        cell=max(legal,key=lambda k: (legal[k]['points'],s['tiles'][int(k)]=='wind',not legal[k]['far']))
+        tile=page.locator(f'.sky-tile[data-cell="{cell}"]')
+        assert tile.is_enabled() and '+'+str(legal[cell]['points']) in tile.inner_text()
+        tile.click()
+        return 'bridge'
+    if slug=='dao-ngoc':
+        assert page.locator('.reef:enabled').count()==3
+        if s['cargo'][me] and (not counts['bank'] or s['cargo'][me]>=9):
+            button(page,'bank').click()
+            return 'bank'
+        # Thử cả ba bãi, ưu tiên chắc chắn có ngọc trong lượt đầu.
+        k=counts['dive']%3
+        reef=page.locator(f'.reef[data-reef="{k}"]')
+        assert str(s['reefs'][k]['risk'])+'%' in reef.get_attribute('aria-label')
+        reef.click()
+        return 'dive'
     if slug=='chess':
         # Ưu tiên bắt quân, phong hậu và nhập thành. Chỉ dùng các nước hợp lệ của bên đang đi.
         idx=lambda a: (8-int(a[1]))*8+ord(a[0])-97
@@ -145,6 +164,10 @@ def run(slug,engine,width):
             assert final['people'][1]['controller']=='bot' and final['people'][0]['controller']=='human'
             assert not any(t in final['reason'] for t in ['Đầu hàng','Quản trị viên','Mất kết nối'])
             if slug=='sac':assert 'hands' not in final['snapshot'] and 'deck' not in final['snapshot']
+            if slug=='cau-may':assert counts['bridge'] and last==34 and not final['snapshot']['legal']
+            if slug=='dao-ngoc':
+                assert counts['bank'] and counts['dive'] and last==2*final['snapshot']['limit']
+                assert final['snapshot']['cargo']==[0,0]
             if slug=='ludo':assert 4 in final['snapshot']['score']
             if slug=='pho':assert counts['buy'] and counts['build'] and counts['sell']
             # Lịch sử, tự phát, dừng, quay lại phòng và đóng bàn QA.

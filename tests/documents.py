@@ -8,7 +8,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'output'/'playwright'
 DOC=ROOT/'docs'
-PAGES=[ROOT/'Doc-truoc.html',*(DOC/(f+'.html') for f in ('Bao-cao','Doi-chieu','Bat-dau','Van-hanh','API','Ra-soat'))]
+PAGES=[ROOT/'Doc-truoc.html',*(DOC/(f+'.html') for f in ('Bao-cao','Doi-chieu','Bat-dau','Van-hanh','API','Ra-soat','Sau-tro','Kiem-chung'))]
 PDF=ROOT/'output'/'pdf'/'Nhom-5-Ban-Hoi-Kiem-thu.pdf'
 PROFILES=(320,390,640,720,910,1024,1366)
 def check_docs(page):
@@ -27,6 +27,17 @@ def check_docs(page):
             assert [table.locator('tbody tr').count() for table in page.locator('table').all()]==[7,3,6]
             assert '$' not in page.locator('body').inner_text()
             assert 'gián đoạn' in page.locator('#hieu-nang').inner_text()
+        if path.stem=='Kiem-chung':
+            assert page.locator('nav a[aria-current][href="Kiem-chung.html"]').count()==1
+            assert page.locator('a[href^="kiem-chung/"]').count()>=20
+            assert '100 phiên' in page.locator('article').inner_text()
+            assert 'Lần 5' in page.locator('h1').inner_text()
+            assert page.locator('table').count()>=4
+        if path.stem=='Sau-tro':
+            assert page.locator('nav a[aria-current][href="Sau-tro.html"]').count()==1
+            assert [t.locator('tbody tr').count() for t in page.locator('table').all()]==[7,6,3,6]
+            assert page.locator('a[href^="sau-tro/"]').count()>=20
+            assert '100 phiên' in page.locator('article').inner_text()
         if path.stem=='Bao-cao':
             assert page.locator('.chart circle').count()==40
             assert page.locator('.shot img').count()==4
@@ -36,6 +47,8 @@ def check_docs(page):
             assert page.locator('section').count()==5
             assert page.locator('article[id]').evaluate_all('es=>es.map(x=>x.id)')==[
                 f'm{section}-{i:02d}' for section,n in [(2,11),(3,5),(4,5),(5,6)] for i in range(1,n+1)]
+            report=page.locator('body').inner_text()
+            assert 'sáu trò nổi bật' in report and '768 tổ hợp' in report and '19 nhóm máy chủ' in report
             assert page.locator('article em').count()==27
             assert [page.locator('article em.'+c).count() for c in ('ok','part','other','missing','external')]==[6,16,2,1,2]
             assert '$' not in page.locator('body').inner_text()
@@ -171,6 +184,8 @@ if __name__=='__main__':
         check_docs(page)
         if '--pdf' in sys.argv:
             print_report(page)
+        if '--pdf' in sys.argv or '--spec' in sys.argv:
+            PDF.parent.mkdir(parents=True,exist_ok=True)
             print_spec(page)
         if '--pdf' in sys.argv or '--audit' in sys.argv:
             print_audit(page)

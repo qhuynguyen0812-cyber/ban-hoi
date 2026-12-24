@@ -1,0 +1,128 @@
+{
+ "cold": {
+  "initial": {
+   "engine": "php",
+   "ms": 3966
+  },
+  "second": {
+   "engine": "stockfish",
+   "ms": 1584
+  },
+  "signals": [
+   50,
+   55,
+   45,
+   49,
+   47,
+   34,
+   51,
+   42,
+   32,
+   56
+  ],
+  "slow": true
+ },
+ "normal": {
+  "initial": {
+   "engine": "stockfish",
+   "ms": 3796
+  },
+  "second": {
+   "engine": "stockfish",
+   "ms": 1600
+  },
+  "signals": [
+   43,
+   35,
+   56,
+   57,
+   82,
+   60,
+   47,
+   35,
+   49,
+   88
+  ],
+  "slow": false
+ },
+ "parallel": {
+  "tables": 12,
+  "cancelled": 2,
+  "stockfish": true,
+  "human": [
+   {
+    "version": 1,
+    "ackMs": 15,
+    "signalMs": 36
+   },
+   {
+    "version": 2,
+    "ackMs": 17,
+    "signalMs": 17
+   },
+   {
+    "version": 3,
+    "ackMs": 15,
+    "signalMs": 27
+   },
+   {
+    "version": 4,
+    "ackMs": 20,
+    "signalMs": 42
+   }
+  ],
+  "ms": 3755,
+  "replies": [
+   {
+    "table": 1,
+    "ms": 3015,
+    "engine": "stockfish"
+   },
+   {
+    "table": 2,
+    "ms": 1571,
+    "engine": "stockfish"
+   },
+   {
+    "table": 3,
+    "ms": 3235,
+    "engine": "stockfish"
+   },
+   {
+    "table": 4,
+    "ms": 1796,
+    "engine": "stockfish"
+   },
+   {
+    "table": 5,
+    "ms": 2796,
+    "engine": "stockfish"
+   },
+   {
+    "table": 6,
+    "ms": 2019,
+    "engine": "stockfish"
+   },
+   {
+    "table": 7,
+    "ms": 2243,
+    "engine": "stockfish"
+   },
+   {
+    "table": 8,
+    "ms": 2464,
+    "engine": "stockfish"
+   },
+   {
+    "table": 9,
+    "ms": 1458,
+    "engine": "stockfish"
+   },
+   {
+    "table": 10,
+    "ms": 2575,
+    "engine": "stockfish"
+   }
+  ]
+ }
+}

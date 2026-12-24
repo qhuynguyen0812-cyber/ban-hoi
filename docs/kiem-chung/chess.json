@@ -1,0 +1,172 @@
+{
+ "game": "chess",
+ "engine": "Stockfish 19",
+ "seed": 51219,
+ "games": 24,
+ "win": 24,
+ "draw": 0,
+ "loss": 0,
+ "scorePct": 100,
+ "moves": 740,
+ "expertMoves": 376,
+ "p95ms": 213.749,
+ "maxMs": 2464.802,
+ "pairs": [
+  {
+   "setup": "",
+   "first": [
+    "win",
+    15,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    40,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 e7e5",
+   "first": [
+    "win",
+    23,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    26,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "d2d4 d7d5",
+   "first": [
+    "win",
+    31,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    12,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 c7c5",
+   "first": [
+    "win",
+    49,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    30,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "c2c4 e7e5",
+   "first": [
+    "win",
+    9,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    30,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "g1f3 d7d5",
+   "first": [
+    "win",
+    25,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    76,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 e7e6 d2d4 d7d5",
+   "first": [
+    "win",
+    47,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    32,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "d2d4 g8f6 c2c4 g7g6",
+   "first": [
+    "win",
+    33,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    20,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 c7c6 d2d4 d7d5",
+   "first": [
+    "win",
+    35,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    32,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "d2d4 d7d5 c2c4 e7e6",
+   "first": [
+    "win",
+    49,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    20,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6",
+   "first": [
+    "win",
+    21,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    28,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 d7d6 d2d4 g8f6",
+   "first": [
+    "win",
+    17,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    40,
+    "Chiếu hết"
+   ]
+  }
+ ]
+}

@@ -1,14 +1,18 @@
 """Đối chiếu số lệnh từng ghế trong các ván Playwright với nhật ký sự kiện QA."""
 from pathlib import Path
-import json,os,subprocess
+import json,os,subprocess,sys
 
 ROOT=Path(__file__).resolve().parents[1]
 DIR=ROOT/'output/playwright'
 FILES=['full-chess-firefox','full-sac-webkit','full-ludo-chrome','full-pho-msedge',
-       'players-sac-6','players-pho-4','players-ludo-4']
+       'players-sac-6','players-pho-4','players-ludo-4',
+       'full-cau-may-chrome','full-dao-ngoc-webkit','players-cau-may-2','players-dao-ngoc-6']
 
-def check_games(reports,db):
-    assert len(reports)==len(db)==len({p['match'] for p in reports})==7
+ALL_TABLES=FILES+['players-chess-2']
+
+def check_games(reports,db,expected=7):
+    # Báo cáo từng đợt giữ số ván gốc. --all kiểm cả sáu trò, mỗi trò hai kiểu bàn.
+    assert len(reports)==len(db)==len({p['match'] for p in reports})==expected
     stored={row['id']:row for row in db}
     for game in reports:
         row=stored[game['match']]
@@ -47,9 +51,10 @@ def check_games(reports,db):
 
 if __name__=='__main__':
     if not __debug__:raise SystemExit('Cần bật assert.')
+    if '--all' in sys.argv:FILES=ALL_TABLES
     reports=[json.loads((DIR/(name+'.json')).read_text('utf8')) for name in FILES]
     ids=[row['match'] for row in reports]
-    assert len(set(ids))==7 and all(type(i)==int and i>0 for i in ids)
+    assert len(set(ids))==len(FILES) and all(type(i)==int and i>0 for i in ids)
     php=r"""namespace BanHoi;
     require 'src/bootstrap.php';
     if(config('db')['host']!=='127.0.0.1'||config('db')['port']!==33367||
@@ -72,7 +77,7 @@ if __name__=='__main__':
     output=subprocess.check_output([str(ROOT/'.local/php/php.exe'),'-r',php],input=json.dumps(ids).encode(),
         cwd=ROOT,env={**os.environ,'BANHOI_DATA':str(ROOT/'.local/qa')})
     db=json.loads(output)
-    check_games(reports,db)
+    check_games(reports,db,len(FILES))
     (DIR/'doi-soat-van.json').write_text(json.dumps(db,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
-    print('Khớp từng ghế trong 7 ván với',sum(x['total'] for x in db),'lệnh, gồm',
+    print('Khớp từng ghế trong',len(reports),'ván với',sum(x['total'] for x in db),'lệnh, gồm',
           sum(e['n'] for x in db for e in x['types'] if e['source']=='bot'),'lệnh của máy.')

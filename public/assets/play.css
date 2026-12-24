@@ -8,7 +8,7 @@
 .table-heading h1{font-size:clamp(24px,2.5vw,33px);line-height:1.12;overflow-wrap:anywhere}
 .table-heading .thumb{width:76px;height:55px}
 .table-heading .actions{gap:5px}
-.connection{font-size:12px;gap:5px;color:var(--red);margin-right:8px}.connection.ok{color:var(--green)}
+.connection{font-size:12px;gap:5px;color:var(--red);margin-right:8px}.connection.ok{color:var(--green)}.connection.backup{color:inherit}
 .code{font-variant-numeric:tabular-nums;letter-spacing:1.6px}
 .waiting-panel .section-head{margin-bottom:10px}
 .seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}

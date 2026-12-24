@@ -1,4 +1,5 @@
 import {$,$$,h,icon,action,only,field,select,submit,toast,modal,close,avatar,userName,fmt,now,state,post,get,sound,link,results,confirmBox} from './ui.js'
+import {skyways,pearls,islandStats} from './islands.js'
 const letters='abcdefgh',pnames={p:'Tốt',b:'Tượng',q:'Hậu',k:'Vua',r:'Xe',n:'Mã'}
 const sq=i=>letters[i%8]+(8-Math.floor(i/8))
 const chessMan=p=>`<svg class="chessman ${p===p.toUpperCase()?'white':'black'}" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/pieces.svg#${p.toLowerCase()}"/></svg>`
@@ -25,7 +26,7 @@ function chess(s,me,can,replay){
  if(flip)squares.reverse()
  const offer=s.offer!==null&&!replay?`<div class="offer">${s.offer===me?'Đã gửi lời mời hòa':me===null?'Có lời mời hòa':'Đối thủ xin hòa '+playBtn('accept','Đồng ý','check',true,'','pale mini')+playBtn('decline','Từ chối','x',true,'','soft mini')}</div>`:''
  return `<div class="chess-layout">${offer}<div class="chess-board" role="group" aria-label="Bàn cờ vua">${squares.join('')}</div>
- <div class="actions center board-actions">${action('flip','Xoay bàn','rotate-cw','soft mini')}${replay||me===null?'':playBtn('offer','Xin hòa','handshake',can&&s.offer===null&&s.canOffer!==false,'','soft mini')}${s.check?'<b class="red">Đang bị chiếu</b>':''}
+ <div class="actions center board-actions">${action('flip','Xoay bàn','rotate-cw','soft mini')}${replay||me===null?'':playBtn('offer','Xin hòa','handshake',can&&s.offer===null&&s.canOffer!==false,'','soft mini')}${s.check?'<b class="red">'+(s.reason==='Chiếu hết'?'Chiếu hết':'Đang bị chiếu')+'</b>':''}
  </div></div>`
 }
 function cardLabel(c){return (faceNames[c.slice(1)]||c.slice(1))+' · '+suitNames[c[0]]}
@@ -130,12 +131,12 @@ export function board(slug,match,replay=false){
  if(key!==latestKey){chosen=null;declared=false;latestKey=key}
  const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${icon(can?'sparkles':replay?'history':'hourglass',17)} <span>${replay?'Xem lại':me===null?'Khán giả':s.out.includes(me)?'Đã rời ván':can?'Lượt của bạn':'Lượt '+h(userName(people[s.turn]))}</span></b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
  const row=`<div class="player-strip">${people.map((p,i)=>{
-  const extra=slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4'
-  return `<div class="board-player ${s.turn===i?'current':''} ${s.out.includes(i)?'out':''}" style="--team:${palette[i]}">
+  const extra=slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':slug==='ludo'?seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4':islandStats(slug,s,i)
+  return `<div class="board-player ${(s.winners?s.winners.includes(i):s.turn===i)?'current':''} ${s.out.includes(i)?'out':''}" style="--team:${palette[i]}">
    ${slug==='chess'?avatar({...p,avatar_url:p.avatar_url||'bot'},'small'):`<b>${i+1}</b>`}<div class="grow"><strong>${me===i?'Bạn':h(userName(p))}</strong><small>${s.out.includes(i)?'Đã loại':extra}${p.user_id&&p.controller==='bot'?' · Máy chơi thay':p.disconnected_at?' · Mất mạng':''}</small></div>
    ${slug==='chess'?`<b class="chess-time" data-clock="${s.clocks[i]}" data-clock-start="${s.turn===i&&!replay?s.at:0}"></b>`:''}</div>`
  }).join('')}</div>`
- return head+row+({chess,sac:colors,ludo,pho:town}[slug])(s,me,can,replay)
+ return head+row+({chess,sac:colors,ludo,pho:town,'cau-may':skyways,'dao-ngoc':pearls}[slug])(s,me,can,replay)
 }
 export function ticks(){
  const time=now()
@@ -160,15 +161,32 @@ export function mark(){
 export async function sendMove(action,handler){
  if(pending||!selection||selection.replay||state.table?.match?.id!==selection.match?.id)return
  const {match}=selection
- pending=true
  const command=crypto.randomUUID()
+ pending=true
  try{
   if($('#modal').open)close()
-  const r=await post('play',{match:match.id,version:match.version,command,action})
-  sound(r.finished?'finish':action.type==='roll'?'roll':'move')
+  let r
+  try{
+   if(!navigator.onLine)throw Error('Đang ngoại tuyến. Hãy nối mạng và kiểm tra lượt trước khi đi.')
+   r=await post('play',{match:match.id,version:match.version,command,action})
+  }catch(err){
+   // Có thể PHP đã lưu nhưng phản hồi bị mất. Kiểm tra đúng mã của lần bấm,
+   // vì phiên bản trên bàn cũng đổi khi hết giờ hoặc người khác rời ván.
+   const uncertain=!err.status||err.status>=500||err.status===200
+   if(uncertain&&navigator.onLine){
+    r=await get('receipt',{match:match.id,command}).catch(()=>null)
+   }
+   if(!r){
+    if(selection?.match?.id===match.id&&selection.match.version===match.version){chosen=null;mark()}
+    if(navigator.onLine)await handler(null).catch(()=>{})
+    if(uncertain&&navigator.onLine)throw Error('Chưa xác nhận được nước đi. Kiểm tra lượt trên bàn trước khi thử lại.')
+    throw err
+   }
+  }
+  if(state.table?.match && state.table.match.id!==match.id)return
+  if(!r.finished)sound(action.type)
   await handler(r)
- }catch(err){await handler(null);throw err}
- finally{pending=false}
+ }finally{pending=false}
 }
 export async function boardClick(op,d,handler){
  if(!selection)return
@@ -206,7 +224,7 @@ export async function boardClick(op,d,handler){
  if(op==='wild')return go({type:'card',index:+d.index,suit:d.suit,declare:declared})
  if(op==='move'){
   if(d.type==='resign'&&!(await confirmBox('Đầu hàng?','Bạn nhận một trận thua. Nếu còn ít nhất hai người, họ sẽ chơi tiếp.','Đầu hàng',true)))return
-  return go({type:d.type,...d.horse!==undefined?{horse:+d.horse}:{},...d.lot!==undefined?{lot:+d.lot}:{}})
+  return go({type:d.type,...d.horse!==undefined?{horse:+d.horse}:{},...d.lot!==undefined?{lot:+d.lot}:{},...d.cell!==undefined?{cell:+d.cell}:{},...d.reef!==undefined?{reef:+d.reef}:{}})
  }
 }
 export const boardOps=['move','square','flip','card','declare','wild','lot','properties','promote']

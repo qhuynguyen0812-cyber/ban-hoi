@@ -1,0 +1,146 @@
+{
+ "game": "chess",
+ "engine": "PHP",
+ "seed": 51219,
+ "games": 20,
+ "win": 19,
+ "draw": 1,
+ "loss": 0,
+ "scorePct": 97.5,
+ "moves": 765,
+ "expertMoves": 387,
+ "p95ms": 224.401,
+ "maxMs": 783.85,
+ "pairs": [
+  {
+   "setup": "",
+   "first": [
+    "draw",
+    64,
+    "Lặp thế ba lần"
+   ],
+   "second": [
+    "win",
+    50,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 e7e5",
+   "first": [
+    "win",
+    15,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    26,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "d2d4 d7d5",
+   "first": [
+    "win",
+    59,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    36,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 c7c5",
+   "first": [
+    "win",
+    79,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    62,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "c2c4 e7e5",
+   "first": [
+    "win",
+    41,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    6,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "g1f3 d7d5",
+   "first": [
+    "win",
+    21,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    74,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 e7e6 d2d4 d7d5",
+   "first": [
+    "win",
+    5,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    34,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "d2d4 g8f6 c2c4 g7g6",
+   "first": [
+    "win",
+    11,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    38,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "e2e4 c7c6 d2d4 d7d5",
+   "first": [
+    "win",
+    75,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    12,
+    "Chiếu hết"
+   ]
+  },
+  {
+   "setup": "d2d4 d7d5 c2c4 e7e6",
+   "first": [
+    "win",
+    5,
+    "Chiếu hết"
+   ],
+   "second": [
+    "win",
+    52,
+    "Chiếu hết"
+   ]
+  }
+ ]
+}

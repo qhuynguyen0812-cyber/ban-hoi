@@ -1,6 +1,7 @@
 """Đối chiếu ngoại tuyến bản rà soát trực tuyến của Nhóm 5. Ghi HTML khi có --html."""
 import csv,hashlib,json,math,sys
 from pathlib import Path
+from zipfile import ZipFile
 from datetime import datetime,timedelta,timezone
 from html import escape
 from string import Template
@@ -177,10 +178,12 @@ def verify():
     assert online['players']==2 and online['checkmate'] and online['oneUse'] and online['reconnect']
     assert not online['issues'] and online['watch'] and online['seatChange'] and online['physicalDevices']==1
     assert online['versions']==[1,2,3,4] and len(online['assetSHA256'])==5
-    for name,digest in online['assetSHA256'].items():
-        path=(ROOT/'public'/name.lstrip('/')).resolve()
-        assert path.is_relative_to(ROOT/'public/assets') and path.is_file()
-        assert hashlib.sha256(path.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==digest
+    # Đối chiếu đúng 5 tệp đã phát hành lần 3. Không sử dụng ảnh chụp mạng cũ để chứng minh bản sáu trò.
+    with ZipFile(EVIDENCE/'tai-nguyen-lan-3.zip') as legacy:
+        assert set(legacy.namelist())=={name.lstrip('/') for name in online['assetSHA256']}
+        for name,digest in online['assetSHA256'].items():
+            assert name.startswith('/assets/')
+            assert hashlib.sha256(legacy.read(name.lstrip('/')).replace(b'\r\n',b'\n')).hexdigest()==digest
     previousOnline=read('mang-truoc')
     assert not previousOnline['ok'] and previousOnline['checkmate'] and previousOnline['closed']
     assert previousOnline['issues']==[dict(client='Edge',message='WebSocket is closed before the connection is established.')]

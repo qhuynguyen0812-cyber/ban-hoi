@@ -1,0 +1,367 @@
+{
+ "api4": [
+  {
+   "name": "node api",
+   "exit": 0,
+   "ms": 236789
+  }
+ ],
+ "features3": [
+  {
+   "name": "specification",
+   "exit": 0,
+   "ms": 13136
+  },
+  {
+   "name": "cache",
+   "exit": 0,
+   "ms": 2952
+  }
+ ],
+ "recorded": [
+  {
+   "name": "cache",
+   "exit": 0,
+   "ms": 4205
+  }
+ ],
+ "finalnet": [
+  {
+   "name": "weak_network chrome",
+   "exit": 0,
+   "ms": 16429
+  },
+  {
+   "name": "weak_network msedge",
+   "exit": 0,
+   "ms": 17595
+  },
+  {
+   "name": "weak_network firefox",
+   "exit": 0,
+   "ms": 22312
+  },
+  {
+   "name": "weak_network webkit",
+   "exit": 0,
+   "ms": 24570
+  }
+ ],
+ "presence2": [
+  {
+   "name": "presence_ui chrome",
+   "exit": 0,
+   "ms": 24658
+  },
+  {
+   "name": "presence_ui msedge",
+   "exit": 0,
+   "ms": 24648
+  },
+  {
+   "name": "presence_ui firefox",
+   "exit": 0,
+   "ms": 26200
+  },
+  {
+   "name": "presence_ui webkit",
+   "exit": 0,
+   "ms": 29605
+  }
+ ],
+ "endurance": [
+  {
+   "name": "tables cau-may 2 --long",
+   "exit": 0,
+   "ms": 973251
+  },
+  {
+   "name": "verify_games --all",
+   "exit": 0,
+   "ms": 1879
+  }
+ ],
+ "complete": [
+  {
+   "name": "full_games ludo chrome 390",
+   "exit": 0,
+   "ms": 326126
+  },
+  {
+   "name": "full_games chess firefox 1366",
+   "exit": 0,
+   "ms": 45361
+  },
+  {
+   "name": "full_games sac webkit 390",
+   "exit": 0,
+   "ms": 22674
+  },
+  {
+   "name": "full_games pho msedge 1440",
+   "exit": 0,
+   "ms": 67939
+  },
+  {
+   "name": "full_games cau-may chrome 390",
+   "exit": 0,
+   "ms": 39029
+  },
+  {
+   "name": "full_games dao-ngoc webkit 390",
+   "exit": 0,
+   "ms": 30068
+  },
+  {
+   "name": "tables sac 6",
+   "exit": 0,
+   "ms": 41376
+  },
+  {
+   "name": "tables pho 4",
+   "exit": 0,
+   "ms": 102119
+  },
+  {
+   "name": "tables ludo 4",
+   "exit": 0,
+   "ms": 294820
+  },
+  {
+   "name": "tables chess 2",
+   "exit": 0,
+   "ms": 46303
+  },
+  {
+   "name": "tables dao-ngoc 6",
+   "exit": 0,
+   "ms": 114673
+  },
+  {
+   "name": "verify_games --all",
+   "exit": 0,
+   "ms": 288
+  }
+ ],
+ "signals2": [
+  {
+   "name": "node room_lifecycle",
+   "exit": 0,
+   "ms": 27966
+  },
+  {
+   "name": "node bot_tables",
+   "exit": 0,
+   "ms": 4120
+  },
+  {
+   "name": "connection_loss chrome",
+   "exit": 0,
+   "ms": 9192
+  },
+  {
+   "name": "connection_loss msedge",
+   "exit": 0,
+   "ms": 8862
+  },
+  {
+   "name": "connection_loss firefox",
+   "exit": 0,
+   "ms": 12378
+  },
+  {
+   "name": "connection_loss webkit",
+   "exit": 0,
+   "ms": 15110
+  },
+  {
+   "name": "resilience",
+   "exit": 0,
+   "ms": 68859
+  },
+  {
+   "name": "navigation chrome",
+   "exit": 0,
+   "ms": 6959
+  },
+  {
+   "name": "invite_socket",
+   "exit": 0,
+   "ms": 17746
+  },
+  {
+   "name": "invite_race chrome",
+   "exit": 0,
+   "ms": 5764
+  },
+  {
+   "name": "table_edges chrome",
+   "exit": 0,
+   "ms": 9440
+  },
+  {
+   "name": "bot_ui",
+   "exit": 0,
+   "ms": 19803
+  },
+  {
+   "name": "chess_ui chrome",
+   "exit": 0,
+   "ms": 15462
+  },
+  {
+   "name": "multiplayer",
+   "exit": 0,
+   "ms": 21037
+  },
+  {
+   "name": "island_rooms",
+   "exit": 0,
+   "ms": 40189
+  }
+ ],
+ "screens2": [
+  {
+   "name": "layout chrome",
+   "exit": 0,
+   "ms": 26249
+  },
+  {
+   "name": "layout msedge",
+   "exit": 0,
+   "ms": 28662
+  },
+  {
+   "name": "layout firefox",
+   "exit": 0,
+   "ms": 42358
+  },
+  {
+   "name": "layout webkit",
+   "exit": 0,
+   "ms": 65732
+  },
+  {
+   "name": "touch qa chrome",
+   "exit": 0,
+   "ms": 35656
+  },
+  {
+   "name": "touch qa webkit",
+   "exit": 0,
+   "ms": 83527
+  },
+  {
+   "name": "town_layout chrome",
+   "exit": 0,
+   "ms": 6489
+  },
+  {
+   "name": "town_layout msedge",
+   "exit": 0,
+   "ms": 7589
+  },
+  {
+   "name": "town_layout firefox",
+   "exit": 0,
+   "ms": 9619
+  },
+  {
+   "name": "town_layout webkit",
+   "exit": 0,
+   "ms": 13431
+  }
+ ],
+ "a11y3": [
+  {
+   "name": "accessibility",
+   "exit": 0,
+   "ms": 28829
+  },
+  {
+   "name": "backgrounds",
+   "exit": 0,
+   "ms": 64405
+  }
+ ],
+ "load": [
+  {
+   "name": "node load --mixed",
+   "exit": 0,
+   "ms": 604642
+  },
+  {
+   "name": "verify_load",
+   "exit": 0,
+   "ms": 413
+  }
+ ],
+ "performance": [
+  {
+   "name": "performance",
+   "exit": 0,
+   "ms": 303109
+  }
+ ],
+ "tabs2": [
+  {
+   "name": "session_tabs chrome",
+   "exit": 0,
+   "ms": 18940
+  },
+  {
+   "name": "session_tabs msedge",
+   "exit": 0,
+   "ms": 20545
+  },
+  {
+   "name": "session_tabs firefox",
+   "exit": 0,
+   "ms": 12844
+  },
+  {
+   "name": "session_tabs webkit",
+   "exit": 0,
+   "ms": 19252
+  }
+ ],
+ "themes": [
+  {
+   "name": "theme chrome",
+   "exit": 0,
+   "ms": 58942
+  },
+  {
+   "name": "theme msedge",
+   "exit": 0,
+   "ms": 28667
+  },
+  {
+   "name": "theme firefox",
+   "exit": 0,
+   "ms": 11038
+  },
+  {
+   "name": "theme webkit",
+   "exit": 0,
+   "ms": 6615
+  }
+ ],
+ "keys2": [
+  {
+   "name": "keyboard chrome",
+   "exit": 0,
+   "ms": 28654
+  },
+  {
+   "name": "keyboard msedge",
+   "exit": 0,
+   "ms": 16902
+  },
+  {
+   "name": "keyboard firefox",
+   "exit": 0,
+   "ms": 8520
+  }
+ ]
+}

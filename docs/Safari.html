@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Safari trên iPhone · Lần 7 · Bàn Hội</title>
+<link rel="icon" href="../public/assets/logo.svg"><link rel="stylesheet" href="doc.css"><style>.sheet th:not(:first-child),.sheet td{text-align:right}.sheet tbody th{text-transform:none;letter-spacing:normal;background:transparent;color:#193931;font-weight:500;font-size:inherit}.sheet table{min-width:0}.sheet th:first-child{width:60%}.sheet li+li{margin-top:.6rem}.sheet h1{max-width:26ch}.sheet pre{font-size:.9em}.sheet pre code{word-break:normal}.sheet .tip{max-width:none}@media(max-width:520px){.sheet td,.sheet th,.sheet tbody th{padding:10px 4px;font-size:13px}.sheet th:first-child{width:46%}.sheet th{text-transform:none;letter-spacing:0}.sheet h1{font-size:1.65rem}.sheet pre{font-size:13px;padding:10px}}@media print{.sheet h2,.sheet h1{break-after:avoid}.tip,.tab,pre,li{break-inside:avoid}}</style></head>
+<body id="dau"><header><div class="frame"><a class="brand" href="../Doc-truoc.html"><img src="../public/assets/logo.svg" alt="">Bàn Hội</a>
+<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="Safari.html" aria-current="page">Kiểm thử</a><a href="Doi-chieu.html">Đặc tả</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
+<main class="manual"><article class="sheet"><span class="part">Nhóm 5 · Bàn Hội</span>
+<h1>Safari trên iPhone khi tải lại bàn</h1>
+<p><strong>Nhóm 5 · Bàn Hội · Lần 7 · 20/12/2026.</strong> Hai ván khách cuối trên iPhone trở lại đúng bàn sau khi tải lại. Máy đi đúng một lượt trong từng ván. Không có lượt đọc muộn hoặc lỗi console trong hai ván này.</p>
+<p><a href="safari/iphone.json">Hồ sơ Safari</a> · <a href="safari/phien-ban.json">Mã băm</a> · <a href="safari/ban-cuoi.json">Bài thử bản nộp</a> · <a href="WebKit.html">WebKit lần 6</a></p>
+<h2>Điều xảy ra trên điện thoại</h2>
+<p>Thiết bị chạy iOS 27.2.1. Safari mở qua HTTPS trong phiên tự động riêng, ở kích thước 375 × 679 điểm ảnh CSS. Bộ thử bấm phần tử bằng JavaScript, giữ yêu cầu lấy trang trong một số lần tải rồi cho chạy tiếp. Tín hiệu lượt máy đến từ WebSocket thật. Bộ thử không giả lập kết quả ván.</p>
+<div class="tab" tabindex="0" role="region" aria-label="Kết quả hai ván trên iPhone"><table><thead><tr><th scope="col">Bài thử ở hai ván cuối</th><th scope="col">Cờ vua</th><th scope="col">Đảo Ngọc</th></tr></thead><tbody>
+<tr><th scope="row">Tải lại thành công</th><td>5</td><td>4</td></tr>
+<tr><th scope="row">Hủy tải và ở lại bàn</th><td>1</td><td>1</td></tr>
+<tr><th scope="row">Lượt đọc phát ra khi trang đang rời đi</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">Máy trả lời sau khi bắt đầu tải</th><td>1.041 ms</td><td>941 ms</td></tr>
+<tr><th scope="row">Trang cũ được ẩn sau khi bắt đầu tải</th><td>2.700 ms</td><td>2.717 ms</td></tr>
+<tr><th scope="row">Thời gian từ hủy tải đến lần đọc lại phòng</th><td>47 ms</td><td>24 ms</td></tr>
+</tbody></table></div>
+<p>Sau lượt máy, cả hai bàn cùng ở phiên bản 2 và đến lượt người chơi. Đảo Ngọc hiển thị “Cất 2 điểm”. Các lần đo đều không tràn ngang. Mỗi ván có đúng hai lần gửi lệnh từ khách gồm chơi và đầu hàng. Cơ sở dữ liệu xác nhận cả 5 ván khách trong đợt thử đều kết thúc, phòng đã đóng, không tính Elo. Lịch sử khách vẫn còn.</p>
+<h2>Ba trường hợp cần xử lý</h2>
+<ol><li><strong>Tải lại từ trang.</strong> Safari iPhone có thể phát <code>navigate</code> rồi đến <code>pagehide</code>, bỏ qua <code>beforeunload</code>. Trên bản lần 6, một ván Cờ vua có 8 lỗi console về quyền truy cập khi tài liệu cũ gọi API. Có 7 lần đọc <code>room</code> và 1 lần đọc <code>pulse</code>. Không có ngoại lệ toàn trang hay Promise bị từ chối ngoài ý muốn.</li><li><strong>Tải lại từ trình duyệt.</strong> Lệnh tải lại của WebDriver có thể bỏ qua cả hai tín hiệu sớm. Bộ đếm và WebSocket vẫn chạy khi trang ngừng vẽ. Với ba lượt đọc có chủ đích trên trang chủ, bản trung gian gửi cả ba và đều thất bại. Sau sửa, Safari chặn cả ba khi rời trang. Khi hủy tải, cả ba nhận đủ sáu trò.</li><li><strong>Thiếu lý do hủy.</strong> Trên WebKit 17.4 ở Windows, một thông báo lỗi xuất hiện khi đọc tên lỗi từ giá trị rỗng. Bài thử ép thiếu lý do đã tái hiện giá trị rỗng. Ứng dụng nay tạo <code>AbortError</code> dự phòng cho lượt đọc đang chờ và lượt đọc mới khi tín hiệu đã bị hủy.</li></ol>
+<p>Tệp phục vụ người chơi duy nhất thay đổi so với lần 6 là <code>public/assets/ui.js</code>. Ứng dụng tạm dừng các lượt đọc khi đổi tài liệu, giữ chuyển trang bằng dấu # và tải tệp. Với WebKit cảm ứng đang hiển thị, mỗi lượt đọc đợi hai khung hình rồi kiểm tra lại tín hiệu. Nếu hủy tải, trang tiếp tục đồng bộ. Các lệnh ghi không bị tự động gửi lại. Máy chủ giữ nguyên chính sách truy cập.</p>
+<h2>Phạm vi và giới hạn</h2>
+<p class="tip">Bản thử trên iPhone dùng ui.js 4fffdb97be6f7180. Bản nộp 8be8fdc62ab3e078 bổ sung cách xử lý lý do hủy rỗng trên WebKit 17.4. Phần bổ sung đã được kiểm trên Windows và chưa được chạy lại trên iPhone.</p>
+<ul><li>Nhật ký lần 5 chỉ lưu hai chữ “Error”. Các lỗi tái hiện phù hợp với thời điểm rời trang, nhưng dữ liệu cũ không đủ để truy từng lỗi ban đầu.</li><li>Trong phép thử tải lại từ trình duyệt ở Cờ vua, công cụ gắn sau khi đồng hồ đầu tiên đã khởi động. Hai lượt đọc thử bị chặn đúng, nhưng thiếu dấu nhịp nên bộ thử đánh trượt bước này. Lần đo lại trên trang chủ và Đảo Ngọc có đủ dấu nhịp. Một lần đo bổ sung trên trang chủ trượt điều kiện tổng hợp trước khi lưu chi tiết. Lần chạy lại ghi được đầy đủ và đạt.</li><li>Một lần hủy ở bản trung gian không có tín hiệu bù vì chưa ghi nhận lượt đọc bị chặn. Hai ván cuối đã chủ động tạo lượt đọc trong khoảng đó và kiểm tra khôi phục thành công.</li><li>Thao tác trên iPhone được tự động hóa. Chưa thử chạm tay, nút tải lại bằng tay, mạng di động riêng, các phiên bản iOS khác hay tất cả trò trên thiết bị thật.</li></ul>
+<h2>Đối chiếu bản nộp trên Windows</h2>
+<p>Bản nộp hoàn tất 54 lượt chạy trên WebKit 17.4, WebKit 27.2 và Chrome 159. Có 84 ván trong cơ sở dữ liệu thử riêng. Bộ thử kiểm tra 24 tình huống mất phản hồi hoặc biên nhận, 15 lượt thử hủy tải và quay lại, cùng 18 ván cảm ứng mô phỏng trên sáu trò. Các nhóm này có thể dùng chung một ván.</p>
+<p>Trong đợt trước bản vá cuối, hai bài thử dừng do Playwright báo yêu cầu trước khi hàm giữ yêu cầu chạy. Bộ thử đã đợi đúng yêu cầu khởi động. Một lượt khác hiện thông báo khi hủy tải trong lúc đối thủ đi. Nhóm đã tái hiện để sửa trường hợp thiếu lý do hủy. Xem <a href="safari/kiem-tra.json">đối chứng</a> và <a href="safari/bo-sung.json">các bước kiểm tra bổ sung</a>.</p>
+<h2 id="thu-lai">Thử lại</h2>
+<p>Sau khi giải nén, mở thư mục BanHoi. Ba lệnh sau chỉ kiểm tra các hồ sơ đã lưu và mã băm. Chúng không kết nối điện thoại hoặc tạo ván.</p>
+<pre><code>python -X utf8 tests/verify_safari.py
+python -X utf8 tests/verify_webkit.py
+python -X utf8 tests/verify_round5.py</code></pre>
+<p>Để chạy trình duyệt trên máy thử, làm theo <a href="Van-hanh.html">hướng dẫn vận hành</a>, chọn hồ sơ QA trên cổng 8795 và cài Playwright. Các lệnh này có thể tạo ván trong dữ liệu QA. Đổi webkit thành chrome để đối chứng.</p>
+<pre><code>python -X utf8 tests/navigation_mobile.py qa webkit
+python -X utf8 tests/navigation_render.py qa webkit
+python -X utf8 tests/navigation_abort.py qa webkit
+python -X utf8 tests/navigation_poll.py qa webkit
+python -X utf8 tests/navigation_island.py qa webkit
+python -X utf8 tests/navigation_return.py webkit
+python -X utf8 tests/navigation_receipt.py qa webkit</code></pre>
+<p>Để thử thủ công trên Safari, mở một phiên riêng tư, chọn Cờ vua và Chơi với máy. Đi tốt từ e2 đến e4 rồi tải lại ngay. Kiểm tra mã bàn, lượt quân và lịch sử. Với Đảo Ngọc, chọn Bãi Cạn, tải lại và kiểm tra nút Cất 2 điểm khi máy đã đi. Thử hủy tải giữa chừng rồi kiểm tra bàn tiếp tục cập nhật. Kết thúc và đóng phòng thử.</p></article></main>
+<footer class="row"><span>Bàn Hội · Nhóm 5 · Tài liệu ngoại tuyến</span><a href="#dau">Về đầu trang ↑</a></footer></body></html>

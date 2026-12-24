@@ -39,20 +39,46 @@ final class Auth {
             return $c->iss===config('url') && $c->aud==='banhoi' && $c->typ===$type ? $c : null;
         }catch(\Throwable){return null;}
     }
+    private static bool $renewSoon=false;
+    public static function renewSoon(): bool {return self::$renewSoon;}
     public static function current(bool $required=true,bool $withFavorites=true): ?array {
         $c=self::claims('access');
         $u=$c ? row("SELECT u.id,u.username,u.display_name,u.avatar_url,u.role,u.email,u.email_verified_at,u.bio,u.country,u.experience,u.guest_until,u.created_at,
-            p.sound_on,p.web_on,p.theme,p.email_invites,p.newsletter
+            p.sound_on,p.web_on,p.theme,p.email_invites,p.newsletter,s.expires_at AS session_until
             FROM sessions s JOIN users u ON u.id=s.user_id JOIN preferences p ON p.user_id=u.id
             WHERE s.id=? AND u.id=? AND s.revoked_at IS NULL AND s.expires_at>NOW(3) AND u.status='active'
             AND (u.guest_until IS NULL OR u.guest_until>NOW(3))",[$c->sid,$c->sub]) : null;
         demand(!$required || $u,'Phiên đã hết hạn. Vui lòng đăng nhập lại.',401);
+        // Báo sớm để ván dài không bị gián đoạn ở phút 15. Không tiết lộ token,
+        // không tự kéo dài hạn tuyệt đối của tài khoản khách hoặc phiên làm mới.
+        self::$renewSoon=$u && $c->exp<=time()+90 && millis($u['session_until'])>$c->exp*1000
+            && self::readCookie('refresh')!=='';
+        if($u)unset($u['session_until']);
         // Các lệnh chơi chỉ cần phiên, không tải lại sở thích sau từng nước.
         if($u && $withFavorites)$u['favorites']=$u['role']==='guest'?[]:Catalog::favorites($u['id']);
         return $u;
     }
     public static function touch(int $id): void {
-        query('UPDATE users SET last_seen=NOW(3) WHERE id=? AND (last_seen IS NULL OR last_seen<NOW(3)-INTERVAL 4 SECOND)',[$id]);
+        // Nhịp thường không cần khóa bàn. Khi nối lại sau một quãng vắng dài, giữ
+        // mốc quá hạn của ván hạng trước khi cập nhật last_seen, kể cả khi worker bị chậm.
+        $changed=query('UPDATE users SET last_seen=NOW(3) WHERE id=? AND (last_seen IS NULL OR
+            (last_seen<NOW(3)-INTERVAL 4 SECOND AND last_seen>NOW(3)-INTERVAL 16 SECOND))',[$id]);
+        if($changed->rowCount() || !val('SELECT 1 FROM users WHERE id=? AND last_seen<=NOW(3)-INTERVAL 16 SECOND',[$id]))return;
+        tx(function()use($id){
+            $back=stamp(nowMs());
+            $changedSeat=query("UPDATE room_seats rs JOIN matches m ON m.live_room_id=rs.room_id
+                JOIN match_players p ON p.match_id=m.id AND p.user_id=rs.user_id
+                JOIN users u ON u.id=rs.user_id
+                SET p.disconnected_at=IF(COALESCE(p.disconnected_at,u.last_seen)<DATE_SUB(?,INTERVAL 30 SECOND),
+                    COALESCE(p.disconnected_at,u.last_seen),NULL)
+                WHERE rs.user_id=? AND m.is_ranked=1 AND u.last_seen<=DATE_SUB(?,INTERVAL 16 SECOND)",[$back,$id,$back]);
+            query('UPDATE users SET last_seen=? WHERE id=? AND last_seen<=DATE_SUB(?,INTERVAL 16 SECOND)',[$back,$id,$back]);
+            if($changedSeat->rowCount()){
+                // Thay đổi hiện diện không làm tăng số nước. Nhắc cả người chơi và khán giả đọc lại.
+                $room=val('SELECT room_id FROM room_seats WHERE user_id=?',[$id]);
+                if($room)queueEvent('table',Rooms::audience($room),['id'=>$room]);
+            }
+        });
     }
     public static function ticket(?array $u): array {
         $uid=$u['id']??0;
@@ -208,7 +234,7 @@ final class Auth {
             $avatar=choice($a['avatar']??'',self::AVATARS);
             $experience=choice($a['experience']??$u['experience']??'',['','new','sometimes','regular','experienced']);
             $favorites=$a['favorites']??$u['favorites'];
-            demand(is_array($favorites) && array_is_list($favorites) && count($favorites)<=4,'Danh sách yêu thích không hợp lệ.');
+            demand(is_array($favorites) && array_is_list($favorites) && count($favorites)<=val('SELECT COUNT(*) FROM games WHERE enabled=1'),'Danh sách yêu thích không hợp lệ.');
             tx(function()use($name,$avatar,$bio,$country,$id,$experience,$favorites){
                 query('UPDATE users SET display_name=?,avatar_url=?,bio=?,country=?,experience=? WHERE id=?',[$name,$avatar,$bio,$country?:null,$experience?:null,$id]);
                 query('DELETE f FROM user_favorites f JOIN games g ON g.id=f.game_id WHERE user_id=? AND g.enabled=1',[$id]);

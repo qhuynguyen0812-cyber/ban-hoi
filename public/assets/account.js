@@ -1,4 +1,4 @@
-import { $,h,icon,state,avatar,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast } from './ui.js'
+import { $,h,icon,state,avatar,game,printBoard,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast } from './ui.js'
 const pass=(name='password',label='Mật khẩu',fresh=true)=>field(name,label,'',`minlength="8" maxlength="72" required autocomplete="${fresh?'new-password':'current-password'}" placeholder="Ít nhất 8 ký tự"`,'password')
 const mail=(req=true)=>field('email','Email'+(req?'':' (tùy chọn)'),'','autocomplete="email" maxlength="254" '+(req?'required':'placeholder="Dùng để khôi phục mật khẩu"'),'email')
 const userField=`<label class="field"><span>Tên đăng nhập</span><input class="form-control" name="username" required autocomplete="username" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_]{3,32}" placeholder="Chữ không dấu, số, gạch dưới"></label>`
@@ -148,7 +148,8 @@ export async function detail(slug){
  return `<div class="detail-head panel"><img src="${h(g.image_url)}" alt=""><div class="stack"><div><h1>${h(g.name)}</h1><p>${h(g.summary)}</p></div>
  <div class="tags">${gameTag(g)}<span class="tag">${h(g.genre)}</span><span class="tag">${['','Dễ','Vừa','Khó'][g.difficulty]}</span>${rating(g)} · ${g.reviews} lượt</div>
  <div class="actions">${action('play-options','Chơi ngay','play','primary',`data-game="${g.slug}"`)}${link('#rooms?game='+g.slug,'Tìm phòng','search')}${action('create','Tạo phòng','plus','soft',`data-game="${g.slug}"`)}</div></div></div>
- <div class="split detail-body"><section class="panel prose"><h2>Cách chơi</h2>${g.instructions.split('\n').map(t=>'<p>'+h(t)+'</p>').join('')}</section>
+ <div class="split detail-body"><section class="panel prose"><h2>Cách chơi</h2>${g.instructions.split('\n').map(t=>'<p>'+h(t)+'</p>').join('')}
+ ${printBoard(slug)}</section>
  <section class="panel"><div class="section-head"><h2>Đánh giá (${o.total})</h2>${o.mine?action('edit-mine','Sửa đánh giá','pencil','soft mini'):o.canReview?action('review','Đánh giá','star','pale mini'):''}</div>
  ${o.mine?.visibility==='hidden'?'<p class="hint">Quản trị viên đã ẩn đánh giá của bạn.</p>':o.canReview?'':'<p class="hint">Hoàn tất một ván và đăng nhập bằng tài khoản đã chơi để chấm sao.</p>'}
  <div class="tags">${link('#game/'+slug,'Mới nhất','','chip '+(v.sort!=='likes'?'selected':''))}${link('#game/'+slug+'?sort=likes','Hữu ích nhất','','chip '+(v.sort==='likes'?'selected':''))}</div>

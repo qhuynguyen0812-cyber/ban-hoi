@@ -5,6 +5,7 @@ export const icon=(n,size=18)=>`<svg aria-hidden="true" class="ico" width="${siz
 const faces={fox:'🦊',panda:'🐼',tiger:'🐯',owl:'🦉',frog:'🐸',rabbit:'🐰',cat:'🐱',bear:'🐻',penguin:'🐧',koala:'🐨',dog:'🐶',chick:'🐥',bot:'🤖'}
 export const avatar=(p,cls='')=>`<span class="face ${cls}" aria-hidden="true">${faces[p?.avatar_url]||'🎲'}${p?.online?'<i></i>':''}</span>`
 export const userName=p=>p?.display_name||('Máy '+(['Mít','Na','Bơ','Ổi','Mận','Dâu'][p?.seat_no-1]||''))
+export const botNames={practice:'Tập chơi',club:'Câu lạc bộ',strong:'Thi đấu',expert:'Cao thủ'}
 export const state={user:null,games:[],csrf:'',delta:0,room:null,queued:null,unread:0,socket:null,table:null,live:false}
 export const route=()=>location.hash.slice(1).split('?')[0].split('/').map(p=>{try{return decodeURIComponent(p)}catch{return ''}})
 export const params=()=>Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))
@@ -12,14 +13,24 @@ export const game=g=>state.games.find(x=>x.slug===g)
 export const member=()=>state.user && state.user.role!=='guest'
 export const admin=()=>state.user?.role==='admin'
 export const fmt=n=>Number(n||0).toLocaleString('vi-VN')
-export const now=()=>Date.now()+state.delta
+// Đếm bằng đồng hồ đơn điệu của trình duyệt. Giữ mẫu khứ hồi nhanh nhất trong
+// 30 giây gần đây để một phản hồi về muộn không cộng thời gian cho cả bàn.
+const localTime=()=>performance.timeOrigin+performance.now()
+let clockSamples=[]
+function syncClock(server,sent){
+ const received=localTime()
+ clockSamples=clockSamples.filter(s=>s.received>=received-30000).slice(-31)
+ clockSamples.push({received,rtt:received-sent,delta:server-(sent+received)/2})
+ state.delta=clockSamples.reduce((best,s)=>s.rtt<=best.rtt?s:best).delta
+}
+export const now=()=>localTime()+state.delta
 export function date(value,short=false){
  if(!value)return '—'
  const time=new Date(typeof value==='string'?value.replace(' ','T')+'Z':value)
  return time.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',...short?{}:{day:'2-digit',month:'2-digit',year:'numeric'}})
 }
 export const url=(path,data={})=>{const q=new URLSearchParams(Object.entries(data).filter(([,v])=>v!=='' && v!==undefined && v!==null)).toString();return '#'+path+(q?'?'+q:'')}
-export const empty=(title,desc='',symbol='inbox',cta='')=>`<div class="empty">${icon(symbol,34)}<h3>${h(title)}</h3>${desc?'<p>'+h(desc)+'</p>':''}${cta}</div>`
+export const empty=(title,desc='',symbol='inbox',cta='',image='')=>`<div class="empty">${image?`<img src="${h(image)}" width="864" height="736" alt="" decoding="async">`:icon(symbol,34)}<h3>${h(title)}</h3>${desc?'<p>'+h(desc)+'</p>':''}${cta}</div>`
 export const action=(name,label,symbol='',cls='soft',attrs='')=>`<button type="button" class="button ${cls}" data-action="${name}" ${attrs}>${symbol?icon(symbol):''}${label}</button>`
 export const link=(path,label,symbol='',cls='soft',title='')=>`<a href="${h(path)}" class="button ${h(cls)}" ${title?'aria-label="'+h(title)+'" title="'+h(title)+'"':''}>${symbol?icon(symbol):''}${label}</a>`
 export const only=(name,title,symbol,attrs='')=>action(name,'',symbol,'circle',`aria-label="${h(title)}" title="${h(title)}" ${attrs}`)
@@ -54,7 +65,14 @@ function markChoices(){
  }
 }
 $('#modal').addEventListener('change',markChoices)
-$('#modal').addEventListener('close',()=>document.body.classList.toggle('dialog-open',$('#modal').open))
+$('#modal').addEventListener('close',({target})=>{
+ document.body.classList.toggle('dialog-open',target.open)
+ // WebKit đôi khi giữ tiêu điểm ở nút trong hộp vừa đóng thêm một khung.
+ // Giữ nguyên nếu trình duyệt đã trả tiêu điểm về ô chat hoặc nút khác.
+ const active=document.activeElement
+ if(!target.open&&$('.final-box',target)&&(active===document.body||target.contains(active)))
+   $('.waiting-panel h2')?.focus({preventScroll:true})
+})
 export function modal(title,html,wide=false){
  const el=$('#modal')
  el.className=wide?'wide':''
@@ -63,7 +81,8 @@ export function modal(title,html,wide=false){
  document.body.classList.add('dialog-open')
  if(!el.open)el.showModal()
  el.scrollTop=0
- $('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea',el)?.focus({preventScroll:true})
+ const first=$('.pick-games input:checked',el)||$('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea',el)
+ first?.focus({preventScroll:true})
 }
 export const close=()=>$('#modal').close()
 export function error(err){
@@ -79,46 +98,158 @@ export const confirmBox=(title,text,doIt='Xác nhận',danger=false)=>new Promis
  $('#confirm-ok').onclick=()=>{ok=true;close()}
  dialog.addEventListener('close',()=>resolve(ok),{once:true})
 })
+// WebKit ngừng nhận fetch trước khi phát pagehide. Trong khoảng đó bộ đếm,
+// lượt đọc lại và cả tín hiệu Socket.IO của trang cũ vẫn có thể chạy.
+let reads=new AbortController(),resumeFrame,missedRead=false
+// WebKit 17.4 đôi khi không cung cấp reason cho tín hiệu đã hủy.
+// Các nơi chờ đọc bàn hoặc biên nhận đều cần nhận được AbortError.
+function readReason(signal){
+ return signal.reason??new DOMException('Đã dừng đọc khi chuyển trang.','AbortError')
+}
+function checkRead(signal){
+ if(!signal?.aborted)return
+ throw readReason(signal)
+}
+function suspendReads(){
+ cancelAnimationFrame(resumeFrame)
+ reads.abort()
+}
+function resumeReads(){
+ if(!reads.signal.aborted)return
+ reads=new AbortController()
+ if(missedRead){
+  missedRead=false
+  window.dispatchEvent(new Event('reads-resumed'))
+ }
+}
+function leaving(){
+ suspendReads()
+ // Safari trên iPhone còn vẽ được một khung ngay sau navigate. Chỉ khôi
+ // phục khi trang vẫn tiếp tục vẽ. pagehide sẽ hủy cả khung đang chờ.
+ resumeFrame=requestAnimationFrame(()=>{
+  resumeFrame=requestAnimationFrame(resumeReads)
+ })
+}
+// Trên iPhone, tải lại có thể chỉ phát navigate rồi pagehide. Đổi phần
+// sau dấu # trong Bàn Hội và tải tệp vẫn dùng tài liệu hiện tại.
+window.navigation?.addEventListener('navigate',event=>{
+ if(event.defaultPrevented||event.destination.sameDocument||event.downloadRequest!=null)return
+ leaving()
+})
+window.addEventListener('beforeunload',leaving)
+window.addEventListener('pagehide',()=>{
+ suspendReads()
+ missedRead=true
+})
+window.addEventListener('pageshow',event=>{if(event.persisted)resumeReads()})
+
+// Lệnh tải lại của chính Safari iOS có thể bỏ qua cả navigate lẫn
+// beforeunload. Lúc đó đồng hồ và socket vẫn chạy, nhưng trang cũ ngừng
+// vẽ sau tối đa một khung. Chỉ đợi lúc trang hiện, không giữ thẻ nền.
+const touchWebKit=navigator.maxTouchPoints>0&&CSS.supports('-webkit-touch-callout','none')
+function waitForPaint(signal){
+ return new Promise(resolve=>{
+  let frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(done)})
+  function done(){
+   cancelAnimationFrame(frame)
+   signal.removeEventListener('abort',done)
+   document.removeEventListener('visibilitychange',done)
+   resolve()
+  }
+  signal.addEventListener('abort',done,{once:true})
+  document.addEventListener('visibilitychange',done,{once:true})
+ })
+}
 let refreshing
 async function request(op,data,method,retry=true){
  const get=method==='GET'
  const path='api.php?op='+encodeURIComponent(op)+(get?'&'+new URLSearchParams(data):'')
  // Khi một kết nối HTTP vừa đóng, thử đọc lại bàn một lần trong cùng hạn 16 giây.
  // Không tự phát lại lệnh chơi, yêu cầu thay đổi dữ liệu hay phản hồi lỗi HTTP.
- const signal=AbortSignal.timeout(16000)
+ const lifetime=get?reads.signal:null
+ const timeout=AbortSignal.timeout(16000)
+ const signal=lifetime && AbortSignal.any?AbortSignal.any([lifetime,timeout]):timeout
  const options={method,cache:'no-store',headers:get?{}:{'Content-Type':'application/json','X-CSRF':state.csrf},body:get?undefined:JSON.stringify(data),signal}
  const mayReadAgain=get && ['room','summary','replay'].includes(op)
  let res,body,t
  for(let attempt=0;attempt<2;attempt++){
-   t=Date.now()
+   // Kiểm tra cả khi vừa đợi 100 ms. Không hủy hay tự phát lại POST đã gửi.
+   checkRead(lifetime)
+   if(get&&touchWebKit&&!document.hidden){
+     await waitForPaint(lifetime)
+     checkRead(lifetime)
+   }
+   t=localTime()
    res=null
    try{
      res=await fetch(path,options)
      body=await res.json().catch(err=>{if(err instanceof SyntaxError)return null;throw err})
      break
    }catch(err){
+     checkRead(lifetime)
      if(attempt || !mayReadAgain || !navigator.onLine || signal.aborted || (res && !res.ok) || !(err instanceof TypeError)){
        throw Error('Mất kết nối với máy chủ. Hãy kiểm tra mạng rồi thử lại.')
      }
      await new Promise(resolve=>setTimeout(resolve,100))
    }
  }
- if(body?.now)state.delta=body.now-(t+Date.now())/2
+ checkRead(lifetime)
+ if(Number.isFinite(body?.now))syncClock(body.now,t)
  if(res.status===401 && retry && !['refresh','logout','login'].includes(op)){
    try{await refresh()}catch(err){
        if(err.status!==401)throw err
        window.dispatchEvent(new Event('expired'));throw Error('Phiên đã hết hạn. Hãy đăng nhập lại.')
      }
+   checkRead(lifetime)
    return request(op,data,method,false)
  }
  if(!res.ok||!body){const err=Error(body?.error||'Máy chủ đang bận. Vui lòng thử lại.');err.status=res.status;throw err}
  return body.data
 }
-export const get=(op,data={})=>request(op,data,'GET')
+// Hủy cả thời gian chờ đọc lại và chờ gia hạn phiên. Nếu đợi hết 100 ms
+// rồi mới báo hủy, trang có thể đã vẽ lại và bỏ lỡ việc mở bàn.
+function read(op,data){
+ const {signal}=reads
+ return new Promise((resolve,reject)=>{
+  const stop=()=>{missedRead=true;reject(readReason(signal))}
+  if(signal.aborted)return stop()
+  signal.addEventListener('abort',stop,{once:true})
+  request(op,data,'GET').then(resolve,reject).finally(()=>signal.removeEventListener('abort',stop))
+ })
+}
+// Khi người chơi hủy việc rời trang, tiếp tục tác vụ đang chờ trên chính trang đó.
+export async function whenReadable(){
+ while(reads.signal.aborted){
+  missedRead=true
+  await new Promise(resolve=>window.addEventListener('reads-resumed',resolve,{once:true}))
+ }
+}
+// Nước đi có thể đã được lưu trước khi trình duyệt ngắt phản hồi. Nếu
+// người chơi ở lại trang, chỉ hỏi biên nhận theo cùng mã lệnh, không gửi lại nước đi.
+async function readReceipt(data){
+ for(;;){
+  const {signal}=reads
+  try{return await read('receipt',data)}
+  catch(err){
+   if(!signal.aborted||err.name!=='AbortError')throw err
+   await whenReadable()
+  }
+ }
+}
+export const get=(op,data={})=>op==='receipt'?readReceipt(data):read(op,data)
 export const post=(op,data={})=>request(op,data,'POST')
-export function refresh(){
+export function refresh(early=false){
  if(!refreshing){
-  const renew=async()=>{const s=await get('boot');state.csrf=s.csrf;if(s.user)return;if(!s.canRefresh)throw Object.assign(Error('Phiên đã kết thúc.'),{status:401});return post('refresh')}
+  // Đọc lại sau khi giành khóa. Nếu thẻ khác vừa gia hạn thì không xoay cookie lần nữa.
+  const uid=state.user?.id
+  const renew=async()=>{
+    const s=await get('boot')
+    state.csrf=s.csrf
+    if(s.user){
+      if(!early||!s.renewSoon||s.user.id!==uid)return
+    }else if(!s.canRefresh)throw Object.assign(Error('Phiên đã kết thúc.'),{status:401})
+    return post('refresh')
+  }
   refreshing=(navigator.locks?navigator.locks.request('banhoi-renew',renew):renew()).finally(()=>{refreshing=null})
  }
  return refreshing
@@ -132,7 +263,8 @@ export function sound(type='move'){
  try{
   const audio=state.audio??=new AudioContext()
   if(audio.state==='suspended')audio.resume()
-  const seq=type==='finish'?[523,659,784,1047]:type==='roll'?[240,330,410]:type==='chat'?[720]:[434,622]
+  const seq=type==='finish'?[523,659,784,1047]:type==='roll'?[240,330,410]:type==='chat'?[720]:
+    type==='bridge'?[523,784]:type==='bank'?[659,784,988]:type==='dive'?[660,494,370]:[434,622]
   seq.forEach((f,i)=>{
    const t=audio.currentTime+i*.075,osc=audio.createOscillator(),amp=audio.createGain()
    osc.type='sine';osc.frequency.value=f;osc.connect(amp);amp.connect(audio.destination)
@@ -142,14 +274,20 @@ export function sound(type='move'){
  }catch{}
 }
 export const results={win:'Thắng',loss:'Thua',draw:'Hòa',void:'Đã hủy'}
+export const printBoard=slug=>['cau-may','dao-ngoc'].includes(slug)
+ ?`<a class="button pale mt-3" href="assets/ban-choi.pdf#page=${slug==='cau-may'?1:2}" target="_blank" rel="noopener">${icon('printer')} Bàn chơi để in · PDF A4</a>`:''
 export const gameTag=g=>`<span class="tag">${icon('users',15)} ${g.max_players===2?'2':'2–'+g.max_players} người</span><span class="tag">${icon('clock-3',15)} ${g.duration_min} phút</span>`
 export const rating=g=>`<span class="rating" title="${g.reviews} đánh giá">${icon('star',16)} ${g.stars?Number(g.stars).toFixed(1):'Chưa đánh giá'}</span>`
 export const profileLink=p=>p.role==='guest'||(!p.user_id&&!p.id)?h(userName(p)):`<a class="person-link" href="#profile/${p.user_id||p.id}">${h(userName(p))}</a>`
-export function setMain(html,title){
+let leavePage
+export function setMain(html,title,enter){
+ leavePage?.()
+ leavePage=null
  $('#main').innerHTML=html
  $('#main').classList.toggle('with-table',!!$('.table-grid'))
  document.body.classList.toggle('in-game',!!$('#board-zone .play-panel'))
  document.title=title?title+' · Bàn Hội':'Bàn Hội · Chơi boardgame trực tuyến'
+ leavePage=enter?.()
 }
 export const formData=form=>Object.fromEntries(new FormData(form))
 export async function copy(text){

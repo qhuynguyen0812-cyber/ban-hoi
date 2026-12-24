@@ -121,7 +121,7 @@ with sync_playwright() as pw:
         p.locator('#modal[open] form').first.wait_for()
         pair(p,op)
         p.keyboard.press('Escape')
-    for game in ('pho','sac'):
+    for game in ('pho','sac','cau-may','dao-ngoc'):
         solo(p,game)
         try:pair(p,game)
         finally:quit_game(p)

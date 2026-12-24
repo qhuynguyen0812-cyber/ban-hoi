@@ -1,0 +1,124 @@
+{
+  "legacy": {
+    "step": "touch",
+    "pageerror": [
+      "Error",
+      "Error"
+    ],
+    "detailAvailable": false
+  },
+  "touch": {
+    "runs": 54,
+    "game": "dao-ngoc",
+    "step": "reload",
+    "op": "room",
+    "function": "syncTable",
+    "millisecondsFromReload": {
+      "match": 52.61,
+      "pageerror": 54.39
+    },
+    "reason": "access-control"
+  },
+  "poll": [
+    {
+      "trigger": "poll",
+      "step": "aim 18",
+      "msFromBeforeUnload": [
+        {
+          "ms": 21.11,
+          "op": "pulse",
+          "function": "pulse"
+        },
+        {
+          "ms": 21.68,
+          "op": "room",
+          "function": "syncTable"
+        }
+      ],
+      "hideMs": 21.96,
+      "tickMs": 20.11
+    },
+    {
+      "trigger": "poll",
+      "step": "aim 5",
+      "msFromBeforeUnload": [
+        {
+          "ms": 9.62,
+          "op": "pulse",
+          "function": "pulse"
+        },
+        {
+          "ms": 10.21,
+          "op": "room",
+          "function": "syncTable"
+        }
+      ],
+      "hideMs": 11.75,
+      "tickMs": 9.14
+    },
+    {
+      "trigger": "poll",
+      "step": "aim 2",
+      "msFromBeforeUnload": [
+        {
+          "ms": 8.1,
+          "op": "pulse",
+          "function": "pulse"
+        },
+        {
+          "ms": 9.27,
+          "op": "room",
+          "function": "syncTable"
+        }
+      ],
+      "hideMs": 9.85,
+      "tickMs": 7.42
+    }
+  ],
+  "connect": [
+    {
+      "trigger": "connect",
+      "step": "race 15",
+      "msFromBeforeUnload": [
+        {
+          "ms": 1.96,
+          "op": "pulse",
+          "function": "pulse"
+        },
+        {
+          "ms": 2.64,
+          "op": "room",
+          "function": "syncTable"
+        },
+        {
+          "ms": 3.09,
+          "op": "messages",
+          "function": "loadChat"
+        }
+      ],
+      "hideMs": 16.46
+    },
+    {
+      "trigger": "connect",
+      "step": "race 16",
+      "msFromBeforeUnload": [
+        {
+          "ms": 4.04,
+          "op": "pulse",
+          "function": "pulse"
+        },
+        {
+          "ms": 5.69,
+          "op": "room",
+          "function": "syncTable"
+        },
+        {
+          "ms": 7.45,
+          "op": "messages",
+          "function": "loadChat"
+        }
+      ],
+      "hideMs": 36.83
+    }
+  ]
+}

@@ -43,10 +43,12 @@ const {data}=await api.json();
 assert.equal(data.user,null);
 assert.deepEqual(data.providers,[]);
 assert.equal(data.socket.origin,origin);
-assert.equal(data.games.length,4);
+assert.equal(data.games.length,6);
+for(const game of data.games)assert.equal(await check('/'+game.image_url),200,game.slug);
+for(const file of ['islands.js','islands.css','archipelago.svg','ban-choi.pdf'])assert.equal(await check('/assets/'+file),200,file);
 const cookies=api.headers.getSetCookie();
 assert.ok(cookies.length>0&&cookies.every(c=>/;\s*secure\b/i.test(c)&&/;\s*httponly\b/i.test(c)));
-console.log('Đạt kiểm tra HTTPS, trang chủ, 4 trò chơi và cookie.');
+console.log('Đạt kiểm tra HTTPS, trang chủ, 6 trò chơi và cookie.');
 const socket=io(origin,{autoConnect:false,forceNew:true,transports:['websocket'],extraHeaders:{Origin:origin},
   auth:{ticket:data.socket.ticket},reconnection:false,timeout:15000});
 try{

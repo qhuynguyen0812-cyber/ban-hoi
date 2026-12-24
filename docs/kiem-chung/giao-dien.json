@@ -1,0 +1,3908 @@
+{
+ "touch-chrome": {
+  "profile": "qa",
+  "engine": "chrome",
+  "version": "159.0.8154.110",
+  "checks": [
+   {
+    "slug": "chess",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 14,
+    "first": 1,
+    "last": 3,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "sac",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 12,
+    "first": 1,
+    "last": 3,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "ludo",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 12,
+    "first": 1,
+    "last": 6,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "pho",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 14,
+    "first": 1,
+    "last": 2,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "cau-may",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 12,
+    "first": 1,
+    "last": 3,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "dao-ngoc",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 13,
+    "first": 1,
+    "last": 5,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   }
+  ],
+  "issues": []
+ },
+ "touch-webkit": {
+  "profile": "qa",
+  "engine": "webkit",
+  "version": "17.4",
+  "checks": [
+   {
+    "slug": "chess",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 14,
+    "first": 1,
+    "last": 3,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "sac",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 12,
+    "first": 1,
+    "last": 3,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "ludo",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 12,
+    "first": 1,
+    "last": 6,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "pho",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 14,
+    "first": 1,
+    "last": 2,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "cau-may",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 12,
+    "first": 1,
+    "last": 3,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   },
+   {
+    "slug": "dao-ngoc",
+    "sizes": [
+     [
+      360,
+      800
+     ],
+     [
+      800,
+      360
+     ],
+     [
+      320,
+      568
+     ],
+     [
+      568,
+      320
+     ],
+     [
+      390,
+      844
+     ]
+    ],
+    "taps": 13,
+    "first": 1,
+    "last": 5,
+    "chat": true,
+    "reload": true,
+    "closed": true
+   }
+  ],
+  "issues": []
+ },
+ "resilience": {
+  "checks": [
+   "Khách đăng ký khi đang giữ ghế, thẻ thứ hai cập nhật đúng tài khoản và phòng",
+   "Liên kết mời mở trong phiên riêng, xóa vé khỏi thanh địa chỉ, OAuth và chia sẻ ra ngoài tắt",
+   "Hai thẻ làm mới đồng thời chỉ xoay mã một lần và tiếp tục ván",
+   "Đọc lại một lần khi rớt kết nối, không lặp lỗi 403 hoặc tự gửi lại nước đi",
+   "Trở lại sau mất mạng, đồng bộ cả nước đi lẫn chat, tải lại vẫn ngồi đúng ghế",
+   "Ván hòa khi khách mất mạng, kết nối lại thấy đúng kết quả và trở về phòng chờ",
+   "Khán giả mất mạng lúc hòa vẫn thấy kết quả khi trở lại, không có quyền xem lại",
+   "Đăng xuất ở một thẻ kết thúc phiên hiển thị ở thẻ còn lại"
+  ],
+  "browser": "Chrome 159.0.8154.110",
+  "recoveryMs": 3859,
+  "externalRequests": 0,
+  "issues": [],
+  "httpAttempts": {
+   "room": 2,
+   "replay": 2,
+   "summary": 2,
+   "denied": 1,
+   "write": 1
+  }
+ },
+ "navigation-chrome": {
+  "browser": "chrome",
+  "initial": 500,
+  "legal": 1,
+  "issues": []
+ },
+ "invite-socket": {
+  "version": "159.0.4402.55",
+  "minimumDelayMs": 1300,
+  "checks": [
+   "Khách nhận tin nhắn gửi khi đang kết nối, đồng bộ hai nước cờ và thấy kết quả.",
+   "Bỏ qua lời mời và mở trang chủ vẫn nhận kết nối trực tiếp.",
+   "Đăng nhập từ lời mời quay lại đúng phòng, đúng tài khoản.",
+   "Đổi sang khách khi trang chủ vừa mở."
+  ],
+  "scenarios": {
+   "guest": [
+    [
+     141,
+     "open"
+    ],
+    [
+     610,
+     "guest"
+    ],
+    [
+     641,
+     "join"
+    ],
+    [
+     844,
+     "chatStored"
+    ],
+    [
+     1438,
+     "welcome"
+    ],
+    [
+     1750,
+     "ready"
+    ],
+    [
+     2094,
+     "match"
+    ],
+    [
+     2282,
+     "play"
+    ],
+    [
+     2313,
+     "match"
+    ],
+    [
+     2703,
+     "match"
+    ],
+    [
+     3235,
+     "leave"
+    ]
+   ],
+   "cancel": [
+    [
+     140,
+     "open"
+    ],
+    [
+     312,
+     "home"
+    ],
+    [
+     1437,
+     "welcome"
+    ]
+   ],
+   "member": [
+    [
+     141,
+     "open"
+    ],
+    [
+     563,
+     "login"
+    ],
+    [
+     984,
+     "join"
+    ],
+    [
+     1438,
+     "welcome"
+    ],
+    [
+     2031,
+     "chat"
+    ],
+    [
+     2375,
+     "leave"
+    ]
+   ],
+   "home": [
+    [
+     219,
+     "open"
+    ],
+    [
+     562,
+     "guest"
+    ],
+    [
+     1437,
+     "welcome"
+    ]
+   ]
+  },
+  "issues": []
+ },
+ "invite-race-chrome": {
+  "engine": "chrome",
+  "version": "159.0.8154.110",
+  "full": 409,
+  "freed": 200,
+  "onlyWatch": true,
+  "empty": 1,
+  "issues": []
+ },
+ "chess-ui-chrome": {
+  "engine": "chrome",
+  "version": "159.0.8154.110",
+  "checks": [
+   "Bắt tốt qua đường và xóa đúng tốt đối thủ",
+   "Nhập thành đưa đồng thời cả vua và xe tới ô mới",
+   "Phong mã khi bắt xe, chọn một trong bốn quân",
+   "Tự hòa khi cùng thế cờ xuất hiện lần thứ ba"
+  ],
+  "issues": []
+ },
+ "edges-chrome": {
+  "checks": [
+   "Mời người chơi vào bàn đang chờ",
+   "Bấm ghế 4 thì máy ngồi đúng ghế 4, để trống ghế 3",
+   "Phòng chờ với hai tên dài ở 320 px",
+   "Tiêu đề chat và nút về bàn ở cùng một dòng trên màn 320 px",
+   "Lời mời trong ván chỉ cho phép xem",
+   "Khán giả không thấy bài, không điều khiển hay nhắn gợi ý",
+   "Bàn bài với tên dài ở 320 px []",
+   "Bàn bài với tên dài ở 360 px []",
+   "Bàn bài với tên dài ở 390 px []",
+   "Bàn bài với tên dài ở 568 px []",
+   "Bàn bài với tên dài ở 768 px []",
+   "Bàn bài với tên dài ở 820 px []",
+   "Bàn bài với tên dài ở 1024 px []",
+   "Bàn bài với tên dài ở 1366 px []"
+  ],
+  "issues": []
+ },
+ "multiplayer": {
+  "checks": [
+   "Tài khoản, hồ sơ, hiển thị an toàn và tùy chọn sau tải lại",
+   "Gợi ý tìm kiếm, kết bạn, tin riêng và biểu cảm đồng bộ",
+   "Phòng riêng, liên kết mời, mã sáu số, chat và khán giả",
+   "Hai trình duyệt chơi đến chiếu hết, tải lại giữa ván, người xem thấy kết quả",
+   "Chơi lại, xin hòa, đồng ý, rời và đóng phòng",
+   "Ghép hạng thời gian thực và cộng trừ Elo",
+   "Đánh giá, thích và trả lời",
+   "Báo lỗi, quản trị trả lời, biểu đồ 14 ngày và thông báo"
+  ],
+  "issues": [],
+  "versions": {
+   "chromium0": "159.0.8154.110",
+   "chromium1": "159.0.4402.55",
+   "firefox2": "119.0"
+  }
+ },
+ "private-cau-may": {
+  "slug": "cau-may",
+  "rules": {
+   "wind": 3
+  },
+  "commands": 34,
+  "watchChecks": 34,
+  "chat": true,
+  "replay": true,
+  "reload": true,
+  "pdf": true,
+  "match": 513,
+  "errors": []
+ },
+ "private-dao-ngoc": {
+  "slug": "dao-ngoc",
+  "rules": {
+   "voyages": 6
+  },
+  "commands": 12,
+  "watchChecks": 12,
+  "chat": true,
+  "replay": true,
+  "reload": true,
+  "pdf": true,
+  "match": 514,
+  "errors": []
+ },
+ "bot-choices": [
+  {
+   "engine": "chrome",
+   "version": "159.0.8154.110",
+   "width": 1366,
+   "level": "expert",
+   "source": "stockfish",
+   "issues": []
+  },
+  {
+   "engine": "webkit",
+   "version": "17.4",
+   "width": 320,
+   "level": "practice",
+   "source": "basic",
+   "issues": []
+  }
+ ],
+ "layout-chrome": {
+  "engine": "chrome",
+  "version": "159.0.8154.110",
+  "widths": [
+   320,
+   360,
+   390,
+   412,
+   620,
+   768,
+   800,
+   851,
+   980,
+   1024,
+   1200,
+   1440
+  ],
+  "pages": 10,
+  "boards": 6,
+  "navChecks": 38,
+  "issues": []
+ },
+ "layout-msedge": {
+  "engine": "msedge",
+  "version": "159.0.4402.55",
+  "widths": [
+   320,
+   360,
+   390,
+   412,
+   620,
+   768,
+   800,
+   851,
+   980,
+   1024,
+   1200,
+   1440
+  ],
+  "pages": 10,
+  "boards": 6,
+  "navChecks": 38,
+  "issues": []
+ },
+ "layout-firefox": {
+  "engine": "firefox",
+  "version": "119.0",
+  "widths": [
+   320,
+   360,
+   390,
+   412,
+   620,
+   768,
+   800,
+   851,
+   980,
+   1024,
+   1200,
+   1440
+  ],
+  "pages": 10,
+  "boards": 6,
+  "navChecks": 38,
+  "issues": []
+ },
+ "layout-webkit": {
+  "engine": "webkit",
+  "version": "17.4",
+  "widths": [
+   320,
+   360,
+   390,
+   412,
+   620,
+   768,
+   800,
+   851,
+   980,
+   1024,
+   1200,
+   1440
+  ],
+  "pages": 10,
+  "boards": 6,
+  "navChecks": 38,
+  "issues": []
+ },
+ "loss-chrome": {
+  "checks": [
+   "Mất phản hồi sau khi đã lưu không báo người chơi đi lại",
+   "Yêu cầu chưa tới máy chủ giữ nguyên lượt và báo lỗi",
+   "Báo ngoại tuyến ngay tại bàn, khác trạng thái chờ WebSocket",
+   "Nối mạng giữ bàn và lượt cũ",
+   "Đầu hàng đã ghi không để lỗi kết nối trong hộp kết quả",
+   "Hai trình duyệt, một kết quả, bốn lệnh đã lưu",
+   "Không tự gửi lại lệnh"
+  ],
+  "issues": [],
+  "errors": [],
+  "transfers": [
+   {
+    "state": "saved",
+    "version": 1
+   },
+   {
+    "state": "not-sent"
+   },
+   {
+    "state": "saved",
+    "version": 4
+   }
+  ],
+  "engine": "chrome",
+  "match": 495,
+  "posts": 5,
+  "notices": []
+ },
+ "loss-msedge": {
+  "checks": [
+   "Mất phản hồi sau khi đã lưu không báo người chơi đi lại",
+   "Yêu cầu chưa tới máy chủ giữ nguyên lượt và báo lỗi",
+   "Báo ngoại tuyến ngay tại bàn, khác trạng thái chờ WebSocket",
+   "Nối mạng giữ bàn và lượt cũ",
+   "Đầu hàng đã ghi không để lỗi kết nối trong hộp kết quả",
+   "Hai trình duyệt, một kết quả, bốn lệnh đã lưu",
+   "Không tự gửi lại lệnh"
+  ],
+  "issues": [],
+  "errors": [],
+  "transfers": [
+   {
+    "state": "saved",
+    "version": 1
+   },
+   {
+    "state": "not-sent"
+   },
+   {
+    "state": "saved",
+    "version": 4
+   }
+  ],
+  "engine": "msedge",
+  "match": 496,
+  "posts": 5,
+  "notices": []
+ },
+ "loss-firefox": {
+  "checks": [
+   "Mất phản hồi sau khi đã lưu không báo người chơi đi lại",
+   "Yêu cầu chưa tới máy chủ giữ nguyên lượt và báo lỗi",
+   "Báo ngoại tuyến ngay tại bàn, khác trạng thái chờ WebSocket",
+   "Nối mạng giữ bàn và lượt cũ",
+   "Đầu hàng đã ghi không để lỗi kết nối trong hộp kết quả",
+   "Hai trình duyệt, một kết quả, bốn lệnh đã lưu",
+   "Không tự gửi lại lệnh"
+  ],
+  "issues": [],
+  "errors": [],
+  "transfers": [
+   {
+    "state": "saved",
+    "version": 1
+   },
+   {
+    "state": "not-sent"
+   },
+   {
+    "state": "saved",
+    "version": 4
+   }
+  ],
+  "engine": "firefox",
+  "match": 497,
+  "posts": 5,
+  "notices": []
+ },
+ "loss-webkit": {
+  "checks": [
+   "Mất phản hồi sau khi đã lưu không báo người chơi đi lại",
+   "Yêu cầu chưa tới máy chủ giữ nguyên lượt và báo lỗi",
+   "Báo ngoại tuyến ngay tại bàn, khác trạng thái chờ WebSocket",
+   "Nối mạng giữ bàn và lượt cũ",
+   "Đầu hàng đã ghi không để lỗi kết nối trong hộp kết quả",
+   "Hai trình duyệt, một kết quả, bốn lệnh đã lưu",
+   "Không tự gửi lại lệnh"
+  ],
+  "issues": [],
+  "errors": [],
+  "transfers": [
+   {
+    "state": "saved",
+    "version": 1
+   },
+   {
+    "state": "not-sent"
+   },
+   {
+    "state": "saved",
+    "version": 4
+   }
+  ],
+  "engine": "webkit",
+  "match": 498,
+  "posts": 5,
+  "notices": []
+ },
+ "fallback-chrome": {
+  "delayedMs": 2443,
+  "driftMs": 0,
+  "socketDown": true,
+  "restoredHTTP": true,
+  "moveWallMs": 1547,
+  "chatWallMs": 1547,
+  "resultWallMs": 1531,
+  "moveMs": 1430,
+  "chatMs": 1286,
+  "resultMs": 1036,
+  "posts": 3
+ },
+ "fallback-msedge": {
+  "delayedMs": 2439,
+  "driftMs": -0.0,
+  "socketDown": true,
+  "restoredHTTP": true,
+  "moveWallMs": 1563,
+  "chatWallMs": 1578,
+  "resultWallMs": 1531,
+  "moveMs": 1435,
+  "chatMs": 1288,
+  "resultMs": 1048,
+  "posts": 3
+ },
+ "fallback-firefox": {
+  "delayedMs": 2440,
+  "driftMs": 0,
+  "socketDown": true,
+  "restoredHTTP": true,
+  "moveWallMs": 2078,
+  "chatWallMs": 2078,
+  "resultWallMs": 2813,
+  "moveMs": 1341,
+  "chatMs": 979,
+  "resultMs": 1622,
+  "posts": 3
+ },
+ "fallback-webkit": {
+  "delayedMs": 2492,
+  "driftMs": -0.0,
+  "socketDown": true,
+  "restoredHTTP": true,
+  "moveWallMs": 1656,
+  "chatWallMs": 1656,
+  "resultWallMs": 3078,
+  "moveMs": 996,
+  "chatMs": 482,
+  "resultMs": 1529,
+  "posts": 3
+ },
+ "presence-chrome": {
+  "match": 393,
+  "absentMs": 16937,
+  "refreshMs": 1844,
+  "dbBack": true,
+  "uiBack": true,
+  "noNewMove": true,
+  "played": true,
+  "errors": []
+ },
+ "presence-msedge": {
+  "match": 394,
+  "absentMs": 16938,
+  "refreshMs": 1359,
+  "dbBack": true,
+  "uiBack": true,
+  "noNewMove": true,
+  "played": true,
+  "errors": []
+ },
+ "presence-firefox": {
+  "match": 395,
+  "absentMs": 16109,
+  "refreshMs": 109,
+  "dbBack": true,
+  "uiBack": true,
+  "noNewMove": true,
+  "played": true,
+  "errors": []
+ },
+ "presence-webkit": {
+  "match": 396,
+  "absentMs": 15016,
+  "refreshMs": 171,
+  "dbBack": true,
+  "uiBack": true,
+  "noNewMove": true,
+  "played": true,
+  "errors": []
+ },
+ "lot-chrome": {
+  "engine": "chrome",
+  "checks": 1600,
+  "issues": []
+ },
+ "lot-msedge": {
+  "engine": "msedge",
+  "checks": 1600,
+  "issues": []
+ },
+ "lot-firefox": {
+  "engine": "firefox",
+  "checks": 1600,
+  "issues": []
+ },
+ "lot-webkit": {
+  "engine": "webkit",
+  "checks": 1600,
+  "issues": []
+ },
+ "tabs-chrome": {
+  "engine": "chrome",
+  "version": "159.0.8154.110",
+  "tabs": 3,
+  "match": 404,
+  "refresh": [
+   200
+  ],
+  "play": [
+   200,
+   200,
+   200,
+   200
+  ],
+  "offlineVersion": 2,
+  "final": 4,
+  "errors": []
+ },
+ "tabs-msedge": {
+  "engine": "msedge",
+  "version": "159.0.4402.55",
+  "tabs": 3,
+  "match": 405,
+  "refresh": [
+   200
+  ],
+  "play": [
+   200,
+   200,
+   200,
+   200
+  ],
+  "offlineVersion": 2,
+  "final": 4,
+  "errors": []
+ },
+ "tabs-firefox": {
+  "engine": "firefox",
+  "version": "119.0",
+  "tabs": 3,
+  "match": 407,
+  "refresh": [
+   200
+  ],
+  "play": [
+   200,
+   200,
+   200,
+   200
+  ],
+  "offlineVersion": 2,
+  "final": 4,
+  "errors": []
+ },
+ "tabs-webkit": {
+  "engine": "webkit",
+  "version": "17.4",
+  "tabs": 3,
+  "match": 408,
+  "refresh": [
+   200
+  ],
+  "play": [
+   200,
+   200,
+   200,
+   200
+  ],
+  "offlineVersion": 2,
+  "final": 4,
+  "errors": []
+ },
+ "theme-chrome": {
+  "engine": "chrome",
+  "errors": [],
+  "switches": 32,
+  "data": [
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   }
+  ]
+ },
+ "theme-msedge": {
+  "engine": "msedge",
+  "errors": [],
+  "switches": 32,
+  "data": [
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   }
+  ]
+ },
+ "theme-firefox": {
+  "engine": "firefox",
+  "errors": [],
+  "switches": 32,
+  "data": [
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   }
+  ]
+ },
+ "theme-webkit": {
+  "engine": "webkit",
+  "errors": [],
+  "switches": 32,
+  "data": [
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "reduce",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 360,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "dark",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 8.55
+     }
+    ]
+   },
+   {
+    "width": 1366,
+    "motion": "no-preference",
+    "mode": "light",
+    "names": 15,
+    "links": 3,
+    "frames": [
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     },
+     {
+      "mismatch": 0,
+      "minRatio": 5.57
+     }
+    ]
+   }
+  ]
+ },
+ "keys-chrome": {
+  "engine": "chrome",
+  "version": "159.0.8154.110",
+  "steps": [
+   [
+    "#skip",
+    1,
+    "Enter"
+   ],
+   [
+    "#home-games button[data-game=chess]",
+    14,
+    "Enter"
+   ],
+   [
+    "[data-form=play-options] button[type=submit]",
+    5,
+    "Enter"
+   ],
+   [
+    ".square-cell[data-square=e2]",
+    4,
+    "Space"
+   ],
+   [
+    "button[data-type=resign]",
+    4,
+    "Enter"
+   ],
+   [
+    "#confirm-ok",
+    2,
+    "Enter"
+   ],
+   [
+    "[data-action=close-room]",
+    19,
+    "Enter"
+   ],
+   [
+    "#confirm-ok",
+    2,
+    "Enter"
+   ]
+  ],
+  "actions": [
+   200,
+   200
+  ],
+  "issues": [],
+  "move": "e2e4",
+  "afterBot": 2,
+  "reduced": true,
+  "closed": true
+ },
+ "keys-msedge": {
+  "engine": "msedge",
+  "version": "159.0.4402.55",
+  "steps": [
+   [
+    "#skip",
+    1,
+    "Enter"
+   ],
+   [
+    "#home-games button[data-game=chess]",
+    14,
+    "Enter"
+   ],
+   [
+    "[data-form=play-options] button[type=submit]",
+    5,
+    "Enter"
+   ],
+   [
+    ".square-cell[data-square=e2]",
+    4,
+    "Space"
+   ],
+   [
+    "button[data-type=resign]",
+    4,
+    "Enter"
+   ],
+   [
+    "#confirm-ok",
+    2,
+    "Enter"
+   ],
+   [
+    "[data-action=close-room]",
+    19,
+    "Enter"
+   ],
+   [
+    "#confirm-ok",
+    2,
+    "Enter"
+   ]
+  ],
+  "actions": [
+   200,
+   200
+  ],
+  "issues": [],
+  "move": "e2e4",
+  "afterBot": 2,
+  "reduced": true,
+  "closed": true
+ },
+ "keys-firefox": {
+  "engine": "firefox",
+  "version": "119.0",
+  "steps": [
+   [
+    "#skip",
+    1,
+    "Enter"
+   ],
+   [
+    "#home-games button[data-game=chess]",
+    14,
+    "Enter"
+   ],
+   [
+    "[data-form=play-options] button[type=submit]",
+    5,
+    "Enter"
+   ],
+   [
+    ".square-cell[data-square=e2]",
+    4,
+    "Space"
+   ],
+   [
+    "button[data-type=resign]",
+    4,
+    "Enter"
+   ],
+   [
+    "#confirm-ok",
+    2,
+    "Enter"
+   ],
+   [
+    "[data-action=close-room]",
+    18,
+    "Enter"
+   ],
+   [
+    "#confirm-ok",
+    2,
+    "Enter"
+   ]
+  ],
+  "actions": [
+   200,
+   200
+  ],
+  "issues": [],
+  "move": "e2e4",
+  "afterBot": 2,
+  "reduced": true,
+  "closed": true
+ }
+}

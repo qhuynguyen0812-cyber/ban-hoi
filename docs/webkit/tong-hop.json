@@ -1,0 +1,44 @@
+{
+  "before": {
+    "poll": 10,
+    "island": 12,
+    "receipt": 10
+  },
+  "navigation": {
+    "runs": 36,
+    "checks": 147,
+    "back": {
+      "new": 9
+    },
+    "pageerrors": 0
+  },
+  "touch": {
+    "rounds": 24,
+    "games": 144,
+    "byVersion": {
+      "17.4": 72,
+      "159.0.8154.110": 36,
+      "27.2": 36
+    },
+    "taps": 1848,
+    "sizes": 720,
+    "pageerrors": 0
+  },
+  "network": {
+    "runs": 15,
+    "layouts": 384,
+    "slowestFallbackMs": 1540
+  },
+  "stress": {
+    "reloads": 120,
+    "overlaps": 7,
+    "cancelledRequests": 38,
+    "pageerrors": 0
+  },
+  "database": {
+    "matches": 225,
+    "events": 690,
+    "seats": 450,
+    "errors": 0
+  }
+}

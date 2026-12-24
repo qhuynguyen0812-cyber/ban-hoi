@@ -1,0 +1,30 @@
+{
+  "zipFile": "Nhom-5-Ban-Hoi-lan-5.zip",
+  "zipSHA256": "8b7e978e94411daca4dc86dcee509b7a5542fcc8ac51025e89ecd60e3189918f",
+  "referenceSHA256": "74468050e62dce3626d5482ed29e183288c74db732239558b4d561d0f2043317",
+  "change": {
+    "public/assets/ui.js": {
+      "before": "ae7b73c51626348b44387a5d2781070a87a7f7cdafe434fb446829c4224e7b03",
+      "retry": "f2c06cd520fa11e2087a7819659cafbbb4dbb9dbaa3ef438fd5463d4999f0774",
+      "session": "d07a4734d083bbc66f47c334ecfec498bab3d4f7206022a487c8164332a10131",
+      "after": "4baf0d0698f965d679ba79108e33261b0fe8ab45aebdacdcf593a77ff6c021a9"
+    },
+    "public/assets/app.js": {
+      "before": "41dc6dcd937f50e36445b96fab17a98b10df382de252a48e7333c728d366b14d",
+      "retry": "609bcdb5c9ce2744f5e4b31e25d37599948ef4e016d75960f27b116e4519f1d0",
+      "session": "609bcdb5c9ce2744f5e4b31e25d37599948ef4e016d75960f27b116e4519f1d0",
+      "after": "5c7f1f60fac16697dc01c5ca8b74160e8754109f5e74652f0f15464322df5cad"
+    }
+  },
+  "tests": {
+    "tests/touch.py": "2b8908b7d4d30db87b3e1ee74f5731883f043736c643d2ad23a2b3f0b04c597a",
+    "tests/browser_log.py": "70e064407655a71fdc7f580eaa4ad360f661feed77dbbe03fff4174c400daa5f",
+    "tests/navigation_poll.py": "c69f9a7bbb84298aa8d9508848e1198ef5c7d3e73d2375e3586e7c01dafe3b6a",
+    "tests/navigation_return.py": "5ff0f474156c7c59581495d2a77906e21c432fa11ffb9826b4f9b2c6063fd845",
+    "tests/navigation_receipt.py": "e2823000b0646f71c5da2062fa91ec55f51fec3fbef398903767126fcc199b59",
+    "tests/navigation_retry.py": "75c6d9bfd32e99a520b34121801d20317d5f087bea3ccaad6057aa8f58757270",
+    "tests/navigation_session.py": "31c6905af31dbda30aabbfa3d6a416313d636f97bb2ba2563cffd5141b796044",
+    "tests/navigation_finish.py": "40511fb1ab12ecae7a21f77f3b64a4e1997b738357ec43cdc5327d4d85b11ac4",
+    "tests/navigation_island.py": "8ba26a8a7969f468a6e38c6d7f895feb3abf22912976c72e4bc3475828a829f8"
+  }
+}

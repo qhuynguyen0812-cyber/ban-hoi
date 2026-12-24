@@ -1,0 +1,668 @@
+[
+ {
+  "id": 399,
+  "state": "finished",
+  "version": 32,
+  "slug": "chess",
+  "reason": "Chiếu hết",
+  "outcomes": [
+   "loss",
+   "win"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "move",
+    "n": 16
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "move",
+    "n": 16
+   }
+  ],
+  "first": 1,
+  "last": 32,
+  "sequences": 32,
+  "total": 32
+ },
+ {
+  "id": 400,
+  "state": "finished",
+  "version": 11,
+  "slug": "sac",
+  "reason": "Đánh hết bài",
+  "outcomes": [
+   "loss",
+   "win"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "card",
+    "n": 5
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "card",
+    "n": 6
+   }
+  ],
+  "first": 1,
+  "last": 11,
+  "sequences": 11,
+  "total": 11
+ },
+ {
+  "id": 398,
+  "state": "finished",
+  "version": 397,
+  "slug": "ludo",
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "outcomes": [
+   "win",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "horse",
+    "n": 95
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "roll",
+    "n": 109
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "horse",
+    "n": 89
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "roll",
+    "n": 104
+   }
+  ],
+  "first": 1,
+  "last": 397,
+  "sequences": 397,
+  "total": 397
+ },
+ {
+  "id": 401,
+  "state": "finished",
+  "version": 85,
+  "slug": "pho",
+  "reason": "Hết 18 vòng · so tổng tài sản",
+  "outcomes": [
+   "loss",
+   "win"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "build",
+    "n": 6
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "buy",
+    "n": 6
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "end",
+    "n": 18
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "roll",
+    "n": 18
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "sell",
+    "n": 1
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "end",
+    "n": 18
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "roll",
+    "n": 18
+   }
+  ],
+  "first": 1,
+  "last": 85,
+  "sequences": 85,
+  "total": 85
+ },
+ {
+  "id": 409,
+  "state": "finished",
+  "version": 32,
+  "slug": "sac",
+  "reason": "Đánh hết bài",
+  "outcomes": [
+   "loss",
+   "loss",
+   "loss",
+   "loss",
+   "win",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "card",
+    "n": 3
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "draw",
+    "n": 3
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "card",
+    "n": 3
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "draw",
+    "n": 2
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "card",
+    "n": 5
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "card",
+    "n": 4
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "draw",
+    "n": 2
+   },
+   {
+    "seat_no": 5,
+    "source": "player",
+    "event_type": "card",
+    "n": 6
+   },
+   {
+    "seat_no": 6,
+    "source": "player",
+    "event_type": "card",
+    "n": 2
+   },
+   {
+    "seat_no": 6,
+    "source": "player",
+    "event_type": "draw",
+    "n": 2
+   }
+  ],
+  "first": 1,
+  "last": 32,
+  "sequences": 32,
+  "total": 32
+ },
+ {
+  "id": 410,
+  "state": "finished",
+  "version": 199,
+  "slug": "pho",
+  "reason": "Hết 18 vòng · so tổng tài sản",
+  "outcomes": [
+   "loss",
+   "win",
+   "loss",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "build",
+    "n": 5
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "buy",
+    "n": 5
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "end",
+    "n": 18
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "roll",
+    "n": 18
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "sell",
+    "n": 2
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "build",
+    "n": 8
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "buy",
+    "n": 6
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "end",
+    "n": 18
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "roll",
+    "n": 18
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "sell",
+    "n": 1
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "build",
+    "n": 8
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "buy",
+    "n": 6
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "end",
+    "n": 18
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "roll",
+    "n": 18
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "sell",
+    "n": 1
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "build",
+    "n": 9
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "buy",
+    "n": 3
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "end",
+    "n": 18
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "roll",
+    "n": 18
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "sell",
+    "n": 1
+   }
+  ],
+  "first": 1,
+  "last": 199,
+  "sequences": 199,
+  "total": 199
+ },
+ {
+  "id": 411,
+  "state": "finished",
+  "version": 603,
+  "slug": "ludo",
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "outcomes": [
+   "win",
+   "loss",
+   "loss",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "horse",
+    "n": 73
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "roll",
+    "n": 86
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "horse",
+    "n": 70
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "roll",
+    "n": 81
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "horse",
+    "n": 68
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "roll",
+    "n": 79
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "horse",
+    "n": 65
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "roll",
+    "n": 81
+   }
+  ],
+  "first": 1,
+  "last": 603,
+  "sequences": 603,
+  "total": 603
+ },
+ {
+  "id": 403,
+  "state": "finished",
+  "version": 34,
+  "slug": "cau-may",
+  "reason": "Hết đường, bên nhiều điểm hơn thắng",
+  "outcomes": [
+   "loss",
+   "win"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "bridge",
+    "n": 15
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "bridge",
+    "n": 19
+   }
+  ],
+  "first": 1,
+  "last": 34,
+  "sequences": 34,
+  "total": 34
+ },
+ {
+  "id": 406,
+  "state": "finished",
+  "version": 18,
+  "slug": "dao-ngoc",
+  "reason": "Hết 9 vòng · Nhiều ngọc nhất trong kho",
+  "outcomes": [
+   "loss",
+   "win"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "bank",
+    "n": 2
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "dive",
+    "n": 7
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "bank",
+    "n": 2
+   },
+   {
+    "seat_no": 2,
+    "source": "bot",
+    "event_type": "dive",
+    "n": 7
+   }
+  ],
+  "first": 1,
+  "last": 18,
+  "sequences": 18,
+  "total": 18
+ },
+ {
+  "id": 397,
+  "state": "finished",
+  "version": 34,
+  "slug": "cau-may",
+  "reason": "Hết đường, bên nhiều điểm hơn thắng",
+  "outcomes": [
+   "win",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "bridge",
+    "n": 17
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "bridge",
+    "n": 17
+   }
+  ],
+  "first": 1,
+  "last": 34,
+  "sequences": 34,
+  "total": 34
+ },
+ {
+  "id": 413,
+  "state": "finished",
+  "version": 54,
+  "slug": "dao-ngoc",
+  "reason": "Hết 9 vòng · Nhiều ngọc nhất trong kho",
+  "outcomes": [
+   "win",
+   "loss",
+   "loss",
+   "loss",
+   "loss",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "bank",
+    "n": 2
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "dive",
+    "n": 7
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "bank",
+    "n": 1
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "dive",
+    "n": 8
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "bank",
+    "n": 2
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "dive",
+    "n": 7
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "bank",
+    "n": 2
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "dive",
+    "n": 7
+   },
+   {
+    "seat_no": 5,
+    "source": "player",
+    "event_type": "bank",
+    "n": 1
+   },
+   {
+    "seat_no": 5,
+    "source": "player",
+    "event_type": "dive",
+    "n": 8
+   },
+   {
+    "seat_no": 6,
+    "source": "player",
+    "event_type": "bank",
+    "n": 3
+   },
+   {
+    "seat_no": 6,
+    "source": "player",
+    "event_type": "dive",
+    "n": 6
+   }
+  ],
+  "first": 1,
+  "last": 54,
+  "sequences": 54,
+  "total": 54
+ },
+ {
+  "id": 412,
+  "state": "finished",
+  "version": 33,
+  "slug": "chess",
+  "reason": "Chiếu hết",
+  "outcomes": [
+   "win",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "move",
+    "n": 17
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "move",
+    "n": 16
+   }
+  ],
+  "first": 1,
+  "last": 33,
+  "sequences": 33,
+  "total": 33
+ }
+]

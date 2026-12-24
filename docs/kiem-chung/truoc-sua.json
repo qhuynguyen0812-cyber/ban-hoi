@@ -1,0 +1,314 @@
+{
+ "long": {
+  "game": "ludo",
+  "size": 4,
+  "match": 270,
+  "commands": 722,
+  "actions": [
+   {
+    "roll": 91,
+    "horse": 73
+   },
+   {
+    "roll": 97,
+    "horse": 82
+   },
+   {
+    "roll": 101,
+    "horse": 83
+   },
+   {
+    "roll": 99,
+    "horse": 96
+   }
+  ],
+  "outcomes": [
+   "loss",
+   "loss",
+   "win",
+   "loss"
+  ],
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "versions": {
+   "chrome": "159.0.8154.110",
+   "webkit": "17.4",
+   "firefox": "119.0",
+   "msedge": "159.0.4402.55"
+  },
+  "widths": [
+   1366,
+   390,
+   820,
+   412
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 2888,
+  "seconds": 903.86,
+  "issues": [
+   [
+    0,
+    401,
+    "http://127.0.0.1:8795/api.php"
+   ]
+  ]
+ },
+ "db": {
+  "id": 270,
+  "state": "finished",
+  "version": 722,
+  "slug": "ludo",
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "outcomes": [
+   "loss",
+   "loss",
+   "win",
+   "loss"
+  ],
+  "types": [
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "horse",
+    "n": 73
+   },
+   {
+    "seat_no": 1,
+    "source": "player",
+    "event_type": "roll",
+    "n": 91
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "horse",
+    "n": 82
+   },
+   {
+    "seat_no": 2,
+    "source": "player",
+    "event_type": "roll",
+    "n": 97
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "horse",
+    "n": 83
+   },
+   {
+    "seat_no": 3,
+    "source": "player",
+    "event_type": "roll",
+    "n": 101
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "horse",
+    "n": 96
+   },
+   {
+    "seat_no": 4,
+    "source": "player",
+    "event_type": "roll",
+    "n": 99
+   }
+  ],
+  "first": 1,
+  "last": 722,
+  "sequences": 722,
+  "total": 722
+ },
+ "session": {
+  "event": {
+   "id": 270,
+   "state": "finished",
+   "version": 722,
+   "seconds": "875.1520"
+  },
+  "sessions": [
+   {
+    "seat_no": 1,
+    "tokens": 2,
+    "retired": "1",
+    "afterSec": 901
+   },
+   {
+    "seat_no": 2,
+    "tokens": 1,
+    "retired": "0",
+    "afterSec": null
+   },
+   {
+    "seat_no": 3,
+    "tokens": 1,
+    "retired": "0",
+    "afterSec": null
+   },
+   {
+    "seat_no": 4,
+    "tokens": 1,
+    "retired": "0",
+    "afterSec": null
+   }
+  ]
+ },
+ "presence": {
+  "match": 374,
+  "absentMs": 16922,
+  "refreshMs": 9078,
+  "dbBack": true,
+  "uiBack": false,
+  "noNewMove": true,
+  "played": true,
+  "errors": []
+ },
+ "ratingErrors": 7,
+ "rating": [
+  "Lỗi • Hai trong ba người cùng hạn, đồng hạng khi rời · sac · [[\"loss\",\"loss\",\"win\"],[1184,1200,1216],[null,null,null]]",
+  "Lỗi • Hai trong ba người cùng hạn, đồng hạng khi rời · ludo · [[\"loss\",\"loss\",\"win\"],[1184,1200,1216],[null,null,null]]",
+  "Lỗi • Hai trong ba người cùng hạn, đồng hạng khi rời · pho · [[\"loss\",\"loss\",\"win\"],[1184,1200,1216],[null,null,null]]",
+  "Lỗi • Hai trong ba người cùng hạn, đồng hạng khi rời · dao-ngoc · [[\"loss\",\"loss\",\"win\"],[1184,1200,1216],[0,0,0]]",
+  "Lỗi • Hết hạn theo nhóm cuối ván trước khi so điểm ngọc · [[\"loss\",\"win\",\"loss\",\"loss\"],[1184,1216,1205,1195],[99,8,2,10]]",
+  "Lỗi • Worker lỡ lượt đánh dấu, hết hạn trước đồng hồ · [[\"loss\",\"win\"],[1184,1216],[null,null]]",
+  "Lỗi • Worker lỡ lượt đánh dấu, hết hạn trước đồng hồ, có kết nối muộn · [[\"loss\",\"win\"],[1184,1216],[null,null]]"
+ ],
+ "rooms": [
+  "Lỗi • Vé chưa dùng của ghế bị mời ra hết hiệu lực, vé của chủ còn dùng được join HTTP 200 (cần 403) ",
+  "Lỗi • Ghép nhanh bỏ qua bàn vắng và dùng lại khi chủ quay về Vào nhầm phòng có chủ vắng mặt"
+ ],
+ "drop": [
+  "Mất phản hồi sau khi đã lưu không báo người chơi đi lại"
+ ],
+ "fallbackWallMs": {
+  "delayedMs": 2500,
+  "driftMs": -1206,
+  "socketDown": true,
+  "moveMs": 6531,
+  "chatMs": 6547,
+  "resultMs": 6672,
+  "posts": 3
+ },
+ "changes": [
+  "Một yêu cầu của ghế 1 nhận 401 lúc đến hạn đổi phiên, ván vẫn được lưu đủ. Kiểm tra riêng gia hạn sớm ở ván dài.",
+  "Số đo chờ đồng bộ cũ tính cả thời gian thao tác. Đọc các trường WallMs khi so cùng cách đo. Các trường moveMs, chatMs, resultMs mới tính từ gửi yêu cầu đến khi thấy nội dung bên kia."
+ ],
+ "theme": [
+  {
+   "page": "ranking",
+   "mode": "light",
+   "issues": 18,
+   "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.07 (foreground color: #eff8e8, background color: #fffef9, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+  },
+  {
+   "page": "ranking",
+   "mode": "dark",
+   "issues": 18,
+   "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.16 (foreground color: #133b30, background color: #192e27, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+  },
+  {
+   "page": "sac",
+   "mode": "dark",
+   "issues": 3,
+   "reason": "Fix any of the following:\n  Element has insufficient color contrast of 2.55 (foreground color: #586c62, background color: #192e27, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+  }
+ ],
+ "themeProbe": [
+  {
+   "mode": "light",
+   "sample": [
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)"
+   ]
+  },
+  {
+   "mode": "dark",
+   "sample": [
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)",
+    "rgb(239, 248, 232)"
+   ]
+  },
+  {
+   "mode": "light",
+   "sample": [
+    "rgb(239, 248, 232)",
+    "rgb(239, 248, 232)",
+    "rgb(19, 59, 48)"
+   ]
+  },
+  {
+   "mode": "dark",
+   "sample": [
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)",
+    "rgb(239, 248, 232)"
+   ]
+  },
+  {
+   "mode": "light",
+   "sample": [
+    "rgb(239, 248, 232)",
+    "rgb(239, 248, 232)",
+    "rgb(19, 59, 48)"
+   ]
+  },
+  {
+   "mode": "dark",
+   "sample": [
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)",
+    "rgb(239, 248, 232)"
+   ]
+  },
+  {
+   "mode": "light",
+   "sample": [
+    "rgb(239, 248, 232)",
+    "rgb(239, 248, 232)",
+    "rgb(19, 59, 48)"
+   ]
+  },
+  {
+   "mode": "dark",
+   "sample": [
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)",
+    "rgb(239, 248, 232)"
+   ]
+  },
+  {
+   "mode": "light",
+   "sample": [
+    "rgb(239, 248, 232)",
+    "rgb(239, 248, 232)",
+    "rgb(19, 59, 48)"
+   ]
+  },
+  {
+   "mode": "dark",
+   "sample": [
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)",
+    "rgb(239, 248, 232)"
+   ]
+  },
+  {
+   "mode": "light",
+   "sample": [
+    "rgb(239, 248, 232)",
+    "rgb(239, 248, 232)",
+    "rgb(19, 59, 48)"
+   ]
+  },
+  {
+   "mode": "dark",
+   "sample": [
+    "rgb(19, 59, 48)",
+    "rgb(19, 59, 48)",
+    "rgb(239, 248, 232)"
+   ]
+  }
+ ]
+}

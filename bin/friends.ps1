@@ -67,6 +67,12 @@ function Get-BanHoiShareAddress {
     if($url -cmatch $addrPattern){return $url}
     return $null
 }
+function Test-BanHoiPublicPage([string]$Url) {
+    try{
+        $boot=Invoke-RestMethod -Uri "$Url/api.php?op=boot" -TimeoutSec 9 -MaximumRedirection 0
+        return ($boot.data.socket.origin -ceq $Url -and $boot.data.games.Count -gt 0 -and !$boot.data.providers.Count)
+    }catch{return $false}
+}
 function Show-BanHoiShare([string]$Url){
     [IO.File]::WriteAllText("$tools\link.txt","$Url/")
     [IO.File]::WriteAllLines($shortcut,@('[InternetShortcut]',"URL=$Url/"),[Text.Encoding]::ASCII)
@@ -113,10 +119,7 @@ function Start-BanHoiShare {
         $ok=$false
         $until=[DateTime]::UtcNow.AddSeconds(120)
         while([DateTime]::UtcNow -lt $until){
-            try{
-                $boot=Invoke-RestMethod -Uri "$url/api.php?op=boot" -TimeoutSec 7 -MaximumRedirection 0
-                if($boot.data.socket.origin -eq $url -and $boot.data.games.Count -eq 4){$ok=$true;break}
-            }catch{Write-Output ("Dang cho dia chi HTTPS... " + $_.Exception.Message)}
+            if(Test-BanHoiPublicPage $url){$ok=$true;break}
             if(!(Get-BanHoiShareAddress)){throw 'Mat tien trinh chia se.'}
             Start-Sleep -Seconds 4
         }
@@ -142,6 +145,16 @@ try{
     if($Action -eq 'stop'){Stop-BanHoiShare;Write-Output 'Da ngat chia se Ban Hoi.';exit 0}
     $active=Get-BanHoiShareAddress
     if($active){
+        # PID cua duong ham van co the con khi PHP, MySQL, Socket.IO hoac worker da tat.
+        & $ps -NoProfile -File "$PSScriptRoot\site.ps1" -ProfileName friends -Action check
+        if($LASTEXITCODE -ne 0){
+            if($Action -eq 'status'){throw 'Thieu dich vu. Dung Mo-cho-ban-be.cmd de khoi phuc.'}
+            & $ps -NoProfile -File "$PSScriptRoot\site.ps1" -ProfileName friends -Action repair -PublicOrigin $active
+            if($LASTEXITCODE){throw 'Chua khoi phuc duoc ho so choi chung.'}
+        }
+        if(!(Test-BanHoiPublicPage $active)){
+            throw 'Chua xac nhan duoc trang HTTPS. Giu nguyen cac ban, kiem tra mang va thu lai.'
+        }
         if($Action -eq 'status'){Write-Output "$active/"}else{Show-BanHoiShare $active}
         exit 0
     }

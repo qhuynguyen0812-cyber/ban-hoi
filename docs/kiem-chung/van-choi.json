@@ -1,0 +1,439 @@
+{
+ "full-chess-firefox": {
+  "game": "chess",
+  "browser": "firefox",
+  "version": "119.0",
+  "width": 1366,
+  "match": 399,
+  "commands": 32,
+  "actions": {
+   "move": 16
+  },
+  "result": "loss",
+  "reason": "Chiếu hết",
+  "duration": 44.1,
+  "issues": []
+ },
+ "full-sac-webkit": {
+  "game": "sac",
+  "browser": "webkit",
+  "version": "17.4",
+  "width": 390,
+  "match": 400,
+  "commands": 11,
+  "actions": {
+   "card": 5,
+   "wild": 1,
+   "announce": 1
+  },
+  "result": "loss",
+  "reason": "Đánh hết bài",
+  "duration": 22.1,
+  "issues": []
+ },
+ "full-ludo-chrome": {
+  "game": "ludo",
+  "browser": "chrome",
+  "version": "159.0.8154.110",
+  "width": 390,
+  "match": 398,
+  "commands": 397,
+  "actions": {
+   "roll": 109,
+   "horse": 95
+  },
+  "result": "win",
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "duration": 324.8,
+  "issues": []
+ },
+ "full-pho-msedge": {
+  "game": "pho",
+  "browser": "msedge",
+  "version": "159.0.4402.55",
+  "width": 1440,
+  "match": 401,
+  "commands": 85,
+  "actions": {
+   "roll": 18,
+   "buy": 6,
+   "build": 6,
+   "sell": 1,
+   "end": 18
+  },
+  "result": "loss",
+  "reason": "Hết 18 vòng · so tổng tài sản",
+  "duration": 67.0,
+  "issues": []
+ },
+ "players-sac-6": {
+  "game": "sac",
+  "size": 6,
+  "match": 409,
+  "commands": 32,
+  "actions": [
+   {
+    "draw": 3,
+    "card": 3
+   },
+   {
+    "card": 3,
+    "draw": 2
+   },
+   {
+    "card": 5,
+    "announce": 1,
+    "wild": 1
+   },
+   {
+    "draw": 2,
+    "card": 4
+   },
+   {
+    "card": 6,
+    "announce": 1
+   },
+   {
+    "draw": 2,
+    "card": 2
+   }
+  ],
+  "outcomes": [
+   "loss",
+   "loss",
+   "loss",
+   "loss",
+   "win",
+   "loss"
+  ],
+  "reason": "Đánh hết bài",
+  "versions": {
+   "chrome": "159.0.8154.110",
+   "webkit": "17.4",
+   "firefox": "119.0",
+   "msedge": "159.0.4402.55"
+  },
+  "widths": [
+   1366,
+   390,
+   820,
+   412,
+   360,
+   1280
+  ],
+  "privacyChecks": 192,
+  "syncChecks": 192,
+  "seconds": 38.08,
+  "issues": [],
+  "renewals": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "endurance": false
+ },
+ "players-pho-4": {
+  "game": "pho",
+  "size": 4,
+  "match": 410,
+  "commands": 199,
+  "actions": [
+   {
+    "roll": 18,
+    "end": 18,
+    "buy": 5,
+    "build": 5,
+    "sell": 2
+   },
+   {
+    "roll": 18,
+    "end": 18,
+    "buy": 6,
+    "build": 8,
+    "sell": 1
+   },
+   {
+    "roll": 18,
+    "buy": 6,
+    "build": 8,
+    "sell": 1,
+    "end": 18
+   },
+   {
+    "roll": 18,
+    "buy": 3,
+    "build": 9,
+    "sell": 1,
+    "end": 18
+   }
+  ],
+  "outcomes": [
+   "loss",
+   "win",
+   "loss",
+   "loss"
+  ],
+  "reason": "Hết 18 vòng · so tổng tài sản",
+  "versions": {
+   "chrome": "159.0.8154.110",
+   "webkit": "17.4",
+   "firefox": "119.0",
+   "msedge": "159.0.4402.55"
+  },
+  "widths": [
+   1366,
+   390,
+   820,
+   412
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 796,
+  "seconds": 99.25,
+  "issues": [],
+  "renewals": [
+   [],
+   [],
+   [],
+   []
+  ],
+  "endurance": false
+ },
+ "players-ludo-4": {
+  "game": "ludo",
+  "size": 4,
+  "match": 411,
+  "commands": 603,
+  "actions": [
+   {
+    "roll": 86,
+    "horse": 73
+   },
+   {
+    "roll": 81,
+    "horse": 70
+   },
+   {
+    "roll": 79,
+    "horse": 68
+   },
+   {
+    "roll": 81,
+    "horse": 65
+   }
+  ],
+  "outcomes": [
+   "win",
+   "loss",
+   "loss",
+   "loss"
+  ],
+  "reason": "Đưa đủ bốn ngựa về đích",
+  "versions": {
+   "chrome": "159.0.8154.110",
+   "webkit": "17.4",
+   "firefox": "119.0",
+   "msedge": "159.0.4402.55"
+  },
+  "widths": [
+   1366,
+   390,
+   820,
+   412
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 2412,
+  "seconds": 291.16,
+  "issues": [],
+  "renewals": [
+   [],
+   [],
+   [],
+   []
+  ],
+  "endurance": false
+ },
+ "full-cau-may-chrome": {
+  "game": "cau-may",
+  "browser": "chrome",
+  "version": "159.0.8154.110",
+  "width": 390,
+  "match": 403,
+  "commands": 34,
+  "actions": {
+   "bridge": 15
+  },
+  "result": "loss",
+  "reason": "Hết đường, bên nhiều điểm hơn thắng",
+  "duration": 38.0,
+  "issues": []
+ },
+ "full-dao-ngoc-webkit": {
+  "game": "dao-ngoc",
+  "browser": "webkit",
+  "version": "17.4",
+  "width": 390,
+  "match": 406,
+  "commands": 18,
+  "actions": {
+   "dive": 7,
+   "bank": 2
+  },
+  "result": "loss",
+  "reason": "Hết 9 vòng · Nhiều ngọc nhất trong kho",
+  "duration": 29.3,
+  "issues": []
+ },
+ "players-cau-may-2": {
+  "game": "cau-may",
+  "size": 2,
+  "match": 397,
+  "commands": 34,
+  "actions": [
+   {
+    "bridge": 17
+   },
+   {
+    "bridge": 17
+   }
+  ],
+  "outcomes": [
+   "win",
+   "loss"
+  ],
+  "reason": "Hết đường, bên nhiều điểm hơn thắng",
+  "versions": {
+   "chrome": "159.0.8154.110",
+   "webkit": "17.4"
+  },
+  "widths": [
+   1366,
+   390
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 68,
+  "seconds": 970.89,
+  "issues": [],
+  "renewals": [
+   [
+    [
+     813.03,
+     200
+    ]
+   ],
+   [
+    [
+     817.92,
+     200
+    ]
+   ]
+  ],
+  "endurance": true
+ },
+ "players-dao-ngoc-6": {
+  "game": "dao-ngoc",
+  "size": 6,
+  "match": 413,
+  "commands": 54,
+  "actions": [
+   {
+    "dive": 7,
+    "bank": 2
+   },
+   {
+    "dive": 8,
+    "bank": 1
+   },
+   {
+    "dive": 7,
+    "bank": 2
+   },
+   {
+    "dive": 7,
+    "bank": 2
+   },
+   {
+    "dive": 8,
+    "bank": 1
+   },
+   {
+    "dive": 6,
+    "bank": 3
+   }
+  ],
+  "outcomes": [
+   "win",
+   "loss",
+   "loss",
+   "loss",
+   "loss",
+   "loss"
+  ],
+  "reason": "Hết 9 vòng · Nhiều ngọc nhất trong kho",
+  "versions": {
+   "chrome": "159.0.8154.110",
+   "webkit": "17.4",
+   "firefox": "119.0",
+   "msedge": "159.0.4402.55"
+  },
+  "widths": [
+   1366,
+   390,
+   820,
+   412,
+   320,
+   1280
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 324,
+  "seconds": 110.89,
+  "issues": [],
+  "renewals": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "endurance": false
+ },
+ "players-chess-2": {
+  "game": "chess",
+  "size": 2,
+  "match": 412,
+  "commands": 33,
+  "actions": [
+   {
+    "move": 17
+   },
+   {
+    "move": 16
+   }
+  ],
+  "outcomes": [
+   "win",
+   "loss"
+  ],
+  "reason": "Chiếu hết",
+  "versions": {
+   "chrome": "159.0.8154.110",
+   "webkit": "17.4"
+  },
+  "widths": [
+   1366,
+   390
+  ],
+  "privacyChecks": 0,
+  "syncChecks": 66,
+  "seconds": 43.5,
+  "issues": [],
+  "renewals": [
+   [],
+   []
+  ],
+  "endurance": false
+ }
+}

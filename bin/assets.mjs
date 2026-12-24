@@ -27,3 +27,6 @@ for(const name of names) {
 }
 writeFileSync(dir+'icons.svg','<svg xmlns="http://www.w3.org/2000/svg">'+symbols.join('')+'</svg>');
 console.log('Đã xuất Bootstrap, phông chữ, Socket.IO và '+symbols.length+' biểu tượng.');
+
+// Đóng gói riêng phần 3D để tải theo nhu cầu.
+await import('./studio.mjs');

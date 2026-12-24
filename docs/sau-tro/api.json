@@ -1,0 +1,238 @@
+{
+  "started": "2026-12-18T19:28:33.556Z",
+  "target": "http://127.0.0.1:8795",
+  "mail": "preview",
+  "checks": [
+    {
+      "file": "chess.php",
+      "ok": true,
+      "ms": 3060,
+      "results": [
+        "Đạt • Hết giờ khi bên còn giờ chỉ có tượng đối đầu xe",
+        "Đạt • Hết giờ khi bên còn giờ chỉ có tượng đối đầu hậu",
+        "Đạt • Đối phương còn tốt có thể chặn đường thoát của vua",
+        "Đạt • Hai tượng khác màu ô đủ lực chiếu hết",
+        "Đạt • Cây nước đi vị trí đầu tới độ sâu 4",
+        "Đạt • Thế Kiwipete có 97.862 nhánh ở độ sâu 3",
+        "Đạt • Cây tàn cuộc xe tốt",
+        "Đạt • Chiếu hết",
+        "Đạt • Lặp thế ba lần",
+        "Đạt • Nhập thành hai phía",
+        "Đạt • Không nhập thành qua ô bị chiếu",
+        "Đạt • Không được bắt qua đường làm lộ vua",
+        "Đạt • Bắt tốt qua đường",
+        "Đạt • Phong cấp q",
+        "Đạt • Phong cấp r",
+        "Đạt • Phong cấp b",
+        "Đạt • Phong cấp n",
+        "Đạt • Hết nước không bị chiếu",
+        "Đạt • 50 nước",
+        "Đạt • Thiếu lực",
+        "Đạt • Chấp nhận hòa"
+      ]
+    },
+    {
+      "file": "games.php",
+      "ok": true,
+      "ms": 1979,
+      "results": [
+        "Đạt • Bộ bài 105 lá, 6 người",
+        "Đạt • Bão +4 bị chặn khi có lá cùng màu",
+        "Đạt • Đổi màu cần chọn chất",
+        "Đạt • Đổi màu",
+        "Đạt • Đảo chiều hai người và phạt quên báo",
+        "Đạt • Báo lá cuối và phạt rút bốn",
+        "Đạt • Chấm điểm theo lá còn lại",
+        "Đạt • Giữ lá trên cùng khi xào lại",
+        "Đạt • Khán giả không nhìn thấy lá riêng",
+        "Đạt • Không xuất ngựa với 5",
+        "Đạt • Đổ sáu xuất quân và thêm lượt",
+        "Đạt • Đá đối thủ",
+        "Đạt • Vạch an toàn",
+        "Đạt • Không vượt đích",
+        "Đạt • Đúng đích đủ bốn ngựa",
+        "Đạt • Rút khỏi bàn ba người trả quân và điểm, không giữ lượt",
+        "Đạt • Bốn mươi ô và ngăn mua trước khi đến",
+        "Đạt • Máy chủ định giá đất",
+        "Đạt • Giới hạn xây ba tầng",
+        "Đạt • Bán lại với giá 70%",
+        "Đạt • Chuyển tiền thuê theo tầng",
+        "Đạt • Yêu cầu bán tài sản trả nợ",
+        "Đạt • Tất toán khoản nợ",
+        "Đạt • Tạm giữ",
+        "Đạt • Phá sản",
+        "Đạt • Số trùng cả chất và giá trị cho thêm lượt",
+        "Đạt • Mưa +2 bỏ qua ghế đã rời rồi phạt đúng người kế",
+        "Đạt • Xoay đổi chiều khi còn ba người",
+        "Đạt • Hết bài để rút đủ một vòng, bỏ qua ghế đã rời",
+        "Đạt • Không đè quân mình, được rẽ vào đường về riêng",
+        "Đạt • Vào đường về không đá quân ở đường chung",
+        "Đạt • Đá quân qua mốc cuối đường chung và sang vòng mới",
+        "Đạt • Phá sản trả đúng tiền mặt và giá thanh lý, bỏ quyền sở hữu",
+        "Đạt • Hết vòng, hai người còn chơi đồng tài sản cùng hòa",
+        "Đạt • Vượt Bến Gió nhận 180 xu trước khi xử lý ô đến",
+        "Đạt • Trả phí ra trạm đúng một lần, vẫn cần tung",
+        "Đạt • 60 ván BanHoi\\Games\\Colors · 2336 lệnh đến khi kết thúc",
+        "Đạt • 60 ván BanHoi\\Games\\Ludo · 33735 lệnh đến khi kết thúc",
+        "Đạt • 60 ván BanHoi\\Games\\Town · 9930 lệnh đến khi kết thúc"
+      ]
+    },
+    {
+      "file": "islands.php",
+      "ok": true,
+      "ms": 1297,
+      "results": [
+        "Đạt • Cầu Mây từ chối nước sai, bay qua cờ, hoàn gió, nối hai trục, hết đường và hòa.",
+        "Đạt • Cầu Mây 30 ván, 1020 nước, 30 bản đồ, 13 lượt bỏ, 237 lần thêm lượt đổi gió. Thắng 1, thắng 2, hòa [12,13,5].",
+        "Đạt • Đảo Ngọc 300 phép thử xúc xắc, bộ ba, kho, hết giờ, rút ngoài lượt và hòa.",
+        "Đạt • Đảo Ngọc 150 ván, 5400 lượt với 2–6 ghế, 304 bộ ba, 1536 lần gặp xoáy."
+      ]
+    },
+    {
+      "file": "tactics.php",
+      "ok": true,
+      "ms": 192,
+      "results": [
+        "Đạt • Cờ vua PHP chiếu hết trong một nước",
+        "Đạt • Ẩn lệnh UCI, dựng thế cờ từ PHP",
+        "Đạt • Sắc màu giữ chuỗi và báo lá cuối · nước 1",
+        "Đạt • Sắc màu giữ chuỗi và báo lá cuối · nước 2",
+        "Đạt • Sắc màu giữ chuỗi và báo lá cuối · nước 3",
+        "Đạt • Sắc màu kết thúc trước khi đối thủ được đi",
+        "Đạt • Sắc màu giữ nguyên quyết định khi đổi toàn bộ bài kín và đảo chồng rút",
+        "Đạt • Không đánh Bão khi còn bài cùng màu",
+        "Đạt • Cá ngựa ưu tiên đá ngựa đối phương sắp về",
+        "Đạt • Cá ngựa chốt đích khi đủ bốn quân",
+        "Đạt • Cá ngựa gửi lệnh tung, chỉ PHP quyết định mặt xúc xắc",
+        "Đạt • Phố hội đầu tư ở lô có triển vọng thu tiền thuê",
+        "Đạt • Phố hội không mua đất khi đối thủ không còn cơ hội ghé",
+        "Đạt • Phố hội bán đúng đất của mình để thanh toán nợ",
+        "Đạt • Thanh toán xong tiếp tục đúng giai đoạn",
+        "Đạt • Cầu Mây giành đèn vàng chung ở hai nước cuối",
+        "Đạt • Cầu Mây tính thắng sau nước đáp trả cuối",
+        "Đạt • Đảo Ngọc giữ chắc chiến thắng thay vì lặn thêm",
+        "Đạt • Đảo Ngọc chọn Vực Sâu khi chỉ 7 điểm mới thắng",
+        "Đạt • Đảo Ngọc tính đủ thưởng bộ ba, chọn đường thắng an toàn"
+      ]
+    },
+    {
+      "file": "auth.mjs",
+      "ok": true,
+      "ms": 5420,
+      "results": [
+        "Đạt • khách, nâng cấp, kiểm tra đầu vào, CSRF, phiên, email một lần, hồ sơ, tùy chọn, thu hồi mật khẩu, xóa tài khoản và giới hạn đăng nhập."
+      ]
+    },
+    {
+      "file": "rooms.mjs",
+      "ok": true,
+      "ms": 4882,
+      "results": [
+        "Đạt • 6/6 tranh ghế cuối, mã 6 số, vé một lần, khán giả, phân quyền, đổi luật, chuyển chủ và ghép nhanh đồng thời.",
+        "Đạt • chọn ghế máy, từ chối ghế bận hoặc ngoài sức chứa và chặn mời khi đã đủ người, không nhận khán giả.",
+        "Đạt • vé xem chỉ dùng một lần để xem, kể cả khi có ghế trống. Người được mời chơi có thể chọn xem.",
+        "Đạt • tìm tiếng Việt, mã sáu số, quản trị, ký tự đặc biệt, lọc ghế trống, phân biệt 0 với ô trống, vào trùng và chặn vào bàn đang chơi.",
+        "Đạt • 11 bàn trên hai trang, kiểm tra đủ 1–5 chỗ trống, bàn 6 ghế cập nhật khi vào và rời.",
+        "Đạt • 120 lần đọc trang chủ qua 12 chu kỳ vào và rời ghế cuối. Khớp 60 lần bàn đầy và 60 lần bàn mở."
+      ]
+    },
+    {
+      "file": "play.mjs",
+      "ok": true,
+      "ms": 53981,
+      "results": [
+        "Đạt • xác thực lượt, lệnh trùng và cũ, WebSocket, chiếu hết, lưu ván và phát lại.",
+        "Đạt • che bài từng ghế, khán giả và phát lại.",
+        "Đạt • máy chủ bỏ qua giá trị xúc xắc và ví tiền từ máy khách.",
+        "Đạt • ghép hạng, biến động Elo và bảng tuần, tháng, mọi thời đại.",
+        "Đạt • bot đi và WebSocket báo phiên bản kế.",
+        "Đạt • rút tự động sau 15192 ms.",
+        "Đạt • Phố hội giữ hạn khi tung, chênh 0 ms",
+        "Đạt • Mua đất không cộng thêm giờ",
+        "Đạt • Xây tầng không cộng thêm giờ",
+        "Đạt • Bán tầng không cộng thêm giờ",
+        "Đạt • Người kế có đồng hồ mới",
+        "Đạt • Cá ngựa giữ hạn khi chọn quân, chênh 0 ms",
+        "Đạt • Thêm lượt sau khi đổ sáu có đồng hồ mới",
+        "Đạt • Hết giờ chọn ngựa, máy xuất quân rồi trả lượt thưởng",
+        "Đạt • Xin và từ chối hòa không dừng đồng hồ",
+        "Đạt • Phố hội tự tung và khép lượt hết giờ, không chờ thêm lượt thứ hai"
+      ]
+    },
+    {
+      "file": "islands.mjs",
+      "ok": true,
+      "ms": 3800,
+      "results": [
+        "Đạt • lọc 2–6 người, tìm theo tên, lưu cả sáu trò yêu thích.",
+        "Đạt • cau-may phòng riêng, vé chơi và xem, chặn sai lượt, lệnh trùng, điểm do máy chủ tính, rút ghế, xem lại.",
+        "Đạt • cau-may quản trị, đấu hạng tới kết thúc, Elo hai bên, lịch sử theo trò và đánh giá.",
+        "Đạt • dao-ngoc phòng riêng, vé chơi và xem, chặn sai lượt, lệnh trùng, điểm do máy chủ tính, rút ghế, xem lại.",
+        "Đạt • dao-ngoc quản trị, đấu hạng tới kết thúc, Elo hai bên, lịch sử theo trò và đánh giá."
+      ]
+    },
+    {
+      "file": "bots.mjs",
+      "ok": true,
+      "ms": 13901,
+      "results": [
+        "Đạt • máy chủ từ chối chọn mức sai trò, tự bịa mức và gắn máy khi ghép người.",
+        "Đạt • Cờ vua expert stockfish phản hồi trong 1480 ms, PHP giữ lượt và đồng hồ.",
+        "Đạt • Cờ vua club stockfish phản hồi trong 1399 ms, PHP giữ lượt và đồng hồ.",
+        "Đạt • Cờ vua strong stockfish phản hồi trong 1383 ms, PHP giữ lượt và đồng hồ.",
+        "Đạt • Cờ vua practice basic phản hồi trong 1237 ms, PHP giữ lượt và đồng hồ.",
+        "Đạt • chủ phòng đổi mức Tập chơi sang Cao thủ khi chơi lại, hai lượt máy do PHP xác nhận.",
+        "Đạt • cả 6 trò giữ nguyên Elo và số ván hạng, máy không đi sau khi ván kết thúc."
+      ]
+    },
+    {
+      "file": "renewal.mjs",
+      "ok": true,
+      "ms": 1966,
+      "results": [
+        "Đạt • đổi kết nối khi gói cũ còn trên đường, nhận đủ 6 nước và 1 kết quả từ máy chủ."
+      ]
+    },
+    {
+      "file": "presence.mjs",
+      "ok": true,
+      "ms": 74532,
+      "results": [
+        "Đạt • ngắt kết nối, máy đi thay sau 31940 ms, trả quyền sau 794 ms, hai bên tiếp tục ván.",
+        "Đạt • rời sau khi bị loại, chuyển chủ, ngồi bàn mới trong khi bàn cũ kết thúc, bảo toàn lịch sử.",
+        "Đạt • hủy hàng chờ, ván hạng không dùng máy, sau 31392 ms xử thua đúng người, cộng trừ Elo và mở huy hiệu."
+      ]
+    },
+    {
+      "file": "mail.mjs",
+      "ok": true,
+      "ms": 11028,
+      "results": [
+        "Đạt • địa chỉ chỉ đổi khi xác nhận, dùng liên kết một lần, chặn bật thư trước xác thực.",
+        "Đạt • thư mời đúng người, thoát ký tự HTML, tắt lời mời, hủy bản tin một lần, đối chiếu số thư HTML và EML.",
+        "Đạt • xoay phiên, từ chối mã đã dùng, thu hồi chuỗi phiên khi mã cũ được phát lại muộn."
+      ]
+    },
+    {
+      "file": "community.mjs",
+      "ok": true,
+      "ms": 2587,
+      "results": [
+        "Đạt • khán giả báo cáo được tin tại bàn, không gửi được gợi ý hoặc báo cáo tin riêng của người khác, không báo cáo lại tin đã ẩn.",
+        "Đạt • bạn bè, chat riêng, lọc từ, báo cáo, ẩn tin, đánh giá, phản hồi, thích, mời đích danh, chặn, hủy ván.",
+        "Đạt • quyền quản trị, khóa và mở, nâng và hạ quyền, bật tắt trò, thông báo, số liệu 14 ngày và nhật ký."
+      ]
+    },
+    {
+      "file": "oauth.php",
+      "ok": true,
+      "ms": 2278,
+      "results": [
+        "Đạt • Google và Facebook mô phỏng, tắt mặc định, phiên, state một lần, PKCE, xác minh ứng dụng, đăng ký, liên kết lại và thu hồi. Không có HTTP ra ngoài."
+      ]
+    }
+  ],
+  "ok": true,
+  "syntax": 63,
+  "ended": "2026-12-18T19:31:43.251Z"
+}

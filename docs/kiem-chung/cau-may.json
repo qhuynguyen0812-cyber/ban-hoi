@@ -1,0 +1,1066 @@
+{
+ "game": "cau-may",
+ "engine": "PHP",
+ "seed": 51219,
+ "games": 140,
+ "win": 120,
+ "draw": 13,
+ "loss": 7,
+ "scorePct": 90.36,
+ "moves": 4760,
+ "expertMoves": 2584,
+ "p95ms": 141.561,
+ "maxMs": 292.023,
+ "pairs": [
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ],
+   "second": [
+    "loss",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "loss",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ],
+   "second": [
+    "loss",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "loss",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "loss",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "loss",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "loss",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 1
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 3
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "draw",
+    34,
+    "Hòa điểm khi hết đường"
+   ]
+  },
+  {
+   "setup": {
+    "wind": 2
+   },
+   "first": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ],
+   "second": [
+    "win",
+    34,
+    "Hết đường, bên nhiều điểm hơn thắng"
+   ]
+  }
+ ]
+}

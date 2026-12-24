@@ -1,0 +1,165 @@
+/* Cầu Mây và Đảo Ngọc dùng chung khung phòng, đồng hồ và thanh người chơi. */
+:is(.cau-may,.dao-ngoc) .board-player>b{flex:none}
+:is(.cau-may,.dao-ngoc) .player-strip{grid-template-columns:repeat(auto-fit,minmax(min(115px,44%),1fr))}
+:is(.cau-may,.dao-ngoc) .board-player .grow small{font-size:12px;color:var(--ink)}
+.sky-stats{display:flex;align-items:center;gap:3px}
+.island-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:var(--muted)}
+.island-head b{font:800 22px/1.15 var(--heading);letter-spacing:-.02em;color:var(--ink)}
+.island-log{color:var(--ink);font-size:13px;line-height:1.55;border-radius:13px;background:var(--soft);padding:12px 14px}
+.sky-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(12px,3cqi,24px);align-items:center}
+.sky-guide{display:grid;gap:16px;min-width:0}
+.sky-guide p{font-size:14px;margin:0;color:var(--muted)}
+.sky-guide .island-head{flex-wrap:wrap}
+.sky-guide .island-head span{font-weight:600}
+.gust-counter{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:var(--pale);color:var(--green);font-size:13px;font-weight:700}
+.gust-counter small{display:block;font-weight:500;color:var(--ink);font-size:11px}
+.gust-counter i{display:flex;gap:3px;margin-left:auto}
+.gust-counter i b{width:7px;height:15px;border-radius:6px;border:1px solid currentColor}
+.gust-counter .marked{background:currentColor}
+.gust-ready{background:#ffdf86;color:#633c0c}
+.gust-ready small{color:#633c0c}
+.sky-legend{display:grid;gap:10px;font-size:13px}
+.sky-legend span,.sky-legend i{display:flex;gap:7px;align-items:center}
+.sky-legend span b{margin-left:auto}
+.sky-legend i{justify-content:center;flex-shrink:0;width:30px;height:30px;border-radius:9px;color:#1b5667;background:#d8eff4}
+.sky-legend i:has(.lamp){background:#ffedaf}
+.sky-legend i .lamp,.sky-legend i .ico{width:19px;height:21px}
+.sky-legend i.far-key{border:2px dashed #674495;color:#593287;background:#f0ddff}
+.sky-map{width:100%;max-width:min(475px,max(360px,55dvh));margin:auto;container-type:inline-size;position:relative;isolation:isolate;
+ border-radius:22px;background:radial-gradient(ellipse at 80% 0%,#fae9be 0 5%,transparent 25%),linear-gradient(140deg,#77bedf,#a9d5ef 43%,#c8bcef 87%);box-shadow:inset 0 0 0 2px #1028451c}
+.sky-map:before,.sky-map:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:.57;
+ background:radial-gradient(ellipse at 4% 28%,#fffcf4 0 8%,transparent 8.3%),radial-gradient(ellipse at 17% 32%,#fffcf4 0 8%,transparent 8.3%),radial-gradient(ellipse at 80% 97%,#fffcf4 0 11%,transparent 11.2%)}
+.sky-map:after{transform:rotate(180deg);opacity:.35}
+.sky-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:1;gap:2.9%;padding:6.2% 4.6% 5.2% 6.3%;color:#153d5b}
+.sky-tile{--side:#7697b3;--top:#ecf7ff;--ink-tile:#588299;position:relative;isolation:auto;display:block;padding:0;min-width:0;min-height:0;touch-action:manipulation;outline-offset:3px;border-radius:29%}
+.sky-tile:disabled,.reef:disabled{opacity:1;cursor:default}
+.island-top{width:100%;height:100%;border-radius:inherit;position:relative;display:grid;place-items:center;color:var(--ink-tile);
+ background:var(--top);border:1px solid #133d5324;box-shadow:0 1.05cqi var(--side),0 1.4cqi .6cqi #2548583d;transition:transform .15s,box-shadow .15s}
+.island-top>.ico,.island-top>.lamp{height:53%;width:53%}
+.sky-tile.gold{--top:#ffea97;--side:#cf8735}
+.sky-tile.wind{--top:#a8f2dc;--side:#409e9b;--ink-tile:#157065}
+.sky-tile.reachable{--edge:#155a42;--ink-tile:#155a42}
+.sky-tile.reachable .island-top{border:clamp(2px,.68cqi,3px) solid var(--edge)}
+.sky-tile.far{--edge:#6e338f;--ink-tile:#682e8d}
+.sky-tile.far .island-top{border-style:dashed}
+.sky-tile.reachable.free.cloud{--top:#fffef8}
+.sky-tile.reachable .island-top>.ico,.sky-tile.reachable .lamp{height:40%;width:46%;transform:translateY(-44%)}
+.sky-points{font:800 4.8cqi/1 var(--heading);position:absolute;bottom:1%;letter-spacing:-.04em}
+.wind-cost{position:absolute;top:-.97cqi;right:-.94cqi;background:var(--edge);color:#fff;line-height:1;border-radius:50%;width:4.6cqi;height:4.6cqi;display:grid;place-items:center}
+.wind-cost .ico{width:75%;height:75%}
+.sky-tile:enabled{cursor:pointer}
+.sky-tile:enabled:is(:hover,:focus-visible) .island-top{transform:translateY(-.8cqi);box-shadow:0 1.6cqi var(--side),0 0 0 .65cqi #fff}
+.sky-tile:focus-visible{outline-color:#182f5e}
+.sky-tile:enabled:active .island-top{transform:translateY(.4cqi)}
+.sky-tile.team-0{--top:#f86f50;--side:#aa3832;--pole:#732326}
+.sky-tile.team-1{--top:#408be1;--side:#1a4c96;--pole:#10346e}
+.sky-tile.claimed .island-top{border:2px solid var(--side);box-shadow:inset 0 .9cqi #ffffff35,0 1cqi var(--side),0 1.4cqi .5cqi #1f464250}
+.sky-flag{display:grid;place-items:center;position:absolute;inset:0}
+.sky-flag>.ico{width:75%;height:75%;fill:#fff8e8;color:var(--pole);stroke-width:1.7}
+.sky-flag b{position:absolute;top:29%;left:43%;font:800 3.25cqi/1 var(--heading);color:var(--pole)}
+.sky-tile.route-origin .island-top{outline:.78cqi solid #173e59;outline-offset:.45cqi}
+.sky-tile.just-placed:not(.route-origin) .island-top{outline:.7cqi solid white;outline-offset:.25cqi}
+.sky-tile .joined{position:absolute;z-index:-1;pointer-events:none;background:var(--side);border-block:solid .58cqi var(--pole);box-shadow:inset 0 .6cqi #ffffff44}
+.joined.west{height:21%;width:58%;top:41%;left:-40%}
+.joined.north{height:58%;width:21%;top:-40%;left:41%;border-block:none;border-inline:solid .58cqi var(--pole)}
+.sky-tile .sky-x,.sky-tile .sky-y{position:absolute;width:4cqi;height:4cqi;text-align:center;font-size:clamp(9px,2.98cqi,13px);line-height:4cqi;font-weight:700}
+.sky-x{top:-4.85cqi;left:calc(50% - 2cqi)}
+.sky-y{left:-5cqi;top:calc(50% - 2cqi)}
+@container (max-width:680px){
+ .sky-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .sky-guide{gap:7px}
+ .sky-guide p{font-size:13px}
+ .sky-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;font-size:12px}
+ .sky-legend i{width:25px;height:25px}
+ .sky-legend i .lamp,.sky-legend i .ico{width:16px;height:18px}
+ .sky-guide .island-log{padding:7px 10px}
+}
+@container (max-width:435px){
+ .sky-map{border-radius:16px}
+ .sky-guide .island-head b{font-size:19px}
+ .sky-legend{font-size:11px;gap:6px}
+ .sky-legend span{display:grid;grid-template-columns:auto 1fr;gap:0 5px;line-height:1.25}
+ .sky-legend i{grid-row:1/3}
+ .sky-legend span b{margin:0}
+ .sky-tile .sky-x,.sky-tile .sky-y{font-size:9px}
+ .island-log{font-size:12px}
+}
+.pearl-layout{display:grid;gap:12px}
+.pearl-layout .island-head b{white-space:nowrap}
+.pearl-layout .island-head span{text-align:right}
+.sea-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;border-radius:20px;position:relative;isolation:isolate;
+ background:#218ca8 url(archipelago.svg) center/cover no-repeat;box-shadow:inset 0 0 0 2px #012e4c26;align-items:center;padding:clamp(30px,7cqi,56px) 8%}
+.reef{--gem-bg:#b2edd8;--gem-text:#13534c;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border-radius:27px;color:#113949;
+ background:#fffbee;border:3px solid #1c495b;box-shadow:0 6px 0 #123e55,0 12px 0 5px #08243923;padding:0 6px 12px;gap:5px;position:relative;transition:transform .2s;touch-action:manipulation}
+.reef-1{--gem-bg:#ffd3be;--gem-text:#873645}
+.reef-2{--gem-bg:#c4e2ff;--gem-text:#1f4881}
+.reef:is(:enabled:hover,:focus-visible){transform:translateY(-5px)}
+.reef:focus-visible{outline:4px solid #fff681;outline-offset:3px}
+.reef:enabled:active{transform:translateY(2px)}
+.reef-gem{position:relative;display:grid;place-items:center;background:var(--gem-bg);width:clamp(44px,9.2cqi,70px);aspect-ratio:1;border:3px solid #1c495b;border-radius:50%;margin-top:clamp(-27px,-3.2cqi,-16px);box-shadow:0 3px 0 #1439522e}
+.reef-gem svg{width:83%;height:auto}
+.reef-title,.reef-reward{font:800 clamp(18px,3.2cqi,26px)/1.1 var(--heading);letter-spacing:-.02em}
+.reef-reward{font-size:clamp(16px,2.65cqi,21px);color:var(--gem-text)}
+.reef .risk{font-size:clamp(12px,1.9cqi,14px);font-weight:600;color:#2f5866}
+.risk-meter{width:76%;height:7px;display:block;border-radius:10px;overflow:hidden;background:#d8e0da}
+.risk-meter i{height:100%;display:block;background:#237f73}
+.risk.high{color:#ab332d}
+.risk.high+.risk-meter i{background:#ce4937}
+.dive-cta{display:block;width:85%;font-size:14px;font-weight:700;line-height:1.3;border-radius:10px;padding:7px 3px;color:var(--gem-text);background:var(--gem-bg);margin-top:6px}
+.reef:enabled .dive-cta{background:#0c644e;color:white;box-shadow:0 2px #084435}
+.reef.last-reef{border-color:#ffdd72}
+.shipyard,.gem-tray,.tiny-gems,.sea-log,.sea-roll{display:flex;align-items:center}
+.shipyard{gap:12px;border-radius:16px;border:1px solid var(--line);padding:10px 14px;font-size:14px}
+.gem-tray{gap:5px}
+.gem-slot{width:38px;position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--soft);border:1px dashed var(--muted)}
+.gem-slot .pearl{width:85%;height:85%;opacity:.33}
+.gem-slot.collected{background:#fff2bf;border-color:#e3b242;border-style:solid}
+.gem-slot.collected .pearl{opacity:1}
+.gem-slot b{position:absolute;font-size:10px;bottom:-2px;right:-3px;width:15px;line-height:15px;text-align:center;color:white;background:#17463e;border-radius:6px}
+.tiny-gems{gap:3px;margin-top:3px}
+.tiny-gems .gem-slot{width:15px;border:0;background:none}
+.tiny-gems svg.pearl{width:100%;height:100%}
+.tiny-gems .gem-slot b{display:none}
+.shipyard .dock{font-size:14px;min-width:144px;opacity:1}
+.shipyard .dock:disabled{box-shadow:none;background:var(--soft);color:var(--muted)}
+.sea-log{gap:6px 10px;justify-content:space-between;flex-wrap:wrap}
+.sea-log.swirl{color:var(--red)}
+.sea-roll{gap:6px;font-size:12px;font-weight:600}
+@container (min-width:610px){
+ .dao-ngoc .board-player{padding:7px 5px;gap:6px}
+ .dao-ngoc .board-player>b{height:22px;width:22px;font-size:12px}
+ .dao-ngoc .board-player .grow small{font-size:11px}
+ .dao-ngoc .player-strip{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+}
+@container (max-width:610px){
+ .pearl-layout .island-head b{font-size:19px}
+ .pearl-layout .island-head span{font-size:12px}
+ .pearl-layout{gap:9px}
+ .sea-map{padding:38px 4% 28px;gap:3%;border-radius:15px}
+ .reef{border-width:2px;border-radius:18px;padding:0 3px 9px;gap:4px}
+ .reef-gem{border-width:2px}
+ .dive-cta{font-size:12px;width:94%;padding:6px 1px}
+ .shipyard{gap:6px;padding:8px;font-size:13px}
+ .shipyard .dock{min-width:0;padding:8px;font-size:13px}
+ .gem-slot{width:30px}
+ .sea-log{padding:8px 10px}
+}
+@container (max-width:440px){
+ .sea-map{padding:37px 2.6% 24px;gap:2.4%}
+ .reef{border-radius:14px;padding:0 1px 8px}
+ .reef-title{font-size:clamp(14px,4.65cqi,18px)}
+ .reef-reward{font-size:clamp(13px,4cqi,16px)}
+ .reef .risk{font-size:clamp(10px,3.5cqi,12px)}
+ .risk-meter{height:5px}
+ .dive-cta{font-size:clamp(10px,3.35cqi,12px);padding:7px 0}
+ .shipyard{display:grid;grid-template-columns:1fr auto}
+ .shipyard .dock{grid-column:1/-1;min-height:39px}
+ .shipyard .grow small{font-size:11px}
+ .tiny-gems{margin-top:0}
+ :is(.cau-may,.dao-ngoc) .board-player .grow small{font-size:11px}
+ .dao-ngoc .board-player{padding:4px 6px;gap:5px}
+ .dao-ngoc .board-player>b{width:20px;height:20px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .reef:is(:hover,:focus-visible),.sky-tile:enabled:is(:hover,:focus-visible) .island-top{transform:none}
+}

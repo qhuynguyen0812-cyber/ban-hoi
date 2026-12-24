@@ -21,7 +21,7 @@ function pulse(?array $u): array {
     $room=row('SELECT r.id,r.code,r.state,r.version,r.mode,g.slug FROM room_seats s JOIN rooms r ON r.id=s.room_id JOIN games g ON r.game_id=g.id WHERE s.user_id=?',[$id]);
     $queued=row("SELECT g.slug,q.capacity,q.elo,UNIX_TIMESTAMP(q.expires_at)*1000 AS untilMs FROM queue_entries q JOIN games g ON q.game_id=g.id WHERE user_id=? AND q.expires_at>NOW(3)",[$id]);
     $unread=val('SELECT COUNT(*) FROM notifications WHERE user_id=? AND read_at IS NULL',[$id]);
-    return compact('room','queued','unread')+['uid'=>$id];
+    return compact('room','queued','unread')+['uid'=>$id,'renewSoon'=>Auth::renewSoon()];
 }
 function getApi(string $op,array $a): mixed {
     $required=!in_array($op,['boot','home','games','game','rooms','ranking','search','profile','comments','ticket','summary'],true);
@@ -32,15 +32,19 @@ function getApi(string $op,array $a): mixed {
         $providers=(new Social(config('oauth')))->available();
         $linked=$u && $u['role']!=='guest'?array_column(rows('SELECT provider FROM identities WHERE user_id=?',[$u['id']]),'provider'):[];
         $enrollment=Social::enrollment($u);
+        // Trang chủ lấy một ảnh chụp nhất quán, tránh tải danh mục hai lần qua Internet.
+        $home=($a['home']??'')==='1'?Catalog::home():null;
+        $games=$home['games']??Catalog::games();
+        if($home!==null)unset($home['games']);
         return ['csrf'=>Auth::csrf(),'user'=>$u,'canRefresh'=>!$u && Auth::readCookie('refresh')!=='','socket'=>Auth::ticket($u),
-            'providers'=>$providers,'linked'=>$linked,'enrollment'=>$enrollment,'community'=>config('community'),'contact'=>config('contact'),'games'=>Catalog::games(),'avatars'=>Auth::AVATARS]+pulse($u);
+            'stockfish'=>Stockfish::installed(),'providers'=>$providers,'linked'=>$linked,'enrollment'=>$enrollment,'community'=>config('community'),'contact'=>config('contact'),'games'=>$games,'avatars'=>Auth::AVATARS]+pulse($u)+($home===null?[]:['home'=>$home]);
     }
     return match($op){
         'ticket'=>Auth::ticket($u), 'pulse'=>pulse($u),
         'home'=>Catalog::home(), 'games'=>Catalog::games($a), 'game'=>Catalog::game($a),
         'rooms'=>Catalog::rooms($a),'ranking'=>Catalog::leaders($a),'search'=>Catalog::search($a),
         'profile'=>Catalog::profile($a,$u),'history'=>Catalog::history($a,$u),
-        'room'=>Rooms::read($a,$u),'replay'=>Play::replay($a,$u),'summary'=>Play::summary($a),
+        'room'=>Rooms::read($a,$u),'receipt'=>Play::receipt($a,$u),'replay'=>Play::replay($a,$u),'summary'=>Play::summary($a),
         'comments','friends','messages','notifications'=>Community::get($op,$a,$u),
         'admin'=>Admin::read($a,$u),
         default=>throw new Problem('Không có dữ liệu này.',404)

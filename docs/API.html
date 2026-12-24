@@ -3,12 +3,12 @@
 <meta name="referrer" content="no-referrer"><title>API và sự kiện · Bàn Hội</title>
 <link rel="icon" href="../public/assets/logo.svg"><link rel="stylesheet" href="doc.css"></head>
 <body id="dau"><header><div class="frame"><a class="brand" href="../Doc-truoc.html"><img src="../public/assets/logo.svg" alt="">Bàn Hội</a>
-<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="Ra-soat.html">Kiểm thử</a><a href="Doi-chieu.html">Đặc tả</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html" aria-current="page">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
+<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="Kiem-chung.html">Kiểm thử</a><a href="Doi-chieu.html">Đặc tả</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html" aria-current="page">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
 <main class="manual"><article class="sheet"><span class="part">Nhóm 5 · Bàn Hội</span><h1 id="giao-tiep-giua-trinh-duyet-php-va-socketio">Giao tiếp giữa trình duyệt, PHP và Socket.IO</h1>
 <p>Bàn Hội dùng một điểm vào <code>/api.php?op=...</code> trên cùng nguồn với trang web. PHP trả JSON UTF-8. Trình duyệt nhận thông báo ngắn qua WebSocket rồi yêu cầu PHP đọc lại đúng phần dữ liệu của mình. Máy của người chơi không tự tính điểm, tự chia bài hay quyết định kết quả xúc xắc.</p>
 <h2 id="mot-luot-tu-luc-mo-trang">Một lượt từ lúc mở trang</h2>
 <ol>
-<li>Gọi <code>GET /api.php?op=boot</code> với cookie hiện có. Kết quả gồm <code>csrf</code>, <code>user</code>, <code>canRefresh</code>, <code>socket</code>, <code>room</code>, <code>queued</code>, <code>unread</code>, <code>games</code>, <code>avatars</code>, <code>providers</code> và trạng thái liên kết. Khi <code>canRefresh</code> đúng, thử <code>POST refresh</code> rồi đọc lại <code>boot</code>.</li>
+<li>Gọi <code>GET /api.php?op=boot</code> với cookie hiện có. Kết quả gồm <code>csrf</code>, <code>user</code>, <code>canRefresh</code>, <code>socket</code>, <code>room</code>, <code>queued</code>, <code>unread</code>, <code>games</code>, <code>avatars</code>, <code>providers</code>, <code>stockfish</code> và trạng thái liên kết. Khi <code>pulse</code> báo <code>renewSoon</code>, trình duyệt hỗ trợ Web Locks thử gia hạn trước lúc hết quyền truy cập 90 giây. Các thẻ dùng chung khóa và đọc lại <code>boot</code> để không đổi mã lần nữa. Hạn cuối phiên không thay đổi. Khi <code>canRefresh</code> đúng, thử <code>POST refresh</code> rồi đọc lại <code>boot</code>.</li>
 <li>Gửi JSON cho <code>POST</code>, đặt <code>Content-Type: application/json</code> và <code>X-CSRF</code> bằng giá trị vừa nhận. Trình duyệt tự gửi cookie HttpOnly và Origin. PHP kiểm tra Origin đúng với <code>url</code> trong cấu hình. Thân yêu cầu tối đa 65.536 byte.</li>
 <li>Đăng nhập hoặc tạo khách, đọc lại <code>boot</code> và mở Socket.IO với vé mới. Khách dùng được <code>quick</code>, <code>join</code>, <code>watch</code>. Thành viên tạo được phòng tùy chỉnh và đấu hạng.</li>
 <li>Đọc <code>GET room&amp;id=...</code>. Khi tới lượt mình, gửi <code>POST play</code> kèm mã ván, phiên bản đã đọc, mã lệnh ngẫu nhiên và hành động. Không gửi trạng thái cả bàn.</li>
@@ -27,7 +27,7 @@
   }
 }
 </code></pre>
-<p>Thành công trả <code>{"data": ..., "now": ...}</code>. Lỗi trả <code>{"error": "...", "now": ...}</code>. Trường <code>now</code> và các hạn <code>deadline</code> là mili giây Unix. Cột ngày giờ trong SQL lưu UTC. Tuần, tháng và biểu đồ quản trị theo giờ Việt Nam. Giao diện dùng sai lệch giữa giờ máy chủ và trung điểm của một lần gọi để hiển thị đồng hồ. Máy chủ luôn kiểm tra hạn thực.</p>
+<p>Thành công trả <code>{"data": ..., "now": ...}</code>. Lỗi trả <code>{"error": "...", "now": ...}</code>. Trường <code>now</code> và các hạn <code>deadline</code> là mili giây Unix. Cột ngày giờ trong SQL lưu UTC. Tuần, tháng và biểu đồ quản trị theo giờ Việt Nam. Giao diện so giờ máy chủ với trung điểm của lượt khứ hồi nhanh nhất trong tối đa 32 mẫu gần đây, giữ mẫu trong 30 giây và đếm tiếp bằng đồng hồ đơn điệu của trình duyệt. Máy chủ luôn kiểm tra hạn thực.</p>
 <div class="tab" tabindex="0"><table>
 <thead>
 <tr>
@@ -79,8 +79,8 @@
 <tbody>
 <tr>
 <td><code>boot</code>, <code>home</code></td>
-<td>Không bắt buộc</td>
-<td>Cấu hình khởi động hoặc dữ liệu trang chủ. Trong <code>home</code>, <code>games[].rooms</code> và <code>stats.waiting</code> đếm tất cả bàn đang chờ của các trò đang bật. <code>rooms</code> và <code>leaders</code> hiển thị tối đa 5 mục mỗi nhóm. Các số liệu được đọc cùng thời điểm.</td>
+<td><code>home=1</code> tùy chọn cho <code>boot</code></td>
+<td><code>GET /api.php?op=boot&amp;home=1</code> trả thêm <code>home</code> gồm <code>stats</code>, <code>rooms</code>, <code>leaders</code>. Danh sách <code>games</code> nằm ở cấp ngoài để tránh gửi hai lần. Cấu hình khởi động hoặc dữ liệu trang chủ. Trong <code>home</code>, <code>games[].rooms</code> và <code>stats.waiting</code> đếm tất cả bàn đang chờ của các trò đang bật. <code>rooms</code> và <code>leaders</code> hiển thị tối đa 5 mục mỗi nhóm. Các số liệu được đọc cùng thời điểm.</td>
 </tr>
 <tr>
 <td><code>ticket</code></td>
@@ -133,6 +133,11 @@
 <td>Kết quả có thể chia sẻ sau ván. Không có bài trên tay.</td>
 </tr>
 <tr>
+<td><code>receipt</code></td>
+<td><code>match</code> và <code>command</code> của lần bấm</td>
+<td>Phiên đăng nhập của chính ghế đã gửi nhận <code>match</code>, <code>version</code> đã lưu và <code>finished</code> hiện tại. Trả <code>null</code> khi chưa thấy lệnh hoặc lệnh thuộc ghế khác. Không gửi lại nước, không lộ bài.</td>
+</tr>
+<tr>
 <td><code>replay</code></td>
 <td><code>id</code> ván, <code>seq</code> từ 0 đến <code>version</code></td>
 <td>Từng trạng thái và nhật ký lân cận, che bài riêng của người khác.</td>
@@ -160,7 +165,7 @@
 </tbody>
 </table></div>
 <h2 id="ghi-du-lieu-bang-post">Ghi dữ liệu bằng POST</h2>
-<p>Các trường kiểu cờ dùng JSON <code>true</code> hoặc <code>false</code>. Trong bảng, <code>game</code> nhận một trong <code>chess, sac, ludo, pho</code>. Các lựa chọn luật mặc định đã có trong <code>boot.games[].default_rules</code>.</p>
+<p>Các trường kiểu cờ dùng JSON <code>true</code> hoặc <code>false</code>. Trong bảng, <code>game</code> nhận một trong <code>chess, sac, ludo, pho, cau-may, dao-ngoc</code>. Các lựa chọn luật mặc định đã có trong <code>boot.games[].default_rules</code>.</p>
 <div class="tab" tabindex="0"><table>
 <thead>
 <tr>
@@ -285,9 +290,50 @@
 <td><code>rounds</code> 8, 12, 18, 25 hoặc 40</td>
 <td><code>roll, bail, buy, end</code> hoặc <code>sell, build</code> với <code>lot</code> từ 0–39. Giao diện hiển thị ô từ 1 đến 40.</td>
 </tr>
+<tr>
+<td>Cầu Mây</td>
+<td><code>wind</code> 1, 2 hoặc 3, mặc định 2</td>
+<td><code>bridge</code> với <code>cell</code> từ 0 (A1) đến 35 (F6), đánh số từ trái sang phải rồi xuống hàng.</td>
+</tr>
+<tr>
+<td>Đảo Ngọc</td>
+<td><code>voyages</code> 6, 9 hoặc 12, mặc định 9</td>
+<td><code>dive</code> với <code>reef</code> là 0, 1 hoặc 2. <code>bank</code> chỉ khi có điểm trên thuyền.</td>
+</tr>
 </tbody>
 </table></div>
+<p>Trong Cầu Mây, <code>state.legal</code> cho biết đường xuất phát, cờ <code>far</code>, điểm và phần thưởng của từng ô. <code>nextGust</code> đếm số cờ mới còn lại tới lượt đổi gió, có giá trị <code>null</code> nếu trong ván không còn mốc. Lượt thưởng nhận đồng hồ mới. Trong Đảo Ngọc, <code>reefs</code> cho biết phần thưởng và nguy cơ hiện tại. <code>cargo</code> là điểm trên thuyền, <code>gems</code> đếm màu, <code>score</code> là điểm đã cất. Máy chủ gieo sau khi xác thực hành động và lưu kết quả vào <code>last</code> để xem lại. Hai trò dùng dữ liệu bàn công khai cho ghế và người xem. Lệnh từ khán giả bị từ chối, chỉ người trong ván có quyền xem lại.</p>
 <p>Tất cả nhận <code>resign</code>. Hành động <code>void</code> chỉ phát sinh từ quản trị. Các thao tác quản trị gồm khóa hoặc mở bằng <code>status</code>, phân quyền <code>role</code>, chỉnh <code>game</code> với <code>enabled, rules</code>, kiểm duyệt <code>comment</code>, ẩn <code>message</code> bị báo cáo, xử lý <code>report</code> với <code>value, reply</code>, <code>close</code> phòng và gửi <code>broadcast, newsletter</code> với <code>title, body</code>. Mỗi lệnh quản trị cần lý do và được ghi nhật ký.</p>
+<h2 id="muc-may">Mức máy</h2>
+<p>Trường <code>botLevel</code> ở cấp ngoài cùng của <code>POST quick</code> khi <code>solo=true</code>, <code>POST create</code> hoặc <code>POST settings</code> áp dụng cho cả bàn. Ví dụ gửi <code>{"game":"chess","capacity":2,"solo":true,"botLevel":"strong"}</code> tới <code>quick</code>. Không thêm trường này khi ghép nhanh với người thật hoặc đấu hạng. Mức không hợp lệ trả 422.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Giá trị</th>
+<th>Phạm vi</th>
+<th>Cách chọn nước</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expert</code></td>
+<td>Mặc định cả sáu trò</td>
+<td>PHP nâng cao hoặc Stockfish 19 cho Cờ vua</td>
+</tr>
+<tr>
+<td><code>practice</code></td>
+<td>Cả sáu trò</td>
+<td>Máy cơ bản</td>
+</tr>
+<tr>
+<td><code>club</code>, <code>strong</code></td>
+<td>Cờ vua khi <code>boot.stockfish=true</code></td>
+<td>Mục tiêu UCI 1.600 và 2.200 Elo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Phòng dùng mặc định giữ nguyên JSON luật để ghép được với bàn cũ. Ván có ghế máy lưu <code>match.state.botLevel</code> từ lúc bắt đầu. Mỗi lượt máy ghi <code>lastBotEngine</code> là <code>basic</code>, <code>php</code> hoặc <code>stockfish</code>. Tình trạng tệp Stockfish lúc khởi động không bảo đảm tiến trình bên ngoài luôn đáp ứng. Khi cần, PHP sẽ chọn nước dự phòng. Kết quả ván với máy để trống <code>elo_before</code> và <code>elo_after</code>.</p>
+<p>Máy lấy ảnh chụp trạng thái trước khi tính, không giữ khóa phòng khi chờ. Lệnh UCI chỉ có vị trí quân và chuỗi nước đi. Khi ghi, PHP khóa phòng rồi khóa đúng phiên bản ván, kiểm tra lại người điều khiển ghế, luật và đồng hồ. Người thật hết giờ và máy thay người mất kết nối dùng quy tắc tự động riêng. Sắc màu chỉ dùng bài của chính ghế và thông tin công khai để ước lượng.</p>
 <h2 id="su-kien-socketio">Sự kiện Socket.IO</h2>
 <p>Trình duyệt tải thư viện từ máy chủ Bàn Hội, mở Socket.IO tại <code>boot.socket.origin</code> qua WebSocket và cung cấp <code>ticket</code> qua hàm <code>auth</code> khi kênh mở. Vé có hạn 15 phút. Trình duyệt chủ động thay ở phút 13. Nếu khách đăng nhập khi kết nối đang mở, trình duyệt dùng vé mới nhất cùng nguồn trước lần xác thực đầu tiên. Sau khi đã gửi vé, đổi tài khoản sẽ tạo kết nối mới. Khi kết nối sẵn sàng, trang đọc lại bàn và tin nhắn để lấy cả thay đổi xảy ra trong lúc chờ. Kênh cá nhân do máy chủ suy từ vé. Không có lệnh chọn kênh hay đi quân do trình duyệt gửi qua Socket.IO.</p>
 <div class="tab" tabindex="0"><table>
@@ -347,9 +393,13 @@
 <p>Với <code>GET room</code>, <code>GET summary</code> và <code>GET replay</code>, khi kết nối bị ngắt và trình duyệt vẫn báo có mạng, giao diện đợi 100 ms và thử đọc lại một lần trong cùng hạn 16 giây. Không thử lại do lỗi mạng khi đã nhận mã lỗi HTTP hay đang gửi lệnh ghi. Lỗi 401 có quy trình làm mới phiên riêng.</p>
 </li>
 <li>
-<p>Khi chuyển trang, trình duyệt kiểm tra lại trang và phiên điều hướng trước khi dựng bàn. Phản hồi <code>replay</code> đến trễ không được thay đổi quân đang chọn ở ván hiện tại.</p>
+<p>Nếu mất phản hồi của <code>POST play</code>, giao diện hỏi <code>GET receipt</code> bằng đúng mã lệnh trước khi báo cho người chơi. Không tự gửi lại lệnh ghi do lỗi kết nối. Nếu chưa thể xác nhận, kiểm tra lượt trước khi thao tác tiếp.</p>
 </li>
+<li>Khi kênh trực tiếp gián đoạn, thẻ đang mở bàn, tin riêng hoặc hàng chờ đọc lại bằng HTTP khoảng mỗi 1,5 giây. Nhãn <strong>Dự phòng</strong> báo bàn vẫn đồng bộ được. Khi mất mạng, mở lại cùng trình duyệt để giữ ghế.</li>
+<li>Khi chuyển trang, trình duyệt kiểm tra lại trang và phiên điều hướng trước khi dựng bàn. Phản hồi <code>replay</code> đến trễ không được thay đổi quân đang chọn ở ván hiện tại.</li>
+<li>Nếu mất kết nối trong ván hạng, xét mốc 30 giây từ lần báo có mặt cuối và xử lý hạn tới trước. Nếu trùng đúng mili giây với hạn lượt, xét lượt trước. Các ghế cùng hết hạn nối lại nhận cùng thứ hạng. Nếu toàn bộ ghế còn chơi hết hạn cùng lúc, xử hòa giữa họ. Ván bị hủy không tính thành tích.</li>
 <li>Khóa hàng trò chơi khi ghép, hàng phòng trước hàng ván khi ghi. Ràng buộc trong MySQL bảo vệ ghế và ván đang mở. Gửi lại cùng mã lệnh của cùng ghế sẽ nhận phiên bản đã ghi. Hai lệnh khác nhau trên cùng phiên bản không thể cùng được áp dụng.</li>
+<li><code>GET invite</code> không phát vé. Dùng <code>POST invite</code>. Vé chưa dùng của người rời ghế hoặc bị mời ra mất hiệu lực, kể cả khi người đó quay lại. Ghép nhanh bỏ qua phòng có ghế người vắng mặt.</li>
 <li>Mỗi nước hợp lệ và thông báo chờ phát cùng nằm trong giao dịch. <code>bin/worker.php</code> chuyển theo lô tới <code>POST /events</code> nội bộ có chữ ký HMAC và giới hạn thời gian. Node chỉ chuyển tín hiệu. Khi tín hiệu trễ, trình duyệt vẫn đọc định kỳ và đồng bộ lại sau khi có mạng.</li>
 <li><code>GET /health.php</code> kiểm tra PHP và danh mục MySQL. <code>GET /health</code> trên cổng Socket.IO trả <code>banhoi-ws</code>. Không công khai <code>/events</code>. Nhật ký hoạt động hay dữ liệu SQL có thể chứa thông tin riêng, không đưa vào gói chia sẻ.</li>
 </ul></article></main>

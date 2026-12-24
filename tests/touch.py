@@ -1,13 +1,16 @@
 """Dùng sự kiện chạm thật của Playwright trên màn hình di động mô phỏng, chỉ với QA và trial."""
 from pathlib import Path
 import json,sys
-from playwright.sync_api import expect,sync_playwright
+from contextlib import suppress
+from playwright.sync_api import expect,sync_playwright,Error
+from browser_log import Journal
 
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'output/playwright'
-BOARDS={'chess':'.chess-board','sac':'.color-table','ludo':'.ludo-board','pho':'.town-board'}
+BOARDS={'chess':'.chess-board','sac':'.color-table','ludo':'.ludo-board','pho':'.town-board',
+        'cau-may':'.sky-grid','dao-ngoc':'.sea-map'}
 
-def run(profile,engine):
+def target(profile,engine):
     if not __debug__ or profile not in ('qa','trial') or engine not in ('chrome','webkit'):
         raise SystemExit('Cần hồ sơ qa hoặc trial, Chrome hoặc WebKit và bật assert.')
     config=json.loads((ROOT/'.local'/profile/'config.json').read_text('utf-8-sig'))
@@ -17,18 +20,18 @@ def run(profile,engine):
     assert config['db']['host']=='127.0.0.1' and config['db']['port']==port+24572
     assert config['mail']['mode']=='preview' and not config.get('friendsOnly')
     ART.mkdir(parents=True,exist_ok=True)
-    checks=[]
-    issues=[]
+    return base
+
+def run(profile,engine):
+    base=target(profile,engine)
     with sync_playwright() as pw:
         br=pw.chromium.launch(channel='chrome') if engine=='chrome' else pw.webkit.launch()
-        version=br.version
+        log=Journal(ART/f'touch-{engine}.json',profile,engine,br.version)
         for slug,board in BOARDS.items():
             page=br.new_page(is_mobile=True,has_touch=True,locale='vi-VN',device_scale_factor=2,
-                viewport={'width':360,'height':800},color_scheme='dark' if slug in ('chess','pho') else 'light')
+                viewport={'width':360,'height':800},color_scheme='dark' if slug in ('chess','pho','dao-ngoc') else 'light')
             page.set_default_timeout(11000)
-            page.on('pageerror',lambda e:issues.append(type(e).__name__))
-            page.on('response',lambda r:issues.append(r.status) if r.status>=500 else None)
-            page.on('request',lambda r:issues.append('external') if r.url.startswith('http') and not r.url.startswith(base) else None)
+            log.watch(page,slug,base)
             # WebKit trên Windows báo maxTouchPoints=0 kể cả khi phát sự kiện chạm.
             # Đếm cặp sự kiện của trình duyệt, kể cả sau khi tải lại trang.
             page.add_init_script("""(() => {
@@ -42,6 +45,7 @@ def run(profile,engine):
             sizes=[]
             match=None
             def tap(selector):
+                log.step='tap '+selector
                 before=page.evaluate('window.testTouch')
                 page.locator(selector).first.tap()
                 after=page.evaluate('window.testTouch')
@@ -50,6 +54,7 @@ def run(profile,engine):
             def action(name):
                 tap(f'[data-action="{name}"]:visible')
             def size(w,h):
+                log.step=f'viewport {w}x{h}'
                 page.set_viewport_size({'width':w,'height':h})
                 page.evaluate('document.fonts.ready')
                 page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))')
@@ -68,6 +73,7 @@ def run(profile,engine):
                 assert res.value.status==200,(engine,slug,selector,res.value.status)
                 return res.value.json()['data']
             try:
+                log.step='open'
                 page.goto(base)
                 tap(f'#home-games button[data-game="{slug}"]')
                 expect(page.locator('[data-form=play-options] input[value=solo]')).to_be_checked()
@@ -89,6 +95,10 @@ def run(profile,engine):
                     action('flip')
                     tap('[data-square=e2]')
                     first=play('[data-square=e4].legal')
+                elif slug=='cau-may':
+                    first=play('.sky-tile.far:enabled')
+                elif slug=='dao-ngoc':
+                    first=play('.reef[data-reef="0"]:enabled')
                 elif slug=='sac':
                     first=play('.deck')
                 elif slug=='ludo':
@@ -104,11 +114,18 @@ def run(profile,engine):
                 size(568,320)
                 size(390,844)
                 assert int(page.locator('.board-label').get_attribute('data-match'))==match
+                log.step='reload'
                 page.reload()
+                log.step='restore'
                 page.wait_for_selector('.connection.ok')
                 expect(page.locator('.board-label')).to_have_attribute('data-match',str(match))
                 expect(page.locator('#messages .own p')).to_contain_text('Chào bàn chơi 🎲')
                 page.wait_for_selector('.turn-label.mine',timeout=52000)
+                if slug=='dao-ngoc':
+                    expect(page.locator('.dock')).to_contain_text('Cất 2 điểm')
+                    assert play('.dock:enabled')['version']==3
+                    page.wait_for_selector('.board-label[data-version="4"]',timeout=12000)
+                    expect(page.locator('.dock')).to_be_disabled()
                 tap('button[data-type=resign]')
                 last=play('#confirm-ok')
                 assert last['match']==match and last['finished'] and last['version']>1
@@ -119,14 +136,21 @@ def run(profile,engine):
                 action('close-room')
                 tap('#confirm-ok')
                 page.wait_for_url('**/#rooms')
-                checks.append(dict(slug=slug,sizes=sizes,taps=len(taps),first=first['version'],last=last['version'],
+                # Hash đã đổi nhưng trên WebKit, nút đóng của phòng cũ có thể còn trong DOM.
+                page.wait_for_selector('form.filters')
+                expect(page.locator('.waiting-panel')).to_have_count(0)
+                log.data['checks'].append(dict(slug=slug,sizes=sizes,taps=len(taps),first=first['version'],last=last['version'],
                                    chat=True,reload=True,closed=True))
-                print('Đạt',engine,slug,len(taps),'lần chạm, giữ ván và tin nhắn sau khi đổi chiều rồi tải lại.',flush=True)
-            except Exception:
-                page.screenshot(path=str(ART/f'touch-error-{engine}-{slug}.png'),animations='disabled')
+                log.save()
+                print('Đã chơi',engine,slug,len(taps),'lần chạm, giữ ván và tin nhắn sau khi đổi chiều rồi tải lại.',flush=True)
+            except Exception as exc:
+                log.issue('test',name=type(exc).__name__)
+                with suppress(Error):
+                    page.screenshot(path=str(ART/f'touch-error-{engine}-{slug}.png'),animations='disabled',timeout=3000)
                 print('Thao tác ngay trước lỗi',engine,slug,taps[-3:],sizes,flush=True)
                 raise
             finally:
+                log.step='cleanup'
                 # Mỗi trang có cookie riêng và chỉ tạo một phòng chơi với máy.
                 if match and page.locator('.board-label').count() and page.locator('.board-label').get_attribute('data-match')==str(match):
                     if page.locator('#modal[open]').count():page.keyboard.press('Escape')
@@ -141,9 +165,8 @@ def run(profile,engine):
                     page.wait_for_url('**/#rooms')
                 page.close()
         br.close()
-        assert not issues,issues
-        output=dict(profile=profile,engine=engine,version=version,checks=checks,issues=issues)
-        (ART/f'touch-{engine}.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n','utf-8')
+        log.finish()
+        print('Đạt',engine,len(log.data['checks']),'trò, không có lỗi trang.',flush=True)
 
 if __name__=='__main__':
     run(sys.argv[1] if len(sys.argv)>1 else 'qa',sys.argv[2] if len(sys.argv)>2 else 'chrome')

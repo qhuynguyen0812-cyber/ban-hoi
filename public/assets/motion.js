@@ -30,6 +30,20 @@ export function transition(prev,next){
    $$('.dice').forEach(el=>el.classList.add('toss'))
    if(next.slug==='pho')walkTown(old,fresh)
  }
+ if(next.slug==='cau-may'&&action==='bridge'){
+   const {from,cell,far}=fresh.last
+   const start=center($('.sky-tile[data-cell="'+from+'"]'))
+   return ()=>travel($('.sky-tile[data-cell="'+cell+'"] .sky-flag'),[start],far)
+ }
+ if(next.slug==='dao-ngoc'&&['bank','dive'].includes(action)){
+   return ()=>{
+     const {hit,banked,reef}=fresh.last
+     const node=hit?$('.sea-map'):banked?$('.shipyard'):$('.reef[data-reef="'+reef+'"] .reef-gem')
+     const frames=hit?['none','translateX(-5px)','translateX(5px)','translateX(-2px)','none']:
+       ['scale(1)','scale('+(banked?'1.018':'1.19')+')','scale(1)']
+     node?.animate(frames.map(transform=>({transform})),{duration:350,easing:'ease-out'})
+   }
+ }
  if(next.slug==='sac'){
    return ()=>{
      if(action==='card'){
@@ -85,6 +99,33 @@ function walkTown(old,fresh){
    travel($('.lot [data-token="'+i+'"]'),path.map(j=>center($('.lot[data-lot="'+j+'"]'))),true)
 }
 
+// Khi rê chuột hoặc dùng bàn phím, đánh dấu đúng cờ xuất phát mà PHP đã chọn.
+function lightOrigin(e){
+ if(e.pointerType && e.pointerType!=='mouse')return
+ const tile=e.target.closest?.('.sky-tile:enabled')
+ if(!tile || tile.contains(e.relatedTarget))return
+ const grid=tile.closest('.sky-grid')
+ const origin=grid.querySelector('[data-cell="'+tile.dataset.from+'"]')
+ grid.querySelector('.route-origin')?.classList.remove('route-origin')
+ if(e.type==='focusin'||e.type==='pointerover')origin?.classList.add('route-origin')
+}
+for(const name of ['pointerover','pointerout','focusin','focusout'])document.addEventListener(name,lightOrigin)
+
+// Giữ Tab như bình thường. Các phím mũi tên bỏ qua đích không thể chọn.
+function islandKey(e){
+ const sky=e.target.matches('.sky-tile:enabled')
+ const cells=sky?$$('.sky-tile'):$$('.reef')
+ const width=sky?6:3
+ const start=cells.indexOf(e.target)
+ const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:width,ArrowUp:-width}[e.key]
+ if(!step)return
+ e.preventDefault()
+ for(let i=start+step;cells[i];i+=step){
+   if(Math.abs(step)===1&&Math.floor(i/width)!==Math.floor(start/width))break
+   if(!cells[i].disabled){cells[i].focus();break}
+ }
+}
+
 function focusSquare(el){
  const active=$('.chess-board .square-cell[tabindex="0"]')
  if(active)active.tabIndex=-1
@@ -94,7 +135,9 @@ document.addEventListener('focusin',e=>{
  if(e.target.matches('.chess-board .square-cell'))focusSquare(e.target)
 })
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||!e.target.matches('.chess-board .square-cell'))return
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.target.matches('.sky-tile:enabled,.reef:enabled'))return islandKey(e)
+ if(!e.target.matches('.chess-board .square-cell'))return
  const squares=$$('.chess-board .square-cell'),i=squares.indexOf(e.target)
  const delta={ArrowLeft:i%8?-1:0,ArrowRight:i%8===7?0:1,ArrowUp:-8,ArrowDown:8,Home:-(i%8),End:7-i%8}[e.key]
  if(delta===undefined)return

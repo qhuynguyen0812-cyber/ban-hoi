@@ -7,7 +7,7 @@ from layout import ROOT, URL, launch, sync_playwright
 RUNS = 2 if '--smoke' in sys.argv else 30
 NETWORK = dict(offline=False, latency=50, downloadThroughput=1_250_000, uploadThroughput=250_000)
 ROUTES = {
-    'home':'#home-games .game-card:nth-child(4)', 'games':'.gamegrid .game-card:nth-child(4)',
+    'home':'#home-games .game-card:nth-child(6)', 'games':'.gamegrid .game-card:nth-child(6)',
     'rooms':'#main section.panel .room-line','ranking':'.ranking','game/chess':'.detail-head',
     'lobby':'.waiting-panel',
 }

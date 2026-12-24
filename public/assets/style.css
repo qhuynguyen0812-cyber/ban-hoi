@@ -103,7 +103,8 @@ img{max-width:100%;object-fit:cover}
 .online-dot{position:static;background:#78f2a1;box-shadow:0 0 0 4px #97f0af21;border:0;width:8px;height:8px;margin:0 6px}
 .section-head{margin-bottom:19px;flex-wrap:wrap}.section-head .actions{gap:10px}.section-head h2 .ico{color:var(--green)}
 .home-section{margin-top:42px}.page-title{margin:12px 0 26px}.page-title p{margin-top:5px}
-.gamegrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.gamegrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.game-art .new-game{position:absolute;top:12px;right:12px;background:#ffda68;color:#49310c;font-size:12px;padding:4px 11px;border-radius:16px;box-shadow:0 2px 0 #53381526}
 .panel,.game-card,.steps article,.list-box{background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
 .panel{padding:24px}.panel>h2,.panel>h3,.home-section>h2,.panel>.hint{margin-bottom:16px}
 .game-card{overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s,transform .25s}
@@ -147,10 +148,54 @@ dialog{border:1px solid var(--line);border-radius:24px;padding:0;width:min(455px
 dialog.wide{width:min(670px,calc(100vw - 28px))}dialog[open]{animation:appear .2s ease both}dialog::backdrop{background:#08261988;backdrop-filter:blur(4px)}
 body.dialog-open{overflow:hidden}.modal-top{padding:19px 23px 10px;position:sticky;top:0;background:var(--surface);z-index:3}
 .modal-top h2{font-size:27px}.modal-body{padding:8px 24px 26px}.modal-body p{font-size:14px}.modal-body>p+.actions{margin-top:18px}
-.pick-games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bot-fields{align-items:end}
+/* Nút gửi nằm ngoài vùng cuộn để không che lên các ô chọn. */
+dialog[open]:has([data-form=play-options]){display:flex;flex-direction:column;overflow:hidden;max-height:min(94dvh,calc(100dvh - 22px));margin:auto}
+dialog:has([data-form=play-options]) .modal-top{flex:none;position:static}
+.modal-body:has([data-form=play-options]){display:flex;flex-direction:column;min-height:0;padding:0 0 21px}
+[data-form=play-options]{gap:13px;min-height:0}
+[data-form=play-options] .play-fields{overflow:auto;overscroll-behavior:contain;scroll-padding-block:14px;padding:8px 24px 6px;gap:inherit;min-height:0}
+.play-fields>*{flex:none}
+[data-form=play-options] [type=submit]{flex:none;margin-inline:24px}
+.modal-body:has([data-form=play-options])>.form-error{margin:10px 24px 0;max-height:20dvh;overflow:auto}
+@media(max-width:639px){
+ [data-form=play-options] .play-fields{padding-inline:14px}
+ [data-form=play-options] [type=submit]{margin-inline:14px}
+ .modal-body:has([data-form=play-options]){padding-bottom:max(15px,env(safe-area-inset-bottom))}
+}
+@media(max-height:390px){
+ dialog:has([data-form=play-options]) .modal-top{padding-block:3px}
+ .modal-body:has([data-form=play-options]){padding-bottom:10px}
+}
+@media(min-width:640px){
+ [data-form=play-options] .pick-games{grid-template-columns:repeat(6,minmax(0,1fr))}
+ [data-form=play-options] .pick-games img{aspect-ratio:1.45}
+ [data-form=play-options] .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+ [data-form=play-options] .choices label{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:7px}
+ [data-form=play-options] .choices input{grid-row:1;grid-column:2}
+ [data-form=play-options] .choices .grow{grid-column:1/-1;align-self:start}
+}
+@media(max-width:639px){
+ [data-form=play-options]{gap:10px}
+ [data-form=play-options] .choices{gap:6px}
+ [data-form=play-options] .choices label{padding:8px 11px;min-height:45px}
+ [data-form=play-options] .choices label:not(.chosen) small{display:none}
+ [data-form=play-options] #bot-note{margin-top:-4px}
+ [data-form=play-options] .grow small{font-size:12px}
+ [data-form=play-options] .bot-fields{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-form=play-options] select{padding-inline:8px 24px;background-position:right 6px center}
+ [data-form=play-options] .actions{gap:3px}
+ [data-form=play-options] .actions button{padding:6px;font-size:13px}
+}
+.bot-fields>div:only-child,.bot-fields:has(#bot-field[hidden]) #capacity{grid-column:1/-1}
+#bot-note{margin-top:-8px;line-height:1.5}
+@media(max-width:420px){.bot-fields{grid-template-columns:minmax(0,1fr)}}
+.pick-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pick-games label{position:relative}
+.pick-games label.chosen:after{content:"✓";position:absolute;right:2px;top:2px;border-radius:50%;width:20px;height:20px;background:var(--button);color:white;text-align:center;font-size:13px;font-weight:700}
 .pick-games label,.choices label{border-radius:12px;border:2px solid var(--line);overflow:hidden;cursor:pointer;transition:border-color .2s}
 .pick-games label.chosen,.choices label.chosen{border-color:var(--green);background:var(--pale)}
-.pick-games img{width:100%;aspect-ratio:1.5;display:block}.pick-games span{display:block;text-align:center;font-size:11px;font-weight:600;padding:6px 0}
+.pick-games img{width:100%;aspect-ratio:2.12;display:block;object-fit:cover}.pick-games span{display:block;text-align:center;font-size:11px;font-weight:600;padding:6px 0}
 .pick-games input{position:absolute;opacity:0;pointer-events:none}.pick-games label:focus-within{outline:3px solid #e8aa28}
 .choices{display:grid;gap:9px}.choices label{display:flex;gap:12px;padding:11px 13px;align-items:center;font-size:14px}.choices input{order:3;accent-color:var(--button);width:18px;height:18px}.choices .ico{color:var(--green)}
 #alerts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:200;pointer-events:none;width:max-content;max-width:90%}
@@ -197,7 +242,7 @@ body.dialog-open{overflow:hidden}.modal-top{padding:19px 23px 10px;position:stic
  .hero .button.large{flex:1;padding-inline:6px;white-space:nowrap;max-width:180px}.stats{grid-row:6;justify-content:center;font-size:11px;margin-top:18px;gap:9px}
  .stats span{gap:4px}.stats .ico{width:16px}.online-dot{margin-inline:4px}.hero:before{mask-image:none}
  .section-head{gap:8px}.section-head .text-link{font-size:12px;padding-inline:2px}.section-head h2{font-size:25px}
- .gamegrid{gap:11px}.game-card{border-radius:17px}.game-art img{aspect-ratio:1.55}.game-art span{top:auto;bottom:6px;left:7px;font-size:10px;padding:4px 6px}.game-art span .ico{height:12px;width:12px}
+ .gamegrid{gap:11px}.game-card{border-radius:17px}.game-art img{aspect-ratio:1.55}.game-art .new-game{font-size:10px;top:6px;right:6px;padding:2px 7px}.game-art span{top:auto;bottom:6px;left:7px;font-size:10px;padding:4px 6px}.game-art span .ico{height:12px;width:12px}
  .game-info{padding:11px;gap:6px}.game-info h3{font-size:21px}.game-info .line:first-child>span{display:none}.game-info p{font-size:12px;margin:0}.meta{flex-wrap:wrap;gap:4px}
  .meta span{font-size:10px}.game-actions{gap:4px;flex-wrap:wrap}.game-actions .button{font-size:12px;min-height:38px;height:38px;padding:6px;border-radius:10px}.game-actions .button .ico{width:15px}.game-actions .button.square{width:33px}
  .panel{padding:16px}.room-line{gap:9px;flex-wrap:wrap}.room-line .badge-soft{display:none}.room-line .grow .room-status{display:block}.room-line .thumb{width:39px;height:39px;border-radius:10px}.room-line .button{min-width:66px;font-size:12px;padding:6px 9px}.room-line .button .ico{display:none}.room-amount{min-width:30px;font-size:12px}.room-amount .ico,.room-amount small{display:none}
@@ -215,4 +260,5 @@ body.dialog-open{overflow:hidden}.modal-top{padding:19px 23px 10px;position:stic
  .headrow .logo{font-size:22px}.headrow .logo img{width:29px;height:29px}.hero{padding:22px 12px 17px}
  .room-line .thumb{display:none}.hero .stats{font-size:10px}.wrap{width:calc(100% - 22px)}.pick-games span{font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Đặt thời lượng khác 0 trên mọi phần tử làm cả màu chữ kế thừa bị trễ một khung hình. */
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

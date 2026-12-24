@@ -1,0 +1,75 @@
+{
+  "initial": {
+    "counts": [],
+    "total": 0,
+    "events": 0,
+    "seats": 0,
+    "errors": {
+      "open": 0,
+      "live": 0,
+      "seated": 0,
+      "watching": 0,
+      "badseq": 0,
+      "outcome": 0,
+      "players": 0,
+      "elo": 0,
+      "pending": 0,
+      "queue": 0
+    }
+  },
+  "final": {
+    "counts": [
+      {
+        "slug": "cau-may",
+        "state": "finished",
+        "games": 26,
+        "events": "74"
+      },
+      {
+        "slug": "chess",
+        "state": "finished",
+        "games": 84,
+        "events": "223"
+      },
+      {
+        "slug": "dao-ngoc",
+        "state": "finished",
+        "games": 35,
+        "events": "167"
+      },
+      {
+        "slug": "ludo",
+        "state": "finished",
+        "games": 26,
+        "events": "89"
+      },
+      {
+        "slug": "pho",
+        "state": "finished",
+        "games": 28,
+        "events": "52"
+      },
+      {
+        "slug": "sac",
+        "state": "finished",
+        "games": 26,
+        "events": "85"
+      }
+    ],
+    "total": 225,
+    "events": 690,
+    "seats": 450,
+    "errors": {
+      "open": 0,
+      "live": 0,
+      "seated": 0,
+      "watching": 0,
+      "badseq": 0,
+      "outcome": 0,
+      "players": 0,
+      "elo": 0,
+      "pending": 0,
+      "queue": 0
+    }
+  }
+}

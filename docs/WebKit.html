@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>WebKit khi tải lại bàn · Lần 6 · Bàn Hội</title>
+<link rel="icon" href="../public/assets/logo.svg"><link rel="stylesheet" href="doc.css"></head>
+<body id="dau"><header><div class="frame"><a class="brand" href="../Doc-truoc.html"><img src="../public/assets/logo.svg" alt="">Bàn Hội</a>
+<nav aria-label="Tài liệu"><a href="Bat-dau.html">Cách chơi</a><a href="WebKit.html" aria-current="page">Kiểm thử</a><a href="Doi-chieu.html">Đặc tả</a><a href="Van-hanh.html">Cài đặt</a><a href="API.html">API</a><a class="play" href="http://127.0.0.1:8785/">Mở bàn chơi ↗</a></nav></div></header>
+<main class="manual"><article class="sheet"><span class="part">Nhóm 5 · Bàn Hội</span><h1 id="webkit-khi-tai-lai-ban">WebKit khi tải lại bàn</h1>
+<p><strong>Lần 6 · 20/12/2026.</strong> Bản sửa chặn lượt đọc muộn từ trang cũ. Ba kịch bản cố tình tạo va chạm trên WebKit 17.4 đã giảm từ 32 lỗi trang xuống 0. Cả 144 ván kiểm tra cảm ứng đều giữ đúng bàn và tin nhắn sau khi tải lại.</p>
+<p><a href="webkit/tong-hop.json">Tổng hợp lần 6</a> · <a href="webkit/phien-ban.json">Mã băm trước và sau</a> · <a href="Kiem-chung.html">Hồ sơ lần 5</a> · <a href="Van-hanh.html">Hướng dẫn chạy</a></p>
+<h2 id="hai-loi-uoc-ghi-o-lan-5">Hai lỗi được ghi ở lần 5</h2>
+<p>Nhật ký cũ chỉ còn <code>AssertionError: ['Error', 'Error']</code>. Bộ thử khi đó chỉ lưu tên lớp ngoại lệ. Cả sáu trò đã hoàn tất thao tác trước khi bộ thử báo lỗi. Không thể suy ra chính xác trò, hàm hoặc hai thời điểm ban đầu từ hai tên này.</p>
+<p>Trên bản sao giải nén từ lần 5, một lỗi tự xuất hiện khi tải lại Đảo Ngọc trong đợt 54 ván. Tín hiệu <code>match</code> tới sau thao tác tải lại 52,61 ms. WebKit báo lỗi ở <code>syncTable</code> khi đọc <code>room</code> sau 54,39 ms. Khi canh nhịp đọc bàn ở Cờ vua, nhóm tái hiện tiếp ba cặp <code>pulse</code> và <code>room</code>. <a href="webkit/truy-vet.json">Xem dấu thời gian đã lược bỏ dữ liệu riêng</a>.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tính từ lúc bắt đầu tải lại</th>
+<th>Sự kiện trong một lần tái hiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0,00 ms</td>
+<td>Trình duyệt phát <code>beforeunload</code>.</td>
+</tr>
+<tr>
+<td>9,14 ms</td>
+<td>Bộ hẹn giờ của trang cũ tới nhịp đồng bộ.</td>
+</tr>
+<tr>
+<td>9,62 ms</td>
+<td>Đọc trạng thái người chơi qua <code>pulse</code> gây lỗi.</td>
+</tr>
+<tr>
+<td>10,21 ms</td>
+<td>Đọc bàn qua <code>room</code> gây lỗi tiếp theo.</td>
+</tr>
+<tr>
+<td>11,75 ms</td>
+<td>Trình duyệt mới phát <code>pagehide</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thông báo của WebKit có cụm <code>due to access control checks</code>. Các yêu cầu dùng cùng địa chỉ gốc và trả HTTP 200 khi ở lại bàn. Điểm chung của 32 lỗi trong ba kịch bản dưới đây là lệnh <code>fetch</code> tại dòng 108 của <code>ui.js</code> lần 5, trong khi trang đang rời đi. Bộ hẹn giờ, kết nối Socket.IO và lần đọc lại sau 100 ms đều có thể dẫn tới dòng này.</p>
+<h2 id="so-cung-kich-ban-truoc-va-sau">So cùng kịch bản trước và sau</h2>
+<p>Các số trong bảng đếm sự kiện <code>pageerror</code>. Bài thử cố ý giữ yêu cầu lấy trang kế tiếp hoặc ngắt phản hồi để tạo đúng thời điểm. Không dùng tổng 32 để ước tính tần suất lỗi khi chơi bình thường.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Kịch bản</th>
+<th>WebKit 17.4 cũ</th>
+<th>WebKit 17.4 mới</th>
+<th>WebKit 27.2 mới</th>
+<th>Chrome 159 cũ và mới</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cờ vua, 3 lần trùng nhịp đọc và 1 lần trùng lượt máy</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>Đảo Ngọc, 3 ván có tín hiệu máy giữa lúc rời và ẩn trang</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>4 trường hợp mất phản hồi hoặc mất biên nhận nước đi</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ở bài biên nhận, bản cũ còn cảnh báo sai hai lần trên WebKit 17.4 và một lần trên Chrome dù PHP đã lưu nước đi. Bản sửa luôn đọc được một phản hồi biên nhận cho từng trường hợp. Nếu lệnh chưa tới máy chủ, bàn giữ nguyên lượt và báo cho người chơi kiểm tra trước khi tự đi lại. Nếu đã lưu, bàn cập nhật đúng lượt. Mỗi ván thử biên nhận có đúng ba sự kiện trong lịch sử.</p>
+<p><a href="webkit/nguyen-ban.json">Nhật ký trên mã gốc</a> · <a href="webkit/trung-gian.json">Các lỗi phát hiện trong lúc sửa</a> · <a href="webkit/dieu-huong.json">36 lượt thử sau sửa</a></p>
+<h2 id="hai-tep-a-thay-oi-trong-phan-trien-khai">Hai tệp đã thay đổi trong phần triển khai</h2>
+<ul>
+<li><strong>ui.js</strong> gắn lượt đọc vào vòng đời trang, dừng cả thao tác đang chờ và kiểm tra trước khi thử lại. Khi người chơi hủy tải, trang đọc lại phần bị ngắt. Ứng dụng hỏi biên nhận bằng đúng mã nước đi trước đó. Không tự phát lại lệnh chơi vì mất phản hồi.</li>
+<li><strong>app.js</strong> khôi phục màn hình khi người chơi vẫn ở đúng bàn. Nếu phiên vừa được gia hạn, trang đọc trạng thái mới. Nếu bàn đã trở về phòng chờ trong khi tổng kết còn đang tải, thông báo kết quả được mở đúng một lần.</li>
+</ul>
+<p>Không đổi luật chơi, PHP, dữ liệu hoặc chính sách truy cập. Trình duyệt nhận đường dẫn tệp JavaScript mới theo mã băm. Bài thử ghi lỗi vào tệp trước khi dừng, chỉ giữ bước thử, trò, thời gian, loại lỗi, tên API và vị trí mã đã cho phép. Không lưu tham số, địa chỉ đầy đủ hay nội dung trò chuyện trong báo cáo lỗi.</p>
+<h2 id="kiem-tra-sau-sua">Kiểm tra sau sửa</h2>
+<p><strong>Điều hướng.</strong> Tổng cộng 36 lượt, 147 bước được ghi nhận. Các trường hợp gồm đổi ý khi tải trang, giữ bản nháp, nhận nước đối thủ, chờ đọc lại 100 ms, mất biên nhận, gia hạn phiên, nhận kết quả và tiếp tục chơi. Cả 9 lần bấm Quay lại thực tế đều tải tài liệu mới. Việc khôi phục trang còn trong bộ nhớ được mô phỏng riêng bằng <code>pagehide</code> và <code>pageshow</code> với <code>persisted=true</code>.</p>
+<p><strong>Cảm ứng.</strong> Mỗi vòng gồm Cờ vua, Sắc màu, Cờ cá ngựa, Phố hội, Cầu Mây và Đảo Ngọc. Kiểm tra thao tác chạm, gửi tin, đổi chiều màn hình, đi nước, tải lại, đầu hàng, xem kết quả và đóng phòng. Đây là các ván kiểm tra luồng, kết thúc chủ động. Đã đo 720 lần ở năm kích thước từ 320 × 568 đến 800 × 360. Thử trên Windows bằng Playwright mô phỏng thiết bị cảm ứng. Chưa thử trên iPhone thật hoặc Safari trên macOS.</p>
+<div class="tab" tabindex="0"><table>
+<thead>
+<tr>
+<th>Trình duyệt</th>
+<th>Vòng</th>
+<th>Ván</th>
+<th>Lần chạm</th>
+<th>Lỗi trang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WebKit 17.4</td>
+<td>12</td>
+<td>72</td>
+<td>924</td>
+<td>0</td>
+</tr>
+<tr>
+<td>WebKit 27.2</td>
+<td>6</td>
+<td>36</td>
+<td>462</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Chrome 159</td>
+<td>6</td>
+<td>36</td>
+<td>462</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Tổng</td>
+<td>24</td>
+<td>144</td>
+<td>1.848</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Tải liên tục.</strong> WebKit 17.4 qua 100 lần tải nhanh và 20 lần canh sát nhịp đọc. Bảy lần bộ đếm thực sự chạy giữa <code>beforeunload</code> và <code>pagehide</code>. Không có lượt đọc mới trong khoảng này. WebKit hủy 38 yêu cầu đọc đang chạy khi tài liệu cũ rời đi. Hai lượt riêng giữ trang kế tiếp 2,45 giây để kiểm tra việc tiếp tục tải hoặc hủy tải. Khi hủy, lượt đọc trở lại sau khi trang được vẽ tiếp.</p>
+<p><strong>Mạng và bố cục.</strong> 15 lượt kiểm tra trên WebKit 17.4 và Chrome. Kiểm 384 tổ hợp từ 10 trang, 6 bàn và 12 chiều rộng, cùng tình huống mất mạng, mở ba thẻ, trở lại bàn, xem lại ván cũ và dùng bộ nhớ đệm. Khi tắt riêng kênh Socket.IO trên máy thử, bàn vẫn nhận nước, tin nhắn và kết quả qua HTTP. Thời gian dài nhất trong sáu phép đo này là 1.540 ms.</p>
+<p><strong>Đối chiếu MySQL.</strong> Bắt đầu với hồ sơ trống. Sau toàn bộ đợt kiểm tra, máy chủ lưu 225 ván và 690 sự kiện. Không có mã lệnh trùng trong một ván, khoảng trống thứ tự, kết quả bị thiếu, phòng chưa đóng hay ghế còn treo. Các ván cảm ứng nằm trong tổng này.</p>
+<p><a href="webkit/cam-ung.json">Thao tác từng ván</a> · <a href="webkit/tai-lai.json">Tải liên tục</a> · <a href="webkit/ket-noi.json">Mạng và bố cục</a> · <a href="webkit/du-lieu.json">Đối chiếu dữ liệu</a></p>
+<h2 id="cach-kiem-lai">Cách kiểm lại</h2>
+<p>Trong thư mục BanHoi, dùng Python 3.11 trở lên để đối chiếu ngoại tuyến. Hai lệnh chỉ kiểm hồ sơ đã lưu và mã nguồn, không mở máy chủ. Tổng cộng 73 tệp triển khai được đối chiếu theo mốc lần 5 cùng bản thay đổi được ghi riêng cho đúng hai tệp. Kết quả thử tải 100 phiên và các ván đấu máy ở lần 5 vẫn thuộc lần 5.</p>
+<pre><code class="language-text">python -X utf8 tests/verify_webkit.py
+python -X utf8 tests/verify_round5.py
+</code></pre>
+<p>Để chạy lại bằng trình duyệt, chuẩn bị <a href="Van-hanh.html">hồ sơ thử QA</a> trống, có Python Playwright, WebKit và Chrome. Đợt này dùng Playwright 1.40.0 với WebKit 17.4 và Chrome, và môi trường riêng Playwright 1.65.0 với WebKit 27.2. Chạy lần lượt để hai bài ghép nhanh không vào nhầm cùng phòng thử.</p>
+<pre><code class="language-text">powershell.exe -NoProfile -File bin/site.ps1 -ProfileName qa -Action start
+python -X utf8 tests/navigation_poll.py qa webkit 3
+python -X utf8 tests/navigation_island.py qa webkit 3
+python -X utf8 tests/navigation_receipt.py qa webkit
+python -X utf8 tests/navigation_retry.py qa webkit
+python -X utf8 tests/navigation_session.py qa webkit
+python -X utf8 tests/navigation_finish.py webkit
+python -X utf8 tests/navigation_return.py webkit
+python -X utf8 tests/touch.py qa webkit
+</code></pre>
+<p>Thay <code>webkit</code> bằng <code>chrome</code> để đối chứng. Mỗi lệnh ghi kết quả mới vào <code>output/playwright</code>. Khi cần xem lại lỗi cũ, dùng một bản giải nén riêng của lần 5 trên hồ sơ <code>trial</code>. Chép chín tệp kiểm tra được liệt kê trong <a href="webkit/phien-ban.json">phien-ban.json</a> sang thư mục tests của bản thử đó, giữ nguyên mã web. Chạy ba bài đầu với <code>trial</code> thay cho <code>qa</code>. Trên mã cũ, lỗi làm bài kiểm tra dừng sau khi đã ghi nhật ký. Số lỗi có thể khác khi thay đổi thời điểm hoặc phiên bản trình duyệt.</p></article></main>
+<footer class="row"><span>Bàn Hội · Nhóm 5 · Tài liệu ngoại tuyến</span><a href="#dau">Về đầu trang ↑</a></footer></body></html>

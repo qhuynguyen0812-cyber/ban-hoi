@@ -78,7 +78,7 @@ with sync_playwright() as pw:
         action(p,op)
         scan(op,'#modal[open] form')
         p.keyboard.press('Escape')
-    for slug in ('pho','chess','sac','ludo'):
+    for slug in ('pho','chess','sac','ludo','cau-may','dao-ngoc'):
         solo(p,slug)
         scan(slug,'.play-panel')
         quit_game(p)

@@ -1,0 +1,2201 @@
+{
+  "redNavigate": [
+    {
+      "name": "navigation_mobile",
+      "profile": "qa",
+      "engine": "webkit",
+      "version": "27.2",
+      "checks": [
+        {
+          "hash": "ok",
+          "download": "ok",
+          "prevented": "ok",
+          "before": 3,
+          "start": "ok",
+          "frame": "ok",
+          "departing": 2,
+          "after": "ok",
+          "resumed": 0,
+          "hidden": "AbortError",
+          "restored": "ok",
+          "overlap": "ok",
+          "last": "ok"
+        }
+      ],
+      "issues": [
+        {
+          "kind": "late-read",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 1234,
+          "phase": "start"
+        },
+        {
+          "kind": "late-read",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 1234,
+          "phase": "frame"
+        },
+        {
+          "kind": "late-read",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 1234,
+          "phase": "overlap"
+        },
+        {
+          "kind": "count",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 1234
+        }
+      ],
+      "complete": true,
+      "passed": false
+    },
+    {
+      "name": "navigation_mobile",
+      "profile": "qa",
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "checks": [
+        {
+          "hash": "ok",
+          "download": "ok",
+          "prevented": "ok",
+          "before": 3,
+          "start": "ok",
+          "frame": "ok",
+          "departing": 2,
+          "after": "ok",
+          "resumed": 0,
+          "hidden": "AbortError",
+          "restored": "ok",
+          "overlap": "ok",
+          "last": "ok"
+        }
+      ],
+      "issues": [
+        {
+          "kind": "late-read",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 844,
+          "phase": "start"
+        },
+        {
+          "kind": "late-read",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 844,
+          "phase": "frame"
+        },
+        {
+          "kind": "late-read",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 844,
+          "phase": "overlap"
+        },
+        {
+          "kind": "count",
+          "slug": null,
+          "step": "navigate-only",
+          "ms": 844
+        }
+      ],
+      "complete": true,
+      "passed": false
+    }
+  ],
+  "redRender": [
+    {
+      "name": "navigation_render",
+      "profile": "qa",
+      "engine": "webkit",
+      "version": "27.2",
+      "checks": [
+        {
+          "afterOne": 1,
+          "during": 1,
+          "cancel": "ok",
+          "sent": 1,
+          "leaving": "ok",
+          "hidden": 2,
+          "back": "ok",
+          "total": 3
+        }
+      ],
+      "issues": [
+        {
+          "kind": "late-or-stuck",
+          "slug": null,
+          "step": "external-reload",
+          "ms": 844
+        }
+      ],
+      "complete": true,
+      "passed": false
+    },
+    {
+      "name": "navigation_render",
+      "profile": "qa",
+      "engine": "chrome",
+      "version": "159.0.8154.110",
+      "checks": [
+        {
+          "afterOne": 1,
+          "during": 1,
+          "cancel": "ok",
+          "sent": 1,
+          "leaving": "ok",
+          "hidden": 2,
+          "back": "ok",
+          "total": 3
+        }
+      ],
+      "issues": [
+        {
+          "kind": "late-or-stuck",
+          "slug": null,
+          "step": "external-reload",
+          "ms": 641
+        }
+      ],
+      "complete": true,
+      "passed": false
+    }
+  ],
+  "regular": [
+    [
+      {
+        "name": "navigation_render",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "afterOne": 0,
+            "during": 0,
+            "cancel": "ok",
+            "sent": 1,
+            "leaving": "AbortError",
+            "hidden": 1,
+            "back": "ok",
+            "total": 2
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_render",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "afterOne": 0,
+            "during": 0,
+            "cancel": "ok",
+            "sent": 1,
+            "leaving": "AbortError",
+            "hidden": 1,
+            "back": "ok",
+            "total": 2
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_mobile",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "hash": "ok",
+            "download": "ok",
+            "prevented": "ok",
+            "before": 3,
+            "start": "AbortError",
+            "frame": "AbortError",
+            "departing": 0,
+            "after": "ok",
+            "resumed": 1,
+            "hidden": "AbortError",
+            "restored": "ok",
+            "overlap": "AbortError",
+            "last": "ok"
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_mobile",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "hash": "ok",
+            "download": "ok",
+            "prevented": "ok",
+            "before": 3,
+            "start": "AbortError",
+            "frame": "AbortError",
+            "departing": 0,
+            "after": "ok",
+            "resumed": 1,
+            "hidden": "AbortError",
+            "restored": "ok",
+            "overlap": "AbortError",
+            "last": "ok"
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_poll",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "poll-active",
+            "pulse": 200,
+            "room": 200
+          },
+          {
+            "step": "poll-reload-1",
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "poll-reload-2",
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "poll-reload-3",
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "bot-reload",
+            "version": 2,
+            "posts": 1,
+            "sameMatch": true,
+            "chat": true,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ]
+          },
+          {
+            "step": "close",
+            "posts": 2,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_island",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "bot-reload-1",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "match",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          },
+          {
+            "step": "bot-reload-2",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "tick",
+              "match",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          },
+          {
+            "step": "bot-reload-3",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "match",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_receipt",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "saved-play",
+            "saved": true,
+            "posts": 2,
+            "manualRetry": false,
+            "receipts": 1,
+            "warnings": [],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "saved-receipt",
+            "saved": true,
+            "posts": 2,
+            "manualRetry": false,
+            "receipts": 1,
+            "warnings": [],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "unsent-play",
+            "saved": false,
+            "posts": 3,
+            "manualRetry": true,
+            "receipts": 1,
+            "warnings": [
+              "uncertain"
+            ],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "unsent-receipt",
+            "saved": false,
+            "posts": 3,
+            "manualRetry": true,
+            "receipts": 1,
+            "warnings": [
+              "uncertain"
+            ],
+            "replay": 3,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_retry",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "cancel-early",
+            "sameMatch": true,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                13
+              ],
+              [
+                "leaving",
+                28
+              ],
+              [
+                "frame",
+                33
+              ],
+              [
+                "resume",
+                47
+              ],
+              [
+                "retry",
+                113
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "cancel-late",
+            "sameMatch": true,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                69
+              ],
+              [
+                "leaving",
+                163
+              ],
+              [
+                "retry",
+                170
+              ],
+              [
+                "frame",
+                473
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_session",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "cancel-after-renewal",
+            "refresh": [
+              200
+            ],
+            "sameMatch": true,
+            "sameDocument": true,
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_finish",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": true,
+            "boxes": 1,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_return",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "step": "cancel-boot",
+            "posts": 0,
+            "recovered": true
+          },
+          {
+            "step": "join",
+            "posts": 0,
+            "connected": true
+          },
+          {
+            "step": "cancel-during-chat",
+            "posts": 0,
+            "chat": true,
+            "draft": true
+          },
+          {
+            "step": "cancel-during-reply",
+            "posts": 2,
+            "sameMatch": true,
+            "version": 2
+          },
+          {
+            "step": "back",
+            "posts": 2,
+            "sameMatch": true,
+            "chat": true,
+            "sameDocument": false
+          },
+          {
+            "step": "cached-events",
+            "posts": 2,
+            "simulated": true,
+            "blocked": "AbortError",
+            "restoredVersion": 2
+          },
+          {
+            "step": "retry",
+            "posts": 2,
+            "tries": 2,
+            "version": 2
+          },
+          {
+            "step": "finish",
+            "posts": 4,
+            "replay": 4,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "touch",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "27.2",
+        "checks": [
+          {
+            "slug": "chess",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 14,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "sac",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "ludo",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "pho",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 14,
+            "first": 1,
+            "last": 2,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "cau-may",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "dao-ngoc",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 13,
+            "first": 1,
+            "last": 5,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      }
+    ],
+    [
+      {
+        "name": "navigation_render",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "afterOne": 0,
+            "during": 0,
+            "cancel": "ok",
+            "sent": 1,
+            "leaving": "AbortError",
+            "hidden": 1,
+            "back": "ok",
+            "total": 2
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_mobile",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "hash": "ok",
+            "download": "ok",
+            "prevented": "ok",
+            "before": 3,
+            "start": "AbortError",
+            "frame": "AbortError",
+            "departing": 0,
+            "after": "ok",
+            "resumed": 1,
+            "hidden": "AbortError",
+            "restored": "ok",
+            "overlap": "AbortError",
+            "last": "ok"
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_retry",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-early",
+            "sameMatch": true,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                51
+              ],
+              [
+                "leaving",
+                54
+              ],
+              [
+                "frame",
+                63
+              ],
+              [
+                "resume",
+                83
+              ],
+              [
+                "retry",
+                152
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "cancel-late",
+            "sameMatch": true,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                23
+              ],
+              [
+                "leaving",
+                26
+              ],
+              [
+                "retry",
+                124
+              ],
+              [
+                "frame",
+                368
+              ],
+              [
+                "resume",
+                410
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_session",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-after-renewal",
+            "refresh": [
+              200
+            ],
+            "sameMatch": true,
+            "sameDocument": true,
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_finish",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": true,
+            "boxes": 1,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_return",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "cancel-boot",
+            "posts": 0,
+            "recovered": true
+          },
+          {
+            "step": "join",
+            "posts": 0,
+            "connected": true
+          },
+          {
+            "step": "cancel-during-chat",
+            "posts": 0,
+            "chat": true,
+            "draft": true
+          },
+          {
+            "step": "cancel-during-reply",
+            "posts": 2,
+            "sameMatch": true,
+            "version": 2
+          },
+          {
+            "step": "back",
+            "posts": 2,
+            "sameMatch": true,
+            "chat": true,
+            "sameDocument": false
+          },
+          {
+            "step": "cached-events",
+            "posts": 2,
+            "simulated": true,
+            "blocked": "AbortError",
+            "restoredVersion": 2
+          },
+          {
+            "step": "retry",
+            "posts": 2,
+            "tries": 2,
+            "version": 2
+          },
+          {
+            "step": "finish",
+            "posts": 4,
+            "replay": 4,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_poll",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "poll-active",
+            "pulse": 200,
+            "room": 200
+          },
+          {
+            "step": "poll-reload-1",
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "poll-reload-2",
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "poll-reload-3",
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "bot-reload",
+            "version": 2,
+            "posts": 1,
+            "sameMatch": true,
+            "chat": true,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ]
+          },
+          {
+            "step": "close",
+            "posts": 2,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_island",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "bot-reload-1",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "match",
+              "tick",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          },
+          {
+            "step": "bot-reload-2",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "match",
+              "tick",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          },
+          {
+            "step": "bot-reload-3",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "match",
+              "tick",
+              "tick",
+              "hide",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_receipt",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "step": "saved-play",
+            "saved": true,
+            "posts": 2,
+            "manualRetry": false,
+            "receipts": 1,
+            "warnings": [],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "saved-receipt",
+            "saved": true,
+            "posts": 2,
+            "manualRetry": false,
+            "receipts": 1,
+            "warnings": [],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "unsent-play",
+            "saved": false,
+            "posts": 3,
+            "manualRetry": true,
+            "receipts": 1,
+            "warnings": [
+              "uncertain"
+            ],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "unsent-receipt",
+            "saved": false,
+            "posts": 3,
+            "manualRetry": true,
+            "receipts": 1,
+            "warnings": [
+              "uncertain"
+            ],
+            "replay": 3,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "touch",
+        "profile": "qa",
+        "engine": "webkit",
+        "version": "17.4",
+        "checks": [
+          {
+            "slug": "chess",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 14,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "sac",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "ludo",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "pho",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 14,
+            "first": 1,
+            "last": 2,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "cau-may",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "dao-ngoc",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 13,
+            "first": 1,
+            "last": 5,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      }
+    ],
+    [
+      {
+        "name": "navigation_render",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "afterOne": 0,
+            "during": 0,
+            "cancel": "ok",
+            "sent": 1,
+            "leaving": "AbortError",
+            "hidden": 1,
+            "back": "ok",
+            "total": 2
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_mobile",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "hash": "ok",
+            "download": "ok",
+            "prevented": "ok",
+            "before": 3,
+            "start": "AbortError",
+            "frame": "AbortError",
+            "departing": 0,
+            "after": "ok",
+            "resumed": 1,
+            "hidden": "AbortError",
+            "restored": "ok",
+            "overlap": "AbortError",
+            "last": "ok"
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_retry",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-early",
+            "sameMatch": true,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                23
+              ],
+              [
+                "leaving",
+                24
+              ],
+              [
+                "frame",
+                26
+              ],
+              [
+                "resume",
+                29
+              ],
+              [
+                "retry",
+                124
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "cancel-late",
+            "sameMatch": true,
+            "sameDocument": true,
+            "events": [
+              [
+                "wait",
+                22
+              ],
+              [
+                "leaving",
+                22
+              ],
+              [
+                "frame",
+                23
+              ],
+              [
+                "resume",
+                28
+              ],
+              [
+                "retry",
+                122
+              ]
+            ],
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_session",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-after-renewal",
+            "refresh": [
+              200
+            ],
+            "sameMatch": true,
+            "sameDocument": true,
+            "posts": 0
+          },
+          {
+            "step": "close",
+            "posts": 1,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_finish",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-summary",
+            "posts": 2,
+            "replay": 2,
+            "shown": true,
+            "boxes": 1,
+            "outcomes": [
+              "win",
+              "loss"
+            ],
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_return",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "cancel-boot",
+            "posts": 0,
+            "recovered": true
+          },
+          {
+            "step": "join",
+            "posts": 0,
+            "connected": true
+          },
+          {
+            "step": "cancel-during-chat",
+            "posts": 0,
+            "chat": true,
+            "draft": true
+          },
+          {
+            "step": "cancel-during-reply",
+            "posts": 2,
+            "sameMatch": true,
+            "version": 2
+          },
+          {
+            "step": "back",
+            "posts": 2,
+            "sameMatch": true,
+            "chat": true,
+            "sameDocument": false
+          },
+          {
+            "step": "cached-events",
+            "posts": 2,
+            "simulated": true,
+            "blocked": "AbortError",
+            "restoredVersion": 2
+          },
+          {
+            "step": "retry",
+            "posts": 2,
+            "tries": 2,
+            "version": 2
+          },
+          {
+            "step": "finish",
+            "posts": 4,
+            "replay": 4,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_poll",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "poll-active",
+            "pulse": 200,
+            "room": 200
+          },
+          {
+            "step": "poll-reload-1",
+            "events": [
+              "leaving",
+              "tick",
+              "pulse",
+              "room",
+              "tick",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "poll-reload-2",
+            "events": [
+              "leaving",
+              "tick",
+              "pulse",
+              "room",
+              "tick",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "poll-reload-3",
+            "events": [
+              "leaving",
+              "tick",
+              "pulse",
+              "room",
+              "tick",
+              "show"
+            ],
+            "sameMatch": true,
+            "chat": true
+          },
+          {
+            "step": "bot-reload",
+            "version": 2,
+            "posts": 1,
+            "sameMatch": true,
+            "chat": true,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "room",
+              "show"
+            ]
+          },
+          {
+            "step": "close",
+            "posts": 2,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_island",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "bot-reload-1",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "room",
+              "match",
+              "tick",
+              "tick",
+              "show",
+              "hide"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          },
+          {
+            "step": "bot-reload-2",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "room",
+              "match",
+              "tick",
+              "tick",
+              "show",
+              "hide"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          },
+          {
+            "step": "bot-reload-3",
+            "posts": 3,
+            "events": [
+              "leaving",
+              "tick",
+              "tick",
+              "room",
+              "match",
+              "tick",
+              "tick",
+              "tick",
+              "show",
+              "hide"
+            ],
+            "sameMatch": true,
+            "chat": true,
+            "version": 2,
+            "docked": true,
+            "replay": 5,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "navigation_receipt",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "step": "saved-play",
+            "saved": true,
+            "posts": 2,
+            "manualRetry": false,
+            "receipts": 1,
+            "warnings": [],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "saved-receipt",
+            "saved": true,
+            "posts": 2,
+            "manualRetry": false,
+            "receipts": 1,
+            "warnings": [],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "unsent-play",
+            "saved": false,
+            "posts": 3,
+            "manualRetry": true,
+            "receipts": 1,
+            "warnings": [
+              "uncertain"
+            ],
+            "replay": 3,
+            "closed": true
+          },
+          {
+            "step": "unsent-receipt",
+            "saved": false,
+            "posts": 3,
+            "manualRetry": true,
+            "receipts": 1,
+            "warnings": [
+              "uncertain"
+            ],
+            "replay": 3,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      },
+      {
+        "name": "touch",
+        "profile": "qa",
+        "engine": "chrome",
+        "version": "159.0.8154.110",
+        "checks": [
+          {
+            "slug": "chess",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 14,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "sac",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "ludo",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 6,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "pho",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 14,
+            "first": 1,
+            "last": 2,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "cau-may",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 12,
+            "first": 1,
+            "last": 3,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          },
+          {
+            "slug": "dao-ngoc",
+            "sizes": [
+              [
+                360,
+                800
+              ],
+              [
+                800,
+                360
+              ],
+              [
+                320,
+                568
+              ],
+              [
+                568,
+                320
+              ],
+              [
+                390,
+                844
+              ]
+            ],
+            "taps": 13,
+            "first": 1,
+            "last": 5,
+            "chat": true,
+            "reload": true,
+            "closed": true
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "passed": true
+      }
+    ]
+  ],
+  "first": {
+    "counts": [
+      {
+        "slug": "cau-may",
+        "state": "finished",
+        "games": 3,
+        "events": "9"
+      },
+      {
+        "slug": "chess",
+        "state": "finished",
+        "games": 30,
+        "events": "78"
+      },
+      {
+        "slug": "dao-ngoc",
+        "state": "finished",
+        "games": 12,
+        "events": "60"
+      },
+      {
+        "slug": "ludo",
+        "state": "finished",
+        "games": 3,
+        "events": "13"
+      },
+      {
+        "slug": "pho",
+        "state": "finished",
+        "games": 3,
+        "events": "6"
+      },
+      {
+        "slug": "sac",
+        "state": "finished",
+        "games": 3,
+        "events": "10"
+      }
+    ],
+    "total": 54,
+    "events": 176,
+    "seats": 108,
+    "errors": {
+      "open": 0,
+      "live": 0,
+      "seated": 0,
+      "watching": 0,
+      "badseq": 0,
+      "outcome": 0,
+      "players": 0,
+      "elo": 0,
+      "pending": 0,
+      "queue": 0
+    }
+  },
+  "afterRegular": {
+    "counts": [
+      {
+        "slug": "cau-may",
+        "state": "finished",
+        "games": 6,
+        "events": "18"
+      },
+      {
+        "slug": "chess",
+        "state": "finished",
+        "games": 60,
+        "events": "156"
+      },
+      {
+        "slug": "dao-ngoc",
+        "state": "finished",
+        "games": 24,
+        "events": "120"
+      },
+      {
+        "slug": "ludo",
+        "state": "finished",
+        "games": 6,
+        "events": "25"
+      },
+      {
+        "slug": "pho",
+        "state": "finished",
+        "games": 6,
+        "events": "12"
+      },
+      {
+        "slug": "sac",
+        "state": "finished",
+        "games": 6,
+        "events": "19"
+      }
+    ],
+    "total": 108,
+    "events": 350,
+    "seats": 216,
+    "errors": {
+      "open": 0,
+      "live": 0,
+      "seated": 0,
+      "watching": 0,
+      "badseq": 0,
+      "outcome": 0,
+      "players": 0,
+      "elo": 0,
+      "pending": 0,
+      "queue": 0
+    }
+  }
+}
