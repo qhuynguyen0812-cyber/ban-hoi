@@ -18,16 +18,33 @@ try{
  const table=await opened('chess');
  const m=(await a.get('room',table)).match;
  const move={type:'move',move:'f2f3'},uuid=crypto.randomUUID();
- await play(w,m,move,403);
- await play(b,m,move,409);
+ const request={match:m.id,version:m.version,action:move,command:uuid,withView:true};
+ await w.post('play',request,403);
+ await b.post('play',request,409);
  await play(a,m,{type:'move',move:'e1e8'},422);
- await play(a,m,move,200,uuid);
- const dup=await play(a,m,move,200,uuid);
- assert(dup.duplicate);
+ const ack=await a.post('play',request);
+ assert.deepEqual(ack.view,(await a.get('room',table)).match);
+ assert.equal(ack.view.me,0);
+ assert.equal(ack.view.version,1);
+ assert.equal(ack.view.state.canOffer,false);
+ for(const key of ['server_state','uciPosition','seen','offeredAt']){
+   assert(!(key in ack.view || key in ack.view.state));
+ }
+ const dup=await a.post('play',request);
+ assert.deepEqual(dup,{match:m.id,version:1,duplicate:true,finished:false});
+ await b.post('play',request,409);
+ assert.equal(await w.get('receipt',{match:m.id,command:uuid}),null);
+ assert.equal(await b.get('receipt',{match:m.id,command:uuid}),null);
+ assert.deepEqual(await a.get('receipt',{match:m.id,command:uuid}),{match:m.id,version:1,finished:false});
  await play(a,m,move,409);
  await eventually(()=>events.some(e=>e.match===m.id && e.version===1));
- for(const [p,move] of [[b,'e7e5'],[a,'g2g4'],[b,'d8h4']])
-  await play(p,(await p.get('room',table)).match,{type:'move',move});
+ const black=await b.post('play',{...request,version:1,command:crypto.randomUUID(),action:{type:'move',move:'e7e5'}});
+ assert.equal(black.view.me,1);
+ assert.deepEqual(black.view,(await b.get('room',table)).match);
+ const legacy=await play(a,(await a.get('room',table)).match,{type:'move',move:'g2g4'});
+ assert.deepEqual(legacy,{match:m.id,version:3,finished:false});
+ const mate=await b.post('play',{...request,version:3,command:crypto.randomUUID(),action:{type:'move',move:'d8h4'}});
+ assert.deepEqual(mate,{match:m.id,version:4,finished:true});
  const game=await b.get('replay',{id:m.id,seq:4});
  assert.equal(game.people[1].outcome,'win');
  assert.equal(game.snapshot.reason,'Chiếu hết');
@@ -41,7 +58,8 @@ try{
     assert.equal(t.state.hand.length,t===W?0:6);
  }
  assert.deepEqual(W.state.legal,[]);
- await play(a,A,{type:'draw'});
+ const draw=await a.post('play',{match:A.id,version:A.version,action:{type:'draw'},command:crypto.randomUUID(),withView:true});
+ assert.deepEqual(draw,{match:A.id,version:1,finished:false});
  await play(b,(await b.get('room',r)).match,{type:'resign'});
  const replay=await a.get('replay',{id:A.id,seq:1});
  assert.equal(replay.snapshot.hand.length,7);
@@ -82,7 +100,9 @@ try{
  const ws=await a.socket(); const received=[];
  ws.on('match',x=>received.push(x));
  try{
-   await play(a,mr,{type:'move',move:'e2e4'});
+   const soloAck=await a.post('play',{match:mr.id,version:mr.version,action:{type:'move',move:'e2e4'},command:crypto.randomUUID(),withView:true});
+   assert.equal(soloAck.view.state.turn,1);
+   assert(!('uciPosition' in soloAck.view.state || 'seen' in soloAck.view.state));
    await eventually(()=>received.some(x=>x.match===mr.id&&x.version===2),7000);
    const newState=(await a.get('room',solo)).match;
    assert.equal(newState.log[0].source,'bot');

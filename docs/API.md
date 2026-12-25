@@ -8,7 +8,7 @@ Bàn Hội dùng một điểm vào `/api.php?op=...` trên cùng nguồn với 
 2. Gửi JSON cho `POST`, đặt `Content-Type: application/json` và `X-CSRF` bằng giá trị vừa nhận. Trình duyệt tự gửi cookie HttpOnly và Origin. PHP kiểm tra Origin đúng với `url` trong cấu hình. Thân yêu cầu tối đa 65.536 byte.
 3. Đăng nhập hoặc tạo khách, đọc lại `boot` và mở Socket.IO với vé mới. Khách dùng được `quick`, `join`, `watch`. Thành viên tạo được phòng tùy chỉnh và đấu hạng.
 4. Đọc `GET room&id=...`. Khi tới lượt mình, gửi `POST play` kèm mã ván, phiên bản đã đọc, mã lệnh ngẫu nhiên và hành động. Không gửi trạng thái cả bàn.
-5. Khi nhận `match` hoặc xác nhận HTTP, đọc phòng. Nếu thông báo đến trễ, bỏ bản cũ. Khi kết thúc, đọc `summary`. Chỉ người có mặt trong ván xem được từng bước bằng `replay`.
+5. Dùng `view` trong phản hồi Cờ vua nếu đúng ván, đúng ghế và đúng phiên bản kế tiếp. Nếu chưa có dữ liệu mới, đọc `GET room` khi nhận `match` hoặc xác nhận HTTP. Bỏ qua phiên bản đã hiển thị. Khi kết thúc, đọc `summary`. Chỉ người có mặt trong ván xem được từng bước bằng `replay`.
 
 Ví dụ sau chạy trên trang Bàn Hội với một phiên QA đang có bàn cờ vua. Đoạn mã chỉ minh họa cách tạo thân yêu cầu từ dữ liệu trả về. Nó không gửi nước đi.
 
@@ -21,10 +21,15 @@ function chessRequest(room, move) {
     match: m.id,
     version: m.version,
     command: crypto.randomUUID(),
+    withView: true,
     action: { type: 'move', move }
   }
 }
 ```
+
+Với Cờ vua, trình duyệt có thể hiển thị ngay nước nằm trong `state.legal` và khóa bàn trong lúc gửi. Lượt, mốc đồng hồ, nhật ký và kết quả do PHP quyết định. Nếu PHP từ chối, giao diện bỏ hình tạm và đồng bộ lại bàn. Khi đã nhận biên nhận nhưng chưa tải được bàn mới, giao diện giữ khóa và chờ đồng bộ.
+
+`view` có cùng cấu trúc với `room.match` của ghế vừa đi. PHP lấy dữ liệu trong cùng giao dịch ghi nước đi. Nếu tín hiệu `match` cho phiên bản kế tiếp đến trước phản hồi trong lúc gửi, trình duyệt đợi tối đa 140 ms rồi đọc lại phòng nếu vẫn thiếu phiên bản đó.
 
 Thành công trả `{"data": ..., "now": ...}`. Lỗi trả `{"error": "...", "now": ...}`. Trường `now` và các hạn `deadline` là mili giây Unix. Cột ngày giờ trong SQL lưu UTC. Tuần, tháng và biểu đồ quản trị theo giờ Việt Nam. Giao diện so giờ máy chủ với trung điểm của lượt khứ hồi nhanh nhất trong tối đa 32 mẫu gần đây, giữ mẫu trong 30 giây và đếm tiếp bằng đồng hồ đơn điệu của trình duyệt. Máy chủ luôn kiểm tra hạn thực.
 
@@ -82,7 +87,7 @@ Các trường kiểu cờ dùng JSON `true` hoặc `false`. Trong bảng, `game
 | `join`, `watch` | Luôn gửi `code`. Phòng riêng cần thêm `pin` hoặc `token` một lần từ lời mời. |
 | `ready`, `bot`, `kick`, `start`, `leave`, `close` | `id` phòng. Thêm `ready` kiểu cờ cho trạng thái, `seat` từ 1 cho `kick` và tùy chọn cho `bot`. Bỏ trống thì máy ngồi ghế đầu còn trống. Chọn ghế đã có người trả 409, chọn ngoài sức chứa trả 422. Chỉ chủ phòng thêm máy, mời ra, mở ván hoặc đóng phòng đang chờ. |
 | `invite` | `id` phòng, tùy chọn `user` là bạn bè. Giao diện gửi `watch: true` để mời xem, kể cả khi ghế vừa trống. Với `watch: false`, nếu phòng vừa đầy hoặc ván đã bắt đầu, máy chủ trả 409 và không tạo vé. Khi bỏ qua `watch`, máy chủ tự xét theo tình trạng bàn. Vé có hạn 15 phút, dùng một lần. Khi bàn đủ ghế hoặc đang chơi và cho phép khán giả, liên kết có dạng `#invite/{code}/watch/{token}`. Vé này chỉ dùng với `watch`. Vé chơi `#invite/{code}/{token}` dùng được với `join` hoặc `watch` nếu được phép. Không ghi token vào nhật ký. |
-| `play` | `match, version, command, action` như ví dụ. Phản hồi `match, version, finished`, thêm `duplicate` nếu máy chủ đã nhận cùng lệnh. |
+| `play` | `match, version, command, action` và tùy chọn `withView` cho nước Cờ vua. Phản hồi `match, version, finished`, thêm `duplicate` nếu đã nhận cùng lệnh. Chỉ trả thêm `view` khi `withView: true`, hành động là `move` mới của Cờ vua và ván còn tiếp tục. |
 | `friend` | `user` và `do` thuộc `request, accept, remove, block, unblock`. |
 | `message` | `body` từ 1–600 ký tự và `room` hoặc `user`. Chỉ bạn bè được gửi tin riêng. |
 | `report`, `support` | Báo cáo gồm `user, reason` và tham chiếu `message, comment` hoặc `match` nếu có. Hỗ trợ dùng `body` từ 3–490 ký tự. |

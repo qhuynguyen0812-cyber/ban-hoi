@@ -22,7 +22,10 @@ final class Play {
         if(isset($s['clocks']))$limit=min($limit,$s['clocks'][$turn]);
         $end=$time+$limit;
         $bot=$players[$turn]['controller']==='bot' || (isset($s['offer']) && $players[1-$s['offer']]['controller']==='bot');
-        return [stamp($end),stamp($bot?min($end,$time+1150):$end)];
+        // Chỉ rút ngắn khoảng nghỉ của ghế máy Cờ vua. Giữ nguyên giờ của người
+        // chơi, máy thay người mất kết nối và ngân sách tìm nước của Stockfish.
+        $pause=isset($s['clocks']) && $players[$turn]['user_id']===null ? 240 : 1150;
+        return [stamp($end),stamp($bot?min($end,$time+$pause):$end)];
     }
     public static function begin(array $r): void {
         demand($r['enabled'] && $r['state']==='waiting','Phòng chưa thể bắt đầu.',409);
@@ -263,7 +266,8 @@ final class Play {
         demand(is_array($action));
         $uid=$u['id'];
         limit('play',(string)$uid,70,10);
-        return tx(function()use($mid,$uid,$version,$action,$cmd){
+        $withView=($a['withView']??false)===true && ($action['type']??null)==='move';
+        return tx(function()use($mid,$uid,$version,$action,$cmd,$withView){
             $rid=val('SELECT room_id FROM matches WHERE id=?',[$mid]);
             demand($rid,'Không có ván này.',404);
             $room=row('SELECT * FROM rooms WHERE id=? FOR UPDATE',[$rid]);
@@ -286,7 +290,12 @@ final class Play {
                 query("UPDATE match_players SET controller='human',disconnected_at=NULL WHERE match_id=? AND user_id=?",[$mid,$uid]);
             }
             $room['slug']=val('SELECT slug FROM games WHERE id=?',[$room['game_id']]);
-            return self::apply($room,$m,$people,$i,$action,'player',$cmd);
+            $ack=self::apply($room,$m,$people,$i,$action,'player',$cmd);
+            // Cùng giao dịch với nước vừa ghi. Dùng đúng phần dữ liệu ghế này được xem,
+            // không đưa server_state, lịch sử lặp thế hoặc lệnh UCI vào phản hồi.
+            if($withView && $room['slug']==='chess' && !$ack['finished'])
+                $ack['view']=self::view($rid,$uid);
+            return $ack;
         });
     }
     // Tính trước bằng ảnh chụp, không giữ khóa MySQL trong lúc tìm nước.

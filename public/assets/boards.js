@@ -1,5 +1,6 @@
 import {$,$$,h,icon,action,only,field,select,submit,toast,modal,close,avatar,userName,fmt,now,state,post,get,sound,link,results,confirmBox} from './ui.js'
 import {skyways,pearls,islandStats} from './islands.js'
+import {chessPreview,animateChess} from './motion.js'
 const letters='abcdefgh',pnames={p:'Tốt',b:'Tượng',q:'Hậu',k:'Vua',r:'Xe',n:'Mã'}
 const sq=i=>letters[i%8]+(8-Math.floor(i/8))
 const chessMan=p=>`<svg class="chessman ${p===p.toUpperCase()?'white':'black'}" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/pieces.svg#${p.toLowerCase()}"/></svg>`
@@ -10,10 +11,12 @@ const suitSym={g:'leaf',b:'waves',r:'flower-2',y:'sun','*':'rainbow'}
 const faceNames={'2+':'Mưa +2','4+':'Bão +4',s:'Dừng',r:'Xoay',w:'Cầu vồng'}
 const specials={start:'flag',gift:'gift',fee:'coins',news:'newspaper',station:'landmark',fair:'party-popper',jail:'lock-keyhole',train:'train-front'}
 const districts=['#f09872','#579bcf','#f1ca55','#88ba70','#a880d2','#47bdb7','#ed859d','#416abc']
-let chosen=null,rotated=false,declared=false,latestKey='',pending=false,selection=null
+let chosen=null,rotated=false,declared=false,latestKey='',pending=null,selection=null
+const sending=m=>pending&&m&&pending.id===m.id&&pending.version===m.version&&pending.uid===state.user?.id
+const pendingLabel=()=>pending.syncing?'Đang đồng bộ…':'Đang gửi nước đi…'
 const playBtn=(type,label,sym='',active=true,attrs='',cls='primary')=>action('move',label,sym,cls,`data-type="${type}" ${active?'':'disabled'} ${attrs}`)
 const pieceLabel=p=>p==='.'?'Trống':pnames[p.toLowerCase()]+' '+(p===p.toLowerCase()?'đen':'trắng')
-function chess(s,me,can,replay){
+function chess(s,me,can,replay,preview){
  const flip=(me===1)!==rotated
  const initial=can?(s.legal.find(m=>m.startsWith(me?'e7':'e2'))||s.legal[0])?.slice(0,2):null
  const squares=[...s.board].map((p,i)=>{
@@ -25,7 +28,7 @@ function chess(s,me,can,replay){
  })
  if(flip)squares.reverse()
  const offer=s.offer!==null&&!replay?`<div class="offer">${s.offer===me?'Đã gửi lời mời hòa':me===null?'Có lời mời hòa':'Đối thủ xin hòa '+playBtn('accept','Đồng ý','check',true,'','pale mini')+playBtn('decline','Từ chối','x',true,'','soft mini')}</div>`:''
- return `<div class="chess-layout">${offer}<div class="chess-board" role="group" aria-label="Bàn cờ vua">${squares.join('')}</div>
+ return `<div class="chess-layout">${offer}<div class="chess-board" role="group" aria-label="Bàn cờ vua" ${preview?`data-sending="${h(s.last)}" aria-busy="true"`:''}>${squares.join('')}</div>
  <div class="actions center board-actions">${action('flip','Xoay bàn','rotate-cw','soft mini')}${replay||me===null?'':playBtn('offer','Xin hòa','handshake',can&&s.offer===null&&s.canOffer!==false,'','soft mini')}${s.check?'<b class="red">'+(s.reason==='Chiếu hết'?'Chiếu hết':'Đang bị chiếu')+'</b>':''}
  </div></div>`
 }
@@ -124,19 +127,23 @@ export function lotModal(index=null){
 }
 export function board(slug,match,replay=false){
  const {state:s,me,people}=match
- const can=!replay&&me!==null&&s.turn===me&&!s.out.includes(me)
+ if(!replay&&pending?.syncing&&!sending(match))pending=null
+ const preview=!replay&&slug==='chess'&&sending(match)?pending.preview:null
+ const can=!replay&&!preview&&me!==null&&s.turn===me&&!s.out.includes(me)
  if(selection?.match?.id!==match.id)rotated=false
  selection={s,me,people,can,replay,slug,match}
  const key=[match.id,match.version,match.seq].join('/')
  if(key!==latestKey){chosen=null;declared=false;latestKey=key}
- const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${icon(can?'sparkles':replay?'history':'hourglass',17)} <span>${replay?'Xem lại':me===null?'Khán giả':s.out.includes(me)?'Đã rời ván':can?'Lượt của bạn':'Lượt '+h(userName(people[s.turn]))}</span></b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
+ const turn=preview?pendingLabel():replay?'Xem lại':me===null?'Khán giả':s.out.includes(me)?'Đã rời ván':can?'Lượt của bạn':'Lượt '+h(userName(people[s.turn]))
+ const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${icon(can?'sparkles':replay?'history':'hourglass',17)} <span>${turn}</span></b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
  const row=`<div class="player-strip">${people.map((p,i)=>{
   const extra=slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':slug==='ludo'?seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4':islandStats(slug,s,i)
   return `<div class="board-player ${(s.winners?s.winners.includes(i):s.turn===i)?'current':''} ${s.out.includes(i)?'out':''}" style="--team:${palette[i]}">
    ${slug==='chess'?avatar({...p,avatar_url:p.avatar_url||'bot'},'small'):`<b>${i+1}</b>`}<div class="grow"><strong>${me===i?'Bạn':h(userName(p))}</strong><small>${s.out.includes(i)?'Đã loại':extra}${p.user_id&&p.controller==='bot'?' · Máy chơi thay':p.disconnected_at?' · Mất mạng':''}</small></div>
    ${slug==='chess'?`<b class="chess-time" data-clock="${s.clocks[i]}" data-clock-start="${s.turn===i&&!replay?s.at:0}"></b>`:''}</div>`
  }).join('')}</div>`
- return head+row+({chess,sac:colors,ludo,pho:town,'cau-may':skyways,'dao-ngoc':pearls}[slug])(s,me,can,replay)
+ if(slug==='chess')return head+row+chess(preview||s,me,can,replay,preview)
+ return head+row+({sac:colors,ludo,pho:town,'cau-may':skyways,'dao-ngoc':pearls}[slug])(s,me,can,replay)
 }
 export function ticks(){
  const time=now()
@@ -158,17 +165,48 @@ export function mark(){
   el.classList.toggle('legal',!!chosen&&legal.some(m=>m.startsWith(chosen+value)))
  })
 }
+// Chỉ thay phần nhìn. Giữ nguyên state.table, phiên bản, nhật ký và hai đồng hồ
+// cho đến khi nhận được ảnh chụp do PHP xác nhận.
+function paintChess(match){
+ const panel=$('#board-zone .play-panel.chess')
+ if(!panel||selection?.replay)return
+ chosen=null
+ panel.innerHTML=board('chess',match)
+ ticks()
+}
+function releaseMove(request){
+ if(pending!==request)return
+ const same=request.preview&&sending(state.table?.match)
+ // Đã có biên nhận nhưng chưa đọc được bàn mới. Chỉ lần đồng bộ kế tiếp
+ // mới có thể mở lượt, không trả quân về chỗ cũ để người chơi đi lần nữa.
+ if(same&&request.saved){
+   request.syncing=true
+   const label=$('#board-zone .turn-label span')
+   if(label)label.textContent=pendingLabel()
+   return
+ }
+ pending=null
+ if(same&&$('.chess-board[data-sending]'))paintChess(state.table.match)
+}
 export async function sendMove(action,handler){
- if(pending||!selection||selection.replay||state.table?.match?.id!==selection.match?.id)return
- const {match}=selection
+ if(!selection||selection.replay||state.table?.match?.id!==selection.match?.id||sending(selection.match))return
+ const {match,slug,s,can}=selection
  const command=crypto.randomUUID()
- pending=true
+ const request=pending={id:match.id,version:match.version,uid:state.user.id}
+ const here=()=>pending===request&&state.user?.id===request.uid&&state.table?.match?.id===match.id
  try{
   if($('#modal').open)close()
   let r
   try{
    if(!navigator.onLine)throw Error('Đang ngoại tuyến. Hãy nối mạng và kiểm tra lượt trước khi đi.')
-   r=await post('play',{match:match.id,version:match.version,command,action})
+   const body={match:match.id,version:match.version,command,action}
+   if(slug==='chess'&&can&&action.type==='move'&&s.legal.includes(action.move)){
+     body.withView=true
+     request.preview=chessPreview(s,action.move)
+     paintChess(match)
+     animateChess(s,action.move,true)
+   }
+   r=await post('play',body)
   }catch(err){
    // Có thể PHP đã lưu nhưng phản hồi bị mất. Kiểm tra đúng mã của lần bấm,
    // vì phiên bản trên bàn cũng đổi khi hết giờ hoặc người khác rời ván.
@@ -177,16 +215,35 @@ export async function sendMove(action,handler){
     r=await get('receipt',{match:match.id,command}).catch(()=>null)
    }
    if(!r){
-    if(selection?.match?.id===match.id&&selection.match.version===match.version){chosen=null;mark()}
+    if(!here())return
+    if(sending(selection?.match)){chosen=null;mark()}
+    // Chờ đọc lại trước khi hoàn tác một lệnh chưa rõ kết quả.
+    if(!uncertain)releaseMove(request)
     if(navigator.onLine)await handler(null).catch(()=>{})
+    if(state.user?.id!==request.uid||state.table?.match?.id!==match.id)return
     if(uncertain&&navigator.onLine)throw Error('Chưa xác nhận được nước đi. Kiểm tra lượt trên bàn trước khi thử lại.')
     throw err
    }
   }
-  if(state.table?.match && state.table.match.id!==match.id)return
-  if(!r.finished)sound(action.type)
-  await handler(r)
- }finally{pending=false}
+  if(!here())return
+  if(request.preview)request.saved=r.match===match.id&&r.version===match.version+1
+  if(!r.finished&&!request.preview)sound(action.type)
+  try{await handler(r)}
+  catch(err){
+    if(!request.saved||!here()||!sending(state.table.match))throw err
+    toast('Nước đi đã lưu. Đang đồng bộ lại bàn.')
+  }
+  if(!r.finished&&request.preview&&here()&&state.table.match.version===r.version){
+    // Lần đầu mở AudioContext có thể chặn luồng vẽ hơn 100 ms.
+    // Nếu PHP trả lời sớm, để quân tới đích trước khi khởi tạo âm thanh.
+    const animation=!state.audio&&$('.chess-board .moving .chessman')?.getAnimations?.()[0]
+    if(animation)animation.finished.then(()=>{
+      const current=state.table?.match
+      if(current?.id===match.id&&current.version===r.version&&request.uid===state.user?.id)sound(action.type)
+    },()=>{})
+    else sound(action.type)
+  }
+ }finally{releaseMove(request)}
 }
 export async function boardClick(op,d,handler){
  if(!selection)return
@@ -196,6 +253,8 @@ export async function boardClick(op,d,handler){
  if(op==='flip'){
    rotated=!rotated
    const parent=$('.chess-board')
+   // Khi xoay giữa đường, đặt quân ngay vào ô mới theo hướng vừa chọn.
+   $$('.moving .chessman',parent).forEach(el=>el.getAnimations?.().forEach(a=>a.finish()))
    Array.from(parent.children).reverse().forEach(c=>parent.append(c))
    $$('.square-cell').forEach(c=>{
     c.querySelectorAll('small').forEach(x=>x.remove())
@@ -205,7 +264,7 @@ export async function boardClick(op,d,handler){
    })
    return
  }
- if(replay||me===null)return
+ if(replay||me===null||sending(match))return
  if(op==='square'&&can){
   const sq=d.square
   const valid=chosen?s.legal.filter(m=>m.startsWith(chosen+sq)):[]

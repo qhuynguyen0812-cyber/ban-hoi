@@ -1,11 +1,12 @@
-// Chỉ diễn hoạt nước đã được máy chủ xác nhận. Không tự dự đoán kết quả.
+// Cờ vua có thể vẽ trước nước đã nằm trong danh sách hợp lệ của máy chủ.
+// Hoạt ảnh không thay đổi lượt, đồng hồ hay kết quả ván.
 import {$,$$} from './ui.js'
 
 const center=el=>{
  const r=el.getBoundingClientRect()
  return [r.x+r.width/2,r.y+r.height/2]
 }
-function travel(el,points,hop=false){
+function travel(el,points,hop=false,duration=Math.min(640,205+46*points.length)){
  if(!el||!points.length)return
  const end=center(el),frames=[]
  const route=[...points,end]
@@ -18,13 +19,49 @@ function travel(el,points,hop=false){
  const path=frames.map(([x,y])=>({transform:`translate(${x-end[0]}px, ${y-end[1]}px)`}))
  const layer=el.closest('.lot,.square-cell,.corral')||el
  layer.classList.add('moving')
- const animation=el.animate(path,{duration:Math.min(640,205+46*points.length),easing:hop?'ease-in-out':'cubic-bezier(.18,.68,.27,1)'})
+ const animation=el.animate(path,{duration,easing:hop?'ease-in-out':'cubic-bezier(.18,.68,.27,1)'})
  animation.onfinish=animation.oncancel=()=>layer.classList.remove('moving')
+ return animation
+}
+
+const canAnimate=()=>Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden
+const square=name=>$('.chess-board [data-square="'+name+'"]')
+const index=name=>(8-Number(name[1]))*8+name.charCodeAt(0)-97
+const castles={e1c1:'a1d1',e1g1:'h1f1',e8c8:'a8d8',e8g8:'h8f8'}
+function chessPath(s,move){
+ const from=move.slice(0,2),to=move.slice(2,4),piece=s.board[index(from)].toLowerCase()
+ return {from,to,piece,rook:piece==='k'?castles[move]:null}
+}
+// Chỉ đổi hình quân trên bản sao. PHP đã gửi các ô hợp lệ và ô bắt tốt qua đường.
+export function chessPreview(s,move){
+ const {from,to,piece,rook}=chessPath(s,move)
+ const cells=[...s.board],target=index(to)
+ cells[target]=move[4]?(s.turn?move[4]:move[4].toUpperCase()):cells[index(from)]
+ cells[index(from)]='.'
+ if(piece==='p'&&target===s.ep)cells[target+(s.turn?-8:8)]='.'
+ if(rook){
+   cells[index(rook.slice(2))]=cells[index(rook)]
+   cells[index(rook)]='.'
+ }
+ return {...s,board:cells.join(''),last:move,check:false}
+}
+export function animateChess(s,move,local=false){
+ if(!canAnimate())return
+ const {from,to,piece,rook}=chessPath(s,move)
+ const slide=(a,b,hop=false)=>{
+   const start=square(a),end=square(b)
+   if(!start||!end)return
+   const animation=travel($('.chessman',end),[center(start)],hop,local?125:170)
+   // Neo vào khung đang hiển thị để quân bắt đầu dịch chuyển ngay khung tới.
+   if(local&&animation&&document.timeline?.currentTime!=null)animation.startTime=document.timeline.currentTime
+ }
+ slide(from,to,piece==='n')
+ if(rook)slide(rook.slice(0,2),rook.slice(2))
 }
 
 export function transition(prev,next){
  const a=prev?.match,b=next.match
- if(!a||!b||b.id!==a.id||b.version!==a.version+1||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden)return
+ if(!a||!b||b.id!==a.id||b.version!==a.version+1||!canAnimate())return
  const old=a.state,fresh=b.state,action=b.log?.[0]?.action
  if(action==='roll')return ()=>{
    $$('.dice').forEach(el=>el.classList.add('toss'))
@@ -59,15 +96,16 @@ export function transition(prev,next){
    }
  }
  if(next.slug==='chess'&&fresh.ply===old.ply+1){
-   const move=fresh.last,from=move.slice(0,2),to=move.slice(2,4)
-   const square=name=>$('.square-cell[data-square="'+name+'"]')
-   const pos=center(square(from)),castles={e1c1:'a1d1',e1g1:'h1f1',e8c8:'a8d8',e8g8:'h8f8'}
-   const src=old.board[(8-Number(from[1]))*8+from.charCodeAt(0)-97].toLowerCase()
-   const rook=src==='k'&&castles[move],rookPos=rook&&center(square(rook.slice(0,2)))
-   return ()=>{
-     travel($('.chessman',square(to)),[pos],src==='n')
-     if(rook)travel($('.chessman',square(rook.slice(2))),[rookPos])
+   if($('.chess-board')?.dataset.sending===fresh.last){
+     // Phản hồi có thể về ngay giữa hoạt ảnh. Giữ các ô đang trượt tới đích,
+     // không kéo quân về ô cũ rồi diễn lại nước vừa bấm.
+     const moving=$$('.chess-board .square-cell.moving')
+     return ()=>moving.forEach(cell=>{
+       const target=square(cell.dataset.square)
+       if(target&&target.getAttribute('aria-label')===cell.getAttribute('aria-label'))target.replaceWith(cell)
+     })
    }
+   return ()=>animateChess(old,fresh.last)
  }
  if(next.slug==='ludo'){
    if(action!=='horse')return

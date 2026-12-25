@@ -66,7 +66,22 @@ function wire(t){
  socket.on('match',e=>{
    if(is('room')&&+route()[1]===e.id){
     if(e.finished)finished(e.match).catch(error)
-    else syncTable().catch(error)
+    else{
+     const m=state.table?.match
+     if(state.table?.slug==='chess'&&m?.id===e.match){
+       if(m.version>=e.version)return
+       // Nếu tín hiệu tới trước phản hồi chứa bàn, đừng tải cùng một nước hai lần.
+       // Vẫn đọc phòng khi phản hồi đến muộn hoặc thất lạc.
+       if(e.version===m.version+1&&$('.chess-board[data-sending]')){
+         setTimeout(()=>{
+           const current=state.table?.match
+           if(current?.id===e.match&&current.version<e.version)syncTable().catch(error)
+         },140)
+         return
+       }
+     }
+     syncTable().catch(error)
+    }
    }else if(e.finished)pulse().catch(()=>{})
  })
  socket.on('table',e=>{
@@ -283,6 +298,15 @@ async function finished(id,noRefresh=false){
 }
 async function afterMove(res){
  if(res?.finished)return finished(res.match)
+ const r=state.table,m=r?.match
+ if(res&&r?.slug==='chess'&&m?.id===res.match&&is('room')&&+route()[1]===r.id){
+   if(m.version>=res.version)return
+   const view=res.view
+   if(view?.id===m.id&&view.me===m.me&&view.version===res.version&&view.version===m.version+1){
+     redrawTable({...r,match:view})
+     return
+   }
+ }
  return syncTable()
 }
 async function navigate(reset=true,firstHome=null){

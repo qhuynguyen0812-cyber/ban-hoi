@@ -47,15 +47,16 @@ try{
  const begin=Date.now();
  const list=['e2e4','d2d4','c2c4','g1f3','b2b3','g2g3'];
  await all(async(c,i)=>{
-    if(i>=10)await delay(350);
-    await play(c,c.initial,{type:'move',move:list[i%list.length]});
+    if(i<10)await play(c,c.initial,{type:'move',move:list[i%list.length]});
  });
- await delay(Math.max(0,begin+1210-Date.now()));
+ // Cho 10 bàn đầu bắt đầu tính. Hai bàn cuối sẽ đầu hàng ngay sau nước đầu,
+ // không phụ thuộc vào tốc độ trả lời của máy hoặc thời gian nạp Stockfish.
+ await delay(260);
  const outcome=await Promise.allSettled([checkPair(),all(async(c,i)=>{
     if(i>=10){
-       const current=(await c.get('room',c.room)).match;
-       assert.equal(current.version,1);
-       const end=await play(c,current,{type:'resign'});
+       const first=await play(c,c.initial,{type:'move',move:list[i%list.length]});
+       assert.equal(first.version,1);
+       const end=await play(c,{id:first.match,version:first.version},{type:'resign'});
        assert(end.finished);
        return;
     }

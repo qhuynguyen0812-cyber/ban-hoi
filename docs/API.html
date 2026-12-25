@@ -12,7 +12,7 @@
 <li>Gửi JSON cho <code>POST</code>, đặt <code>Content-Type: application/json</code> và <code>X-CSRF</code> bằng giá trị vừa nhận. Trình duyệt tự gửi cookie HttpOnly và Origin. PHP kiểm tra Origin đúng với <code>url</code> trong cấu hình. Thân yêu cầu tối đa 65.536 byte.</li>
 <li>Đăng nhập hoặc tạo khách, đọc lại <code>boot</code> và mở Socket.IO với vé mới. Khách dùng được <code>quick</code>, <code>join</code>, <code>watch</code>. Thành viên tạo được phòng tùy chỉnh và đấu hạng.</li>
 <li>Đọc <code>GET room&amp;id=...</code>. Khi tới lượt mình, gửi <code>POST play</code> kèm mã ván, phiên bản đã đọc, mã lệnh ngẫu nhiên và hành động. Không gửi trạng thái cả bàn.</li>
-<li>Khi nhận <code>match</code> hoặc xác nhận HTTP, đọc phòng. Nếu thông báo đến trễ, bỏ bản cũ. Khi kết thúc, đọc <code>summary</code>. Chỉ người có mặt trong ván xem được từng bước bằng <code>replay</code>.</li>
+<li>Dùng <code>view</code> trong phản hồi Cờ vua nếu đúng ván, đúng ghế và đúng phiên bản kế tiếp. Nếu chưa có dữ liệu mới, đọc <code>GET room</code> khi nhận <code>match</code> hoặc xác nhận HTTP. Bỏ qua phiên bản đã hiển thị. Khi kết thúc, đọc <code>summary</code>. Chỉ người có mặt trong ván xem được từng bước bằng <code>replay</code>.</li>
 </ol>
 <p>Ví dụ sau chạy trên trang Bàn Hội với một phiên QA đang có bàn cờ vua. Đoạn mã chỉ minh họa cách tạo thân yêu cầu từ dữ liệu trả về. Nó không gửi nước đi.</p>
 <pre><code class="language-js">function chessRequest(room, move) {
@@ -23,10 +23,13 @@
     match: m.id,
     version: m.version,
     command: crypto.randomUUID(),
+    withView: true,
     action: { type: 'move', move }
   }
 }
 </code></pre>
+<p>Với Cờ vua, trình duyệt có thể hiển thị ngay nước nằm trong <code>state.legal</code> và khóa bàn trong lúc gửi. Lượt, mốc đồng hồ, nhật ký và kết quả do PHP quyết định. Nếu PHP từ chối, giao diện bỏ hình tạm và đồng bộ lại bàn. Khi đã nhận biên nhận nhưng chưa tải được bàn mới, giao diện giữ khóa và chờ đồng bộ.</p>
+<p><code>view</code> có cùng cấu trúc với <code>room.match</code> của ghế vừa đi. PHP lấy dữ liệu trong cùng giao dịch ghi nước đi. Nếu tín hiệu <code>match</code> cho phiên bản kế tiếp đến trước phản hồi trong lúc gửi, trình duyệt đợi tối đa 140 ms rồi đọc lại phòng nếu vẫn thiếu phiên bản đó.</p>
 <p>Thành công trả <code>{"data": ..., "now": ...}</code>. Lỗi trả <code>{"error": "...", "now": ...}</code>. Trường <code>now</code> và các hạn <code>deadline</code> là mili giây Unix. Cột ngày giờ trong SQL lưu UTC. Tuần, tháng và biểu đồ quản trị theo giờ Việt Nam. Giao diện so giờ máy chủ với trung điểm của lượt khứ hồi nhanh nhất trong tối đa 32 mẫu gần đây, giữ mẫu trong 30 giây và đếm tiếp bằng đồng hồ đơn điệu của trình duyệt. Máy chủ luôn kiểm tra hạn thực.</p>
 <div class="tab" tabindex="0"><table>
 <thead>
@@ -232,7 +235,7 @@
 </tr>
 <tr>
 <td><code>play</code></td>
-<td><code>match, version, command, action</code> như ví dụ. Phản hồi <code>match, version, finished</code>, thêm <code>duplicate</code> nếu máy chủ đã nhận cùng lệnh.</td>
+<td><code>match, version, command, action</code> và tùy chọn <code>withView</code> cho nước Cờ vua. Phản hồi <code>match, version, finished</code>, thêm <code>duplicate</code> nếu đã nhận cùng lệnh. Chỉ trả thêm <code>view</code> khi <code>withView: true</code>, hành động là <code>move</code> mới của Cờ vua và ván còn tiếp tục.</td>
 </tr>
 <tr>
 <td><code>friend</code></td>
