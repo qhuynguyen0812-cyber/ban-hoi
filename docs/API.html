@@ -12,12 +12,12 @@
 <li>Gửi JSON cho <code>POST</code>, đặt <code>Content-Type: application/json</code> và <code>X-CSRF</code> bằng giá trị vừa nhận. Trình duyệt tự gửi cookie HttpOnly và Origin. PHP kiểm tra Origin đúng với <code>url</code> trong cấu hình. Thân yêu cầu tối đa 65.536 byte.</li>
 <li>Đăng nhập hoặc tạo khách, đọc lại <code>boot</code> và mở Socket.IO với vé mới. Khách dùng được <code>quick</code>, <code>join</code>, <code>watch</code>. Thành viên tạo được phòng tùy chỉnh và đấu hạng.</li>
 <li>Đọc <code>GET room&amp;id=...</code>. Khi tới lượt mình, gửi <code>POST play</code> kèm mã ván, phiên bản đã đọc, mã lệnh ngẫu nhiên và hành động. Không gửi trạng thái cả bàn.</li>
-<li>Dùng <code>view</code> trong phản hồi Cờ vua nếu đúng ván, đúng ghế và đúng phiên bản kế tiếp. Nếu chưa có dữ liệu mới, đọc <code>GET room</code> khi nhận <code>match</code> hoặc xác nhận HTTP. Bỏ qua phiên bản đã hiển thị. Khi kết thúc, đọc <code>summary</code>. Chỉ người có mặt trong ván xem được từng bước bằng <code>replay</code>.</li>
+<li>Dùng <code>view</code> trong phản hồi Cờ vua và Cờ tướng nếu đúng ván, đúng ghế và đúng phiên bản kế tiếp. Nếu chưa có dữ liệu mới, đọc <code>GET room</code> khi nhận <code>match</code> hoặc xác nhận HTTP. Bỏ qua phiên bản đã hiển thị. Khi kết thúc, đọc <code>summary</code>. Chỉ người có mặt trong ván xem được từng bước bằng <code>replay</code>.</li>
 </ol>
 <p>Ví dụ sau chạy trên trang Bàn Hội với một phiên QA đang có bàn cờ vua. Đoạn mã chỉ minh họa cách tạo thân yêu cầu từ dữ liệu trả về. Nó không gửi nước đi.</p>
 <pre><code class="language-js">function chessRequest(room, move) {
   const m = room.match
-  if (!m || room.slug !== 'chess' || m.me !== m.state.turn) return null
+  if (!m || !['chess','co-tuong'].includes(room.slug) || m.me !== m.state.turn) return null
   if (!m.state.legal.includes(move)) return null
   return {
     match: m.id,
@@ -28,7 +28,7 @@
   }
 }
 </code></pre>
-<p>Với Cờ vua, trình duyệt có thể hiển thị ngay nước nằm trong <code>state.legal</code> và khóa bàn trong lúc gửi. Lượt, mốc đồng hồ, nhật ký và kết quả do PHP quyết định. Nếu PHP từ chối, giao diện bỏ hình tạm và đồng bộ lại bàn. Khi đã nhận biên nhận nhưng chưa tải được bàn mới, giao diện giữ khóa và chờ đồng bộ.</p>
+<p>Với Cờ vua và Cờ tướng, trình duyệt có thể hiển thị ngay nước nằm trong <code>state.legal</code> và khóa bàn trong lúc gửi. Lượt, mốc đồng hồ, nhật ký và kết quả do PHP quyết định. Nếu PHP từ chối, giao diện bỏ hình tạm và đồng bộ lại bàn. Khi đã nhận biên nhận nhưng chưa tải được bàn mới, giao diện giữ khóa và chờ đồng bộ.</p>
 <p><code>view</code> có cùng cấu trúc với <code>room.match</code> của ghế vừa đi. PHP lấy dữ liệu trong cùng giao dịch ghi nước đi. Nếu tín hiệu <code>match</code> cho phiên bản kế tiếp đến trước phản hồi trong lúc gửi, trình duyệt đợi tối đa 140 ms rồi đọc lại phòng nếu vẫn thiếu phiên bản đó.</p>
 <p>Thành công trả <code>{"data": ..., "now": ...}</code>. Lỗi trả <code>{"error": "...", "now": ...}</code>. Trường <code>now</code> và các hạn <code>deadline</code> là mili giây Unix. Cột ngày giờ trong SQL lưu UTC. Tuần, tháng và biểu đồ quản trị theo giờ Việt Nam. Giao diện so giờ máy chủ với trung điểm của lượt khứ hồi nhanh nhất trong tối đa 32 mẫu gần đây, giữ mẫu trong 30 giây và đếm tiếp bằng đồng hồ đơn điệu của trình duyệt. Máy chủ luôn kiểm tra hạn thực.</p>
 <div class="tab" tabindex="0"><table>
@@ -168,7 +168,7 @@
 </tbody>
 </table></div>
 <h2 id="ghi-du-lieu-bang-post">Ghi dữ liệu bằng POST</h2>
-<p>Các trường kiểu cờ dùng JSON <code>true</code> hoặc <code>false</code>. Trong bảng, <code>game</code> nhận một trong <code>chess, sac, ludo, pho, cau-may, dao-ngoc</code>. Các lựa chọn luật mặc định đã có trong <code>boot.games[].default_rules</code>.</p>
+<p>Các trường kiểu cờ dùng JSON <code>true</code> hoặc <code>false</code>. Trong bảng, <code>game</code> nhận một trong <code>chess, sac, ludo, pho, cau-may, dao-ngoc, co-tuong</code>. Các lựa chọn luật mặc định đã có trong <code>boot.games[].default_rules</code>.</p>
 <div class="tab" tabindex="0"><table>
 <thead>
 <tr>
@@ -235,7 +235,7 @@
 </tr>
 <tr>
 <td><code>play</code></td>
-<td><code>match, version, command, action</code> và tùy chọn <code>withView</code> cho nước Cờ vua. Phản hồi <code>match, version, finished</code>, thêm <code>duplicate</code> nếu đã nhận cùng lệnh. Chỉ trả thêm <code>view</code> khi <code>withView: true</code>, hành động là <code>move</code> mới của Cờ vua và ván còn tiếp tục.</td>
+<td><code>match, version, command, action</code> và tùy chọn <code>withView</code> cho nước Cờ vua hoặc Cờ tướng. Phản hồi <code>match, version, finished</code>, thêm <code>duplicate</code> nếu đã nhận cùng lệnh. Chỉ trả thêm <code>view</code> khi <code>withView: true</code>, hành động là <code>move</code> mới của Cờ vua hoặc Cờ tướng và ván còn tiếp tục.</td>
 </tr>
 <tr>
 <td><code>friend</code></td>
@@ -263,7 +263,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Thời gian mỗi lượt là 15, 30, 45, 60, 90 hoặc 120 giây. <code>match.deadline</code> là mốc kết thúc theo mili giây Unix. Trong Phố hội, các thao tác của cùng lượt giữ nguyên hạn. Trong Cờ cá ngựa, tung và chọn ngựa cùng lượt dùng chung hạn, lượt thưởng được cấp hạn mới. Khi hết giờ, worker xử lý các bước bắt buộc, mỗi bước vẫn có phiên bản và sự kiện riêng. Với Cờ vua, giới hạn lượt và đồng hồ toàn ván cùng có hiệu lực. Đề nghị hoặc từ chối hòa không dừng đồng hồ.</p>
+<p>Thời gian mỗi lượt là 15, 30, 45, 60, 90 hoặc 120 giây. <code>match.deadline</code> là mốc kết thúc theo mili giây Unix. Trong Phố hội, các thao tác của cùng lượt giữ nguyên hạn. Trong Cờ cá ngựa, tung và chọn ngựa cùng lượt dùng chung hạn, lượt thưởng được cấp hạn mới. Khi hết giờ, worker xử lý các bước bắt buộc, mỗi bước vẫn có phiên bản và sự kiện riêng. Với Cờ vua và Cờ tướng, giới hạn lượt và đồng hồ toàn ván cùng có hiệu lực. Đề nghị hoặc từ chối hòa không dừng đồng hồ.</p>
 <div class="tab" tabindex="0"><table>
 <thead>
 <tr>
@@ -273,6 +273,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Cờ tướng</td>
+<td><code>clock</code> 180, 300, 600, 900, 1800 giây mỗi bên</td>
+<td><code>move</code> kèm <code>move</code> như <code>h2e2</code>. <code>offer, accept, decline</code> dùng để mời hòa và trả lời.</td>
+</tr>
 <tr>
 <td>Cờ vua</td>
 <td><code>clock</code> 180, 300, 600, 900, 1800 giây mỗi bên</td>
@@ -305,6 +310,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>Với <code>co-tuong</code>, <code>state.board</code> gồm 90 ký tự theo thứ tự a9 tới i9, rồi a8 tới i8, cuối cùng a0 tới i0. Đỏ là ghế có chỉ số 0 và đi trước. <code>K A B N R C P</code> lần lượt là Tướng, Sĩ, Tượng, Mã, Xe, Pháo, Tốt đỏ. Đen dùng chữ thường. Dấu chấm là giao điểm trống. <code>state.legal</code> là mảng các chuỗi bốn ký tự từ điểm đi tới điểm đến. Ví dụ <code>{"type":"move","move":"h2e2"}</code> đưa Pháo vào giữa. PHP loại nước tự chiếu và lộ mặt Tướng. Máy chủ giữ lịch sử lặp thế và lệnh UCI nội bộ. Khi <code>state.legal</code> trống, bên tới lượt thua dù có bị chiếu hay không.</p>
 <p>Trong Cầu Mây, <code>state.legal</code> cho biết đường xuất phát, cờ <code>far</code>, điểm và phần thưởng của từng ô. <code>nextGust</code> đếm số cờ mới còn lại tới lượt đổi gió, có giá trị <code>null</code> nếu trong ván không còn mốc. Lượt thưởng nhận đồng hồ mới. Trong Đảo Ngọc, <code>reefs</code> cho biết phần thưởng và nguy cơ hiện tại. <code>cargo</code> là điểm trên thuyền, <code>gems</code> đếm màu, <code>score</code> là điểm đã cất. Máy chủ gieo sau khi xác thực hành động và lưu kết quả vào <code>last</code> để xem lại. Hai trò dùng dữ liệu bàn công khai cho ghế và người xem. Lệnh từ khán giả bị từ chối, chỉ người trong ván có quyền xem lại.</p>
 <p>Tất cả nhận <code>resign</code>. Hành động <code>void</code> chỉ phát sinh từ quản trị. Các thao tác quản trị gồm khóa hoặc mở bằng <code>status</code>, phân quyền <code>role</code>, chỉnh <code>game</code> với <code>enabled, rules</code>, kiểm duyệt <code>comment</code>, ẩn <code>message</code> bị báo cáo, xử lý <code>report</code> với <code>value, reply</code>, <code>close</code> phòng và gửi <code>broadcast, newsletter</code> với <code>title, body</code>. Mỗi lệnh quản trị cần lý do và được ghi nhật ký.</p>
 <h2 id="muc-may">Mức máy</h2>
@@ -320,12 +326,12 @@
 <tbody>
 <tr>
 <td><code>expert</code></td>
-<td>Mặc định cả sáu trò</td>
-<td>PHP nâng cao hoặc Stockfish 19 cho Cờ vua</td>
+<td>Mặc định cả bảy trò</td>
+<td>PHP nâng cao, Stockfish 19 cho Cờ vua, Fairy-Stockfish 14 Largeboard cho Cờ tướng</td>
 </tr>
 <tr>
 <td><code>practice</code></td>
-<td>Cả sáu trò</td>
+<td>Cả bảy trò</td>
 <td>Máy cơ bản</td>
 </tr>
 <tr>
@@ -335,7 +341,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Phòng dùng mặc định giữ nguyên JSON luật để ghép được với bàn cũ. Ván có ghế máy lưu <code>match.state.botLevel</code> từ lúc bắt đầu. Mỗi lượt máy ghi <code>lastBotEngine</code> là <code>basic</code>, <code>php</code> hoặc <code>stockfish</code>. Tình trạng tệp Stockfish lúc khởi động không bảo đảm tiến trình bên ngoài luôn đáp ứng. Khi cần, PHP sẽ chọn nước dự phòng. Kết quả ván với máy để trống <code>elo_before</code> và <code>elo_after</code>.</p>
+<p>Phòng dùng mặc định giữ nguyên JSON luật để ghép được với bàn cũ. Ván có ghế máy lưu <code>match.state.botLevel</code> từ lúc bắt đầu. Mỗi lượt máy ghi <code>lastBotEngine</code> là <code>basic</code>, <code>php</code>, <code>stockfish</code> hoặc <code>fairy-stockfish</code>. Tình trạng tệp Stockfish lúc khởi động không bảo đảm tiến trình bên ngoài luôn đáp ứng. Khi cần, PHP sẽ chọn nước dự phòng. Kết quả ván với máy để trống <code>elo_before</code> và <code>elo_after</code>.</p>
 <p>Máy lấy ảnh chụp trạng thái trước khi tính, không giữ khóa phòng khi chờ. Lệnh UCI chỉ có vị trí quân và chuỗi nước đi. Khi ghi, PHP khóa phòng rồi khóa đúng phiên bản ván, kiểm tra lại người điều khiển ghế, luật và đồng hồ. Người thật hết giờ và máy thay người mất kết nối dùng quy tắc tự động riêng. Sắc màu chỉ dùng bài của chính ghế và thông tin công khai để ước lượng.</p>
 <h2 id="su-kien-socketio">Sự kiện Socket.IO</h2>
 <p>Trình duyệt tải thư viện từ máy chủ Bàn Hội, mở Socket.IO tại <code>boot.socket.origin</code> qua WebSocket và cung cấp <code>ticket</code> qua hàm <code>auth</code> khi kênh mở. Vé có hạn 15 phút. Trình duyệt chủ động thay ở phút 13. Nếu khách đăng nhập khi kết nối đang mở, trình duyệt dùng vé mới nhất cùng nguồn trước lần xác thực đầu tiên. Sau khi đã gửi vé, đổi tài khoản sẽ tạo kết nối mới. Khi kết nối sẵn sàng, trang đọc lại bàn và tin nhắn để lấy cả thay đổi xảy ra trong lúc chờ. Kênh cá nhân do máy chủ suy từ vé. Không có lệnh chọn kênh hay đi quân do trình duyệt gửi qua Socket.IO.</p>

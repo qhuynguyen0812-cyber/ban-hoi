@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="maple" x1=".1" y1="0" x2=".7" y2="1">
+   <stop stop-color="#efa957"/><stop offset=".13" stop-color="#ffd896"/><stop offset=".48" stop-color="#f6bf77"/><stop offset=".78" stop-color="#f8ce8b"/><stop offset="1" stop-color="#e9a45c"/>
+  </linearGradient>
+  <pattern id="grain" width="900" height="186" patternUnits="userSpaceOnUse">
+    <path fill="#bf6820" opacity=".08" d="M0 8Q214 28 401 12T900 10V28Q582 14 385 33T0 20ZM0 61C369 69 612 30 900 45V60C609 44 412 76 0 69ZM0 121Q270 89 490 121T900 117V140Q705 170 450 128T0 147ZM0 161Q285 149 529 169T900 168V183Q750 187 529 176T0 170Z"/>
+    <path fill="none" stroke="#fff2b8" opacity=".34" stroke-width="3" d="M0 22Q204 42 403 22T900 14M0 83Q422 86 557 69T900 67M0 94Q423 93 562 79T900 78M0 137Q260 101 480 137T900 130M0 155Q270 139 543 164T900 160"/>
+  </pattern>
+ </defs>
+ <rect width="900" height="1000" fill="url(#maple)"/>
+ <rect width="900" height="1000" fill="url(#grain)"/>
+ <g fill="none" stroke="#783d1e">
+  <rect x="40" y="40" width="820" height="920" stroke-width="4"/>
+  <path d="M50 50V950M850 50V950M50 50H850M50 150H850M150 50V450M150 550V950M50 250H850M250 50V450M250 550V950M50 350H850M350 50V450M350 550V950M50 450H850M450 50V450M450 550V950M50 550H850M550 50V450M550 550V950M50 650H850M650 50V450M650 550V950M50 750H850M750 50V450M750 550V950M50 850H850M50 950H850M350 50L550 250M550 50L350 250M350 750L550 950M550 750L350 950" stroke-width="2.65"/>
+  <path d="M129 242h13v-13M129 258h13v13M171 242h-13v-13M171 258h-13v13M729 242h13v-13M729 258h13v13M771 242h-13v-13M771 258h-13v13M71 342h-13v-13M71 358h-13v13M229 342h13v-13M229 358h13v13M271 342h-13v-13M271 358h-13v13M429 342h13v-13M429 358h13v13M471 342h-13v-13M471 358h-13v13M629 342h13v-13M629 358h13v13M671 342h-13v-13M671 358h-13v13M829 342h13v-13M829 358h13v13M71 642h-13v-13M71 658h-13v13M229 642h13v-13M229 658h13v13M271 642h-13v-13M271 658h-13v13M429 642h13v-13M429 658h13v13M471 642h-13v-13M471 658h-13v13M629 642h13v-13M629 658h13v13M671 642h-13v-13M671 658h-13v13M829 642h13v-13M829 658h13v13M129 742h13v-13M129 758h13v13M171 742h-13v-13M171 758h-13v13M729 742h13v-13M729 758h13v13M771 742h-13v-13M771 758h-13v13" stroke-width="3.4"/>
+  <path stroke-width="3" opacity=".6" d="M361 498Q381 484 402 498T444 498T486 498T528 498M381 515Q394 509 406 515T445 515T481 515T510 515"/>
+  <path fill="#8e4b26" d="M97 500l9-9 9 9-9 9zM785 500l9-9 9 9-9 9z"/>
+ </g>
+ <g fill="#84401e" font-family="Georgia,serif" font-weight="bold" font-size="34" text-anchor="middle" letter-spacing="4">
+  <text x="228" y="514">SỞ HÀ</text><text x="662" y="514">HÁN GIỚI</text>
+ </g>
+</svg>

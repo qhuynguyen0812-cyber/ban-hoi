@@ -23,7 +23,7 @@ export function livebar(){
 export const createBtn=()=>action('create','Tạo phòng','plus','primary')
 export const codeBtn=()=>action('code','Nhập mã phòng','hash','soft')
 const quickBtn=slug=>action('play-options','Chơi ngay','play','primary',`data-game="${h(slug||'')}"`)
-const newGame=g=>['cau-may','dao-ngoc'].includes(g.slug)
+const newGame=g=>g.slug==='co-tuong'
 export function cards(games){
  if(!games.length)return empty('Chưa có trò phù hợp','Thử thay đổi bộ lọc.','gamepad-2',link('#games','Xóa bộ lọc'))
  const list=[...games].sort((a,b)=>Number(newGame(b))-Number(newGame(a)))
@@ -118,6 +118,7 @@ export function suggest(input){
 }
 export function rulesField(g,rules=g.default_rules){
  switch(g.slug){
+ case 'co-tuong':
  case 'chess':return select('clock','Đồng hồ mỗi bên',[180,300,600,900,1800].map(t=>[t,t/60+' phút']),rules.clock)
  case 'sac':return select('hand','Bài ban đầu',numbers(9,4,' lá'),rules.hand)
  case 'ludo':return toggle('safe','Bảo vệ các ô xuất phát',rules.safe)
@@ -143,7 +144,7 @@ export function botHint(g,level){
    const aim=level==='strong'?'Mục tiêu 2.200 Elo':level==='club'?'Mục tiêu 1.600 Elo':'Sức tối đa trong thời gian mỗi nước'
    return 'Stockfish 19 · '+aim+'. Ván với máy không tính Elo.'
  }
- const tip={chess:'Tính nước đáp trả và các đòn bắt quân.',sac:'Tính chuỗi đánh liên tiếp và đoán màu từ các lượt rút.',ludo:'Biết né đòn và chặn ngựa sắp về đích.',pho:'Ước tính tiền thuê trước khi mua hoặc xây.', 'cau-may':'Tính trước lượt đổi gió và chặn đường nối cờ.', 'dao-ngoc':'Cân nhắc cả sóng xoáy và nước đáp trả.'}
+ const tip={'co-tuong':'Tính các đường chiếu, bắt quân và nước phản công.',chess:'Tính nước đáp trả và các đòn bắt quân.',sac:'Tính chuỗi đánh liên tiếp và đoán màu từ các lượt rút.',ludo:'Biết né đòn và chặn ngựa sắp về đích.',pho:'Ước tính tiền thuê trước khi mua hoặc xây.', 'cau-may':'Tính trước lượt đổi gió và chặn đường nối cờ.', 'dao-ngoc':'Cân nhắc cả sóng xoáy và nước đáp trả.'}
  return tip[g.slug]+' Ván với máy không tính Elo.'
 }
 export function arrangeRoom(r=null,slug=''){

@@ -8,7 +8,7 @@ from browser_log import Journal
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'output/playwright'
 BOARDS={'chess':'.chess-board','sac':'.color-table','ludo':'.ludo-board','pho':'.town-board',
-        'cau-may':'.sky-grid','dao-ngoc':'.sea-map'}
+        'cau-may':'.sky-grid','dao-ngoc':'.sea-map','co-tuong':'.xq-board'}
 
 def target(profile,engine):
     if not __debug__ or profile not in ('qa','trial') or engine not in ('chrome','webkit'):
@@ -95,6 +95,10 @@ def run(profile,engine):
                     action('flip')
                     tap('[data-square=e2]')
                     first=play('[data-square=e4].legal')
+                elif slug=='co-tuong':
+                    action('flip')
+                    tap('[data-square=h2]')
+                    first=play('[data-square=e2].legal')
                 elif slug=='cau-may':
                     first=play('.sky-tile.far:enabled')
                 elif slug=='dao-ngoc':

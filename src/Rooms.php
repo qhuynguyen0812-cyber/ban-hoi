@@ -5,7 +5,7 @@ namespace BanHoi;
 final class Rooms {
     public static function rule(string $slug,array $a): array {
         return match($slug){
-            'chess'=>['clock'=>choice(num($a['clock']??600),[180,300,600,900,1800])],
+            'chess','co-tuong'=>['clock'=>choice(num($a['clock']??600),[180,300,600,900,1800])],
             'sac'=>['hand'=>num($a['hand']??6,4,9)],
             'ludo'=>['safe'=>flag($a['safe']??false)],
             'pho'=>['rounds'=>choice(num($a['rounds']??18),[8,12,18,25,40])],

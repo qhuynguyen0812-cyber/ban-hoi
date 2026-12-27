@@ -1,4 +1,4 @@
-import {$,$$,h,icon,action,only,field,select,submit,toast,modal,close,avatar,userName,fmt,now,state,post,get,sound,link,results,confirmBox} from './ui.js'
+import {$,$$,h,icon,clockGame,action,only,field,select,submit,toast,modal,close,avatar,userName,fmt,now,state,post,get,sound,link,results,confirmBox} from './ui.js'
 import {skyways,pearls,islandStats} from './islands.js'
 import {chessPreview,animateChess} from './motion.js'
 const letters='abcdefgh',pnames={p:'Tốt',b:'Tượng',q:'Hậu',k:'Vua',r:'Xe',n:'Mã'}
@@ -16,20 +16,49 @@ const sending=m=>pending&&m&&pending.id===m.id&&pending.version===m.version&&pen
 const pendingLabel=()=>pending.syncing?'Đang đồng bộ…':'Đang gửi nước đi…'
 const playBtn=(type,label,sym='',active=true,attrs='',cls='primary')=>action('move',label,sym,cls,`data-type="${type}" ${active?'':'disabled'} ${attrs}`)
 const pieceLabel=p=>p==='.'?'Trống':pnames[p.toLowerCase()]+' '+(p===p.toLowerCase()?'đen':'trắng')
-function chess(s,me,can,replay,preview){
+// Nét khắc là đường SVG nội bộ, không phụ thuộc phông chữ Hán trên thiết bị.
+const xqNames={p:'Tốt',b:'Tượng',a:'Sĩ',k:'Tướng',r:'Xe',n:'Mã',c:'Pháo'}
+let vietnamese=false
+try{vietnamese=localStorage.getItem('banhoi-xiangqi-labels')==='vi'}catch{}
+function xqMan(p){
+ const label=xqNames[p.toLowerCase()]
+ return `<svg class="chessman xq-man ${p===p.toUpperCase()?'vermilion':'ink'}" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="42" stroke-width="3.5"/><circle cx="50" cy="50" r="37.8" stroke-width="1.25"/>
+  <use href="assets/co-tuong.svg#xq-${p}" transform="translate(20 20) scale(.06)"/>
+  <text x="50" y="59" font-size="${label.length>2?28:33}" ${label.length>4?'textLength="71" lengthAdjust="spacingAndGlyphs"':''}>${label}</text>
+ </svg>`
+}
+function notation(name,flip,xq){
+ const rank=name[0]===(flip?(xq?'i':'h'):'a')
+ const file=name[1]===(xq?(flip?'9':'0'):(flip?'8':'1'))
+ return (rank?`<small class="rank" aria-hidden="true">${name[1]}</small>`:'')+
+        (file?`<small class="file" aria-hidden="true">${name[0]}</small>`:'')
+}
+function xqNote(s,can){
+ if(s.reason)return s.reason
+ if(!s.last&&s.offer===null)return can?'Đỏ đi trước · Chọn quân để xem nước đi':'Đỏ đi trước'
+ const prefix=s.check?(s.turn?'Đen':'Đỏ')+' bị chiếu · ':''
+ return prefix+s.note.replace(/ · Chiếu$/,'')
+}
+function chess(s,me,can,replay,preview,xq){
  const flip=(me===1)!==rotated
- const initial=can?(s.legal.find(m=>m.startsWith(me?'e7':'e2'))||s.legal[0])?.slice(0,2):null
+ const initialFile=xq?(me?'h7':'b2'):(me?'e7':'e2')
+ const initial=can?(s.legal.find(m=>m.startsWith(initialFile))||s.legal[0])?.slice(0,2):null
  const squares=[...s.board].map((p,i)=>{
-  const name=sq(i),rank=8-Math.floor(i/8),file=i%8
+  const name=xq?'abcdefghi'[i%9]+(9-Math.floor(i/9)):sq(i)
   const last=s.last?.startsWith(name)||s.last?.slice(2,4)===name
   const check=s.check&&p===(s.turn?'k':'K')
-  return `<button type="button" class="square-cell ${p!=='.'?'occupied':''} ${(rank+file)%2?'shade':''} ${last?'last':''} ${check?'check':''}" data-action="square" tabindex="${initial===name?0:-1}" data-square="${name}" aria-label="${name} · ${pieceLabel(p)}" ${can?'':'disabled'}>
-  ${p==='.'?'':chessMan(p)}${file===(flip?7:0)?'<small class="rank">'+rank+'</small>':''}${rank===(flip?8:1)?'<small class="file">'+letters[file]+'</small>':''}</button>`
+  const label=xq&&p!=='.'?xqNames[p.toLowerCase()]+' '+(p===p.toUpperCase()?'đỏ':'đen'):pieceLabel(p)
+  const shade=!xq&&(8-Math.floor(i/8)+i%8)%2
+  return `<button type="button" class="square-cell ${p!=='.'?'occupied':''} ${shade?'shade':''} ${last?'last':''} ${check?'check':''}" data-action="square" tabindex="${initial===name?0:-1}" data-square="${name}" aria-label="${name} · ${label}${xq&&check?' · Bị chiếu':''}" ${can?'':'disabled'}>
+  ${p==='.'?'':xq?xqMan(p):chessMan(p)}${notation(name,flip,xq)}</button>`
  })
  if(flip)squares.reverse()
  const offer=s.offer!==null&&!replay?`<div class="offer">${s.offer===me?'Đã gửi lời mời hòa':me===null?'Có lời mời hòa':'Đối thủ xin hòa '+playBtn('accept','Đồng ý','check',true,'','pale mini')+playBtn('decline','Từ chối','x',true,'','soft mini')}</div>`:''
- return `<div class="chess-layout">${offer}<div class="chess-board" role="group" aria-label="Bàn cờ vua" ${preview?`data-sending="${h(s.last)}" aria-busy="true"`:''}>${squares.join('')}</div>
- <div class="actions center board-actions">${action('flip','Xoay bàn','rotate-cw','soft mini')}${replay||me===null?'':playBtn('offer','Xin hòa','handshake',can&&s.offer===null&&s.canOffer!==false,'','soft mini')}${s.check?'<b class="red">'+(s.reason==='Chiếu hết'?'Chiếu hết':'Đang bị chiếu')+'</b>':''}
+ const cls=xq?' xq-board'+(vietnamese?' vietnamese':''):''
+ return `<div class="chess-layout">${offer}<div class="chess-board${cls}" data-cols="${xq?9:8}" role="group" aria-label="Bàn cờ ${xq?'tướng':'vua'}" ${preview?`data-sending="${h(s.last)}" aria-busy="true"`:''}>${squares.join('')}</div>
+ ${xq?`<div class="xq-note ${s.check?'red':''}" role="status">${h(preview?pendingLabel():xqNote(s,can))}</div>`:''}
+ <div class="actions center board-actions">${action('flip','Xoay bàn','rotate-cw','soft mini')}${xq?action('piece-labels',vietnamese?'Chữ Hán':'Tên Việt','','soft mini','title="Đổi cách ghi tên quân"'):''}${replay||me===null?'':playBtn('offer','Xin hòa','handshake',can&&s.offer===null&&s.canOffer!==false,'','soft mini')}${!xq&&s.check?'<b class="red">'+(s.reason==='Chiếu hết'?'Chiếu hết':'Đang bị chiếu')+'</b>':''}
  </div></div>`
 }
 function cardLabel(c){return (faceNames[c.slice(1)]||c.slice(1))+' · '+suitNames[c[0]]}
@@ -128,7 +157,7 @@ export function lotModal(index=null){
 export function board(slug,match,replay=false){
  const {state:s,me,people}=match
  if(!replay&&pending?.syncing&&!sending(match))pending=null
- const preview=!replay&&slug==='chess'&&sending(match)?pending.preview:null
+ const preview=!replay&&clockGame(slug)&&sending(match)?pending.preview:null
  const can=!replay&&!preview&&me!==null&&s.turn===me&&!s.out.includes(me)
  if(selection?.match?.id!==match.id)rotated=false
  selection={s,me,people,can,replay,slug,match}
@@ -137,12 +166,12 @@ export function board(slug,match,replay=false){
  const turn=preview?pendingLabel():replay?'Xem lại':me===null?'Khán giả':s.out.includes(me)?'Đã rời ván':can?'Lượt của bạn':'Lượt '+h(userName(people[s.turn]))
  const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${icon(can?'sparkles':replay?'history':'hourglass',17)} <span>${turn}</span></b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
  const row=`<div class="player-strip">${people.map((p,i)=>{
-  const extra=slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':slug==='ludo'?seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4':islandStats(slug,s,i)
+  const extra=slug==='co-tuong'?(i?'Đen':'Đỏ'):slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':slug==='ludo'?seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4':islandStats(slug,s,i)
   return `<div class="board-player ${(s.winners?s.winners.includes(i):s.turn===i)?'current':''} ${s.out.includes(i)?'out':''}" style="--team:${palette[i]}">
-   ${slug==='chess'?avatar({...p,avatar_url:p.avatar_url||'bot'},'small'):`<b>${i+1}</b>`}<div class="grow"><strong>${me===i?'Bạn':h(userName(p))}</strong><small>${s.out.includes(i)?'Đã loại':extra}${p.user_id&&p.controller==='bot'?' · Máy chơi thay':p.disconnected_at?' · Mất mạng':''}</small></div>
-   ${slug==='chess'?`<b class="chess-time" data-clock="${s.clocks[i]}" data-clock-start="${s.turn===i&&!replay?s.at:0}"></b>`:''}</div>`
+   ${clockGame(slug)?avatar({...p,avatar_url:p.avatar_url||'bot'},'small'):`<b>${i+1}</b>`}<div class="grow"><strong>${me===i?'Bạn':h(userName(p))}</strong><small>${s.out.includes(i)?'Đã loại':extra}${p.user_id&&p.controller==='bot'?' · Máy chơi thay':p.disconnected_at?' · Mất mạng':''}</small></div>
+   ${clockGame(slug)?`<b class="chess-time" data-clock="${s.clocks[i]}" data-clock-start="${s.turn===i&&!replay?s.at:0}"></b>`:''}</div>`
  }).join('')}</div>`
- if(slug==='chess')return head+row+chess(preview||s,me,can,replay,preview)
+ if(clockGame(slug))return head+row+chess(preview||s,me,can,replay,preview,slug==='co-tuong')
  return head+row+({sac:colors,ludo,pho:town,'cau-may':skyways,'dao-ngoc':pearls}[slug])(s,me,can,replay)
 }
 export function ticks(){
@@ -157,10 +186,16 @@ export function ticks(){
  })
 }
 export function mark(){
- if(!selection||selection.slug!=='chess')return
+ if(!selection||!clockGame(selection.slug))return
  const legal=selection.s.legal
+ const note=$('.xq-note')
+ if(note&&!sending(selection.match)){
+   const cell=chosen&&$('.xq-board .square-cell[data-square="'+chosen+'"]')
+   note.textContent=cell?cell.getAttribute('aria-label')+' · '+legal.filter(m=>m.startsWith(chosen)).length+' nước hợp lệ':xqNote(selection.s,selection.can)
+ }
  $$('.square-cell').forEach(el=>{
   const value=el.dataset.square
+  if(note&&selection.can)el.setAttribute('aria-pressed',String(value===chosen))
   el.classList.toggle('selected',value===chosen)
   el.classList.toggle('legal',!!chosen&&legal.some(m=>m.startsWith(chosen+value)))
  })
@@ -168,10 +203,10 @@ export function mark(){
 // Chỉ thay phần nhìn. Giữ nguyên state.table, phiên bản, nhật ký và hai đồng hồ
 // cho đến khi nhận được ảnh chụp do PHP xác nhận.
 function paintChess(match){
- const panel=$('#board-zone .play-panel.chess')
+ const panel=$('#board-zone .play-panel:is(.chess,.co-tuong)')
  if(!panel||selection?.replay)return
  chosen=null
- panel.innerHTML=board('chess',match)
+ panel.innerHTML=board(selection.slug,match)
  ticks()
 }
 function releaseMove(request){
@@ -200,7 +235,7 @@ export async function sendMove(action,handler){
   try{
    if(!navigator.onLine)throw Error('Đang ngoại tuyến. Hãy nối mạng và kiểm tra lượt trước khi đi.')
    const body={match:match.id,version:match.version,command,action}
-   if(slug==='chess'&&can&&action.type==='move'&&s.legal.includes(action.move)){
+   if(clockGame(slug)&&can&&action.type==='move'&&s.legal.includes(action.move)){
      body.withView=true
      request.preview=chessPreview(s,action.move)
      paintChess(match)
@@ -250,6 +285,13 @@ export async function boardClick(op,d,handler){
  const {me,s,can,match,replay}=selection
  const go=a=>{if(match.id!==selection.match.id||match.version!==selection.match.version)throw Error('Bàn vừa thay đổi. Hãy kiểm tra lại lượt.');return sendMove(a,handler)}
  if(op==='lot'||op==='properties')return lotModal(op==='lot'?+d.lot:null)
+ if(op==='piece-labels'&&selection.slug==='co-tuong'){
+   vietnamese=!vietnamese
+   try{localStorage.setItem('banhoi-xiangqi-labels',vietnamese?'vi':'han')}catch{}
+   $('.xq-board').classList.toggle('vietnamese',vietnamese)
+   $('[data-action=piece-labels]').textContent=vietnamese?'Chữ Hán':'Tên Việt'
+   return
+ }
  if(op==='flip'){
    rotated=!rotated
    const parent=$('.chess-board')
@@ -259,8 +301,7 @@ export async function boardClick(op,d,handler){
    $$('.square-cell').forEach(c=>{
     c.querySelectorAll('small').forEach(x=>x.remove())
     const a=c.dataset.square,flip=(me===1)!==rotated
-    if(a[0]===(flip?'h':'a'))c.insertAdjacentHTML('beforeend',`<small class="rank">${a[1]}</small>`)
-    if(a[1]===(flip?'8':'1'))c.insertAdjacentHTML('beforeend',`<small class="file">${a[0]}</small>`)
+    c.insertAdjacentHTML('beforeend',notation(a,flip,selection.slug==='co-tuong'))
    })
    return
  }
@@ -286,4 +327,4 @@ export async function boardClick(op,d,handler){
   return go({type:d.type,...d.horse!==undefined?{horse:+d.horse}:{},...d.lot!==undefined?{lot:+d.lot}:{},...d.cell!==undefined?{cell:+d.cell}:{},...d.reef!==undefined?{reef:+d.reef}:{}})
  }
 }
-export const boardOps=['move','square','flip','card','declare','wild','lot','properties','promote']
+export const boardOps=['move','square','flip','piece-labels','card','declare','wild','lot','properties','promote']

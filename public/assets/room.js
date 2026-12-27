@@ -1,4 +1,4 @@
-import {$,$$,h,icon,state,avatar,userName,game,printBoard,botNames,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,sound,now} from './ui.js'
+import {$,$$,h,icon,clockGame,state,avatar,userName,game,printBoard,botNames,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,sound,now} from './ui.js'
 import {reportBtn} from './account.js'
 import {board,ticks,mark} from './boards.js'
 import {transition} from './motion.js'
@@ -60,7 +60,8 @@ const me=r=>r.seats.find(p=>p.user_id===state.user?.id)
 const canStart=r=>r.seats.length>=2 && r.seats.every(p=>p.ready&&(p.online||!p.user_id))
 export function ruleText(r){
  const v=r.rules
- return ({chess:v.clock/60+' phút mỗi bên',sac:v.hand+' lá ban đầu',ludo:v.safe?'Vạch an toàn':'Đá trên mọi ô',pho:v.rounds+' vòng',
+ if(clockGame(r.slug))return v.clock/60+' phút mỗi bên'
+ return ({sac:v.hand+' lá ban đầu',ludo:v.safe?'Vạch an toàn':'Đá trên mọi ô',pho:v.rounds+' vòng',
   'cau-may':v.wind+' gió mỗi bên','dao-ngoc':v.voyages+' vòng đi biển'})[r.slug]
 }
 export function connectionBadge(){
@@ -80,7 +81,7 @@ export function roomHead(r){
  const level=r.match?.state.botLevel||r.rules.botLevel||'expert'
  const bot=r.seats.some(p=>!p.user_id)
  const engine=r.match?.state.lastBotEngine
- const badge=bot?' · Máy '+botNames[level]+(r.slug==='chess'&&level!=='practice'&&engine?(engine==='stockfish'?' (Stockfish)':' (PHP)'):''):''
+ const badge=bot?' · Máy '+botNames[level]+(clockGame(r.slug)&&level!=='practice'&&engine?(engine==='stockfish'?' (Stockfish)':engine==='fairy-stockfish'?' (Fairy-Stockfish)':' (PHP)'):''):''
  return `<div class="table-heading"><div class="row-flex grow">
  <img src="assets/${r.slug}.svg" alt="" width="84" height="61" class="thumb">
  <div class="grow"><small>${h(r.game)} · ${ranked?'Xếp hạng':r.access_mode==='public'?'Công khai':'Riêng tư'} ${r.watching?'· Đang xem':''}${h(badge)}</small>
@@ -153,13 +154,13 @@ export function redrawTable(r){
  document.body.classList.toggle('in-game',!!r.match)
  if(open && $('.play-log'))$('.play-log').open=true
  if(handY && $('.hand'))$('.hand').scrollTop=handY
- if(r.match&&r.slug==='chess')mark()
+ if(r.match&&clockGame(r.slug))mark()
  animate?.()
  ticks()
 }
 export function playersDialog(){
  const m=state.table.match
- modal('Người chơi',m.people.map((p,i)=>`<div class="person">${avatar({...p,avatar_url:p.avatar_url||'bot'})}<div class="grow"><strong>${p.user_id?profileLink(p):h(userName(p))}</strong><small>Ghế ${p.seat_no} · ${state.table.slug!=='chess'?'Số '+(i+1)+' · ':''}${p.controller==='bot'?(p.user_id?'Máy chơi thay':'Máy '+(botNames[m.state.botLevel]||botNames.practice)):'Người chơi'}</small></div>${p.user_id&&p.user_id!==state.user.id?reportBtn(p.user_id,`data-match="${m.id}"`):''}</div>`).join(''))
+ modal('Người chơi',m.people.map((p,i)=>`<div class="person">${avatar({...p,avatar_url:p.avatar_url||'bot'})}<div class="grow"><strong>${p.user_id?profileLink(p):h(userName(p))}</strong><small>Ghế ${p.seat_no} · ${!clockGame(state.table.slug)?'Số '+(i+1)+' · ':''}${p.controller==='bot'?(p.user_id?'Máy chơi thay':'Máy '+(botNames[m.state.botLevel]||botNames.practice)):'Người chơi'}</small></div>${p.user_id&&p.user_id!==state.user.id?reportBtn(p.user_id,`data-match="${m.id}"`):''}</div>`).join(''))
 }
 export async function inviteDialog(){
  const r=state.table

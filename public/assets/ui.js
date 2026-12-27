@@ -9,6 +9,7 @@ export const botNames={practice:'Tập chơi',club:'Câu lạc bộ',strong:'Thi
 export const state={user:null,games:[],csrf:'',delta:0,room:null,queued:null,unread:0,socket:null,table:null,live:false}
 export const route=()=>location.hash.slice(1).split('?')[0].split('/').map(p=>{try{return decodeURIComponent(p)}catch{return ''}})
 export const params=()=>Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))
+export const clockGame=slug=>slug==='chess'||slug==='co-tuong'
 export const game=g=>state.games.find(x=>x.slug===g)
 export const member=()=>state.user && state.user.role!=='guest'
 export const admin=()=>state.user?.role==='admin'

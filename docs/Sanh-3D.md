@@ -17,7 +17,7 @@ Chạy [Mo-Ban-Hoi.cmd](../Mo-Ban-Hoi.cmd) như bình thường, rồi mở [tra
 | [public/assets/landing.js](../public/assets/landing.js) và [landing.css](../public/assets/landing.css) | Lời mời, kệ trò, nút ngẫu nhiên, cuộn, bố cục và quản lý vòng đời cảnh. |
 | [web/tableau.js](../web/tableau.js), [panda.js](../web/panda.js), [pieces.js](../web/pieces.js) | Góc máy, chuyển động, gấu, quân cờ, bài và xúc xắc 3D. |
 | [web/stage.js](../web/stage.js), [studio.js](../web/studio.js), [craft.js](../web/craft.js) | WebGL, ánh sáng, vật liệu, khôi phục ngữ cảnh và thu hồi tài nguyên. |
-| [art](../art/) | Mã dựng 9 ảnh WebP tĩnh gồm ảnh thay thế đầu trang, 6 bìa và 2 hình cho danh sách trống. |
+| [art](../art/) | Mã dựng 10 ảnh WebP tĩnh gồm ảnh thay thế đầu trang, 7 bìa và 2 hình cho danh sách trống. |
 
 Trên trình duyệt hỗ trợ Worker và OffscreenCanvas, cảnh được dựng trên luồng riêng. Với trình duyệt thiếu các khả năng đó, cảnh chạy trên luồng giao diện. Khi hình nằm ngoài màn hình, thẻ trình duyệt bị ẩn hoặc hộp thoại mở, sảnh ngừng yêu cầu thêm khung hình. Trang vẫn nhận thao tác trong lúc tải cảnh và khi thiếu WebGL 2.
 

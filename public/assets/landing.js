@@ -3,7 +3,7 @@ import {$,h,icon,state,action,link,rating,fmt,empty} from './ui.js'
 
 const art=JSON.parse($('#landing-style').dataset.art)
 const box=game=>Object.hasOwn(art,game.slug)?art[game.slug]:game.image_url
-const newGames=['cau-may','dao-ngoc']
+const newGames=['co-tuong','cau-may','dao-ngoc']
 
 // Đường đi của quân cờ, nét phấn và viền bàn được vẽ theo khổ của cảnh.
 const path=`<svg class="felt-path" viewBox="0 0 1440 565" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
@@ -37,7 +37,8 @@ function gameBox(g){
 }
 export function games(list){
  if(!list.length)return empty('Hiện chưa có trò mở','Mời bạn quay lại sau.','gamepad-2')
- const sorted=[...list].sort((a,b)=>Number(newGames.includes(b.slug))-Number(newGames.includes(a.slug)))
+ const order=g=>newGames.includes(g.slug)?newGames.indexOf(g.slug):newGames.length
+ const sorted=[...list].sort((a,b)=>order(a)-order(b))
  return `<div class="gamegrid">${sorted.map(gameBox).join('')}</div>`
 }
 

@@ -23,6 +23,8 @@ if($studio){
     foreach(['cau-may','dao-ngoc','chess','sac','ludo','pho'] as $slug){
         $art[$slug]='assets/box-'.$slug.'.webp';
     }
+    // Bìa mới là tùy chọn. Nếu tệp chưa sẵn sàng, thẻ sẽ dùng SVG của trò.
+    if(is_file(__DIR__.'/assets/box-co-tuong.webp'))$art['co-tuong']='assets/box-co-tuong.webp';
     // Khi chép dở một bản cập nhật, dùng sảnh cũ cho tới khi đủ tệp.
     foreach([...array_values($art),'assets/landing.js','assets/landing.css'] as $path){
         if(!is_file(__DIR__.'/'.$path)){$studio=false;break;}
@@ -40,7 +42,7 @@ header('X-Content-Type-Options: nosniff');
 header('Permissions-Policy: microphone=(), camera=(), geolocation=()');
 header('Cache-Control: no-store');
 $title='Bàn Hội · Chơi boardgame trực tuyến';
-$desc='Chơi Cầu Mây, Đảo Ngọc và các boardgame khác cùng bạn bè hoặc thử sức với máy.';
+$desc='Chơi Cờ tướng, Cầu Mây, Đảo Ngọc và các boardgame khác cùng bạn bè hoặc thử sức với máy.';
 $url=$origin.'/';
 if(is_string($_GET['room']??null) && preg_match('/^\d{6}$/D',$_GET['room'])){
     $title='Một lời mời từ Bàn Hội';

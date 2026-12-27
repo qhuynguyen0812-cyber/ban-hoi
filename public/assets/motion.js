@@ -1,6 +1,6 @@
-// Cờ vua có thể vẽ trước nước đã nằm trong danh sách hợp lệ của máy chủ.
+// Cờ vua và Cờ tướng có thể vẽ trước nước đã nằm trong danh sách hợp lệ của máy chủ.
 // Hoạt ảnh không thay đổi lượt, đồng hồ hay kết quả ván.
-import {$,$$} from './ui.js'
+import {$,$$,clockGame} from './ui.js'
 
 const center=el=>{
  const r=el.getBoundingClientRect()
@@ -26,19 +26,21 @@ function travel(el,points,hop=false,duration=Math.min(640,205+46*points.length))
 
 const canAnimate=()=>Element.prototype.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden
 const square=name=>$('.chess-board [data-square="'+name+'"]')
-const index=name=>(8-Number(name[1]))*8+name.charCodeAt(0)-97
+const chessIndex=name=>(8-Number(name[1]))*8+name.charCodeAt(0)-97
+const xqIndex=name=>(9-Number(name[1]))*9+name.charCodeAt(0)-97
 const castles={e1c1:'a1d1',e1g1:'h1f1',e8c8:'a8d8',e8g8:'h8f8'}
 function chessPath(s,move){
+ const index=s.board.length===90?xqIndex:chessIndex
  const from=move.slice(0,2),to=move.slice(2,4),piece=s.board[index(from)].toLowerCase()
- return {from,to,piece,rook:piece==='k'?castles[move]:null}
+ return {from,to,piece,index,rook:index===chessIndex&&piece==='k'?castles[move]:null}
 }
 // Chỉ đổi hình quân trên bản sao. PHP đã gửi các ô hợp lệ và ô bắt tốt qua đường.
 export function chessPreview(s,move){
- const {from,to,piece,rook}=chessPath(s,move)
+ const {from,to,piece,rook,index}=chessPath(s,move)
  const cells=[...s.board],target=index(to)
- cells[target]=move[4]?(s.turn?move[4]:move[4].toUpperCase()):cells[index(from)]
+ cells[target]=index===chessIndex&&move[4]?(s.turn?move[4]:move[4].toUpperCase()):cells[index(from)]
  cells[index(from)]='.'
- if(piece==='p'&&target===s.ep)cells[target+(s.turn?-8:8)]='.'
+ if(index===chessIndex&&piece==='p'&&target===s.ep)cells[target+(s.turn?-8:8)]='.'
  if(rook){
    cells[index(rook.slice(2))]=cells[index(rook)]
    cells[index(rook)]='.'
@@ -95,7 +97,7 @@ export function transition(prev,next){
      }
    }
  }
- if(next.slug==='chess'&&fresh.ply===old.ply+1){
+ if(clockGame(next.slug)&&fresh.ply===old.ply+1){
    if($('.chess-board')?.dataset.sending===fresh.last){
      // Phản hồi có thể về ngay giữa hoạt ảnh. Giữ các ô đang trượt tới đích,
      // không kéo quân về ô cũ rồi diễn lại nước vừa bấm.
@@ -177,7 +179,8 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('.sky-tile:enabled,.reef:enabled'))return islandKey(e)
  if(!e.target.matches('.chess-board .square-cell'))return
  const squares=$$('.chess-board .square-cell'),i=squares.indexOf(e.target)
- const delta={ArrowLeft:i%8?-1:0,ArrowRight:i%8===7?0:1,ArrowUp:-8,ArrowDown:8,Home:-(i%8),End:7-i%8}[e.key]
+ const cols=Number(e.target.parentElement.dataset.cols)||8,x=i%cols
+ const delta={ArrowLeft:x?-1:0,ArrowRight:x===cols-1?0:1,ArrowUp:-cols,ArrowDown:cols,Home:-x,End:cols-1-x}[e.key]
  if(delta===undefined)return
  e.preventDefault()
  squares[i+delta]?.focus()

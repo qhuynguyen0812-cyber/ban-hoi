@@ -105,6 +105,13 @@ if($LASTEXITCODE){throw 'Loi cai thu vien JS.'}
 & $node bin/assets.mjs
 if($LASTEXITCODE){throw 'Loi chuan bi giao dien.'}
 try{
+    $null=Get-BanHoiPackage 'fairy-stockfish-14-lb.exe' '2fe12ff0fcad0295482cab7660e1fcc24259cebc4ef164839fb16c9f9cabfc99' @(
+        'https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish-largeboard_x86-64.exe'
+    )
+}catch{
+    Write-Warning ("Co tuong van co may PHP. Khong tai duoc Fairy-Stockfish: " + $_.Exception.Message)
+}
+try{
     & "$PSScriptRoot\stockfish.ps1" -CacheDirectory $cache -CacheOnly:$CacheOnly
 }catch{
     Write-Warning ("May co PHP van hoat dong. Khong tai duoc Stockfish: " + $_.Exception.Message)

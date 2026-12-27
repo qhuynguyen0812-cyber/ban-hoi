@@ -6,4 +6,8 @@ namespace BanHoi;
 // Tách bước xác minh và nạp máy cờ khỏi vòng gửi tín hiệu, đồng hồ của mọi bàn.
 if(PHP_SAPI!=='cli')exit(40);
 require __DIR__.'/../src/bootstrap.php';
-exit(Stockfish::runEngine());
+exit(match($argv[1]??'stockfish'){
+    'stockfish'=>Stockfish::runEngine(),
+    'fairy-stockfish'=>FairyStockfish::runEngine(),
+    default=>40
+});

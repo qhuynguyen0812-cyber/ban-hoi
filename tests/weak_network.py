@@ -3,7 +3,10 @@ import json,sys,time
 from layout import ART,URL,launch,sync_playwright,expect
 from multiplayer import action,click,submitted,fill,move,ready,say,end_dialog
 
-def run(engine):
+def run(engine,game='chess'):
+    assert game in ('chess','co-tuong')
+    suffix=engine if game=='chess' else f'{game}-{engine}'
+    line=('e2e4','e7e5','g1f3') if game=='chess' else ('b2b9','a9b9','h2e2')
     if not __debug__:raise SystemExit('Cần bật assert.')
     errors=[];events=[];checks={}
     with sync_playwright() as pw:
@@ -32,7 +35,7 @@ def run(engine):
         }""")
         checks['delayedMs'],checks['driftMs']=drift
         assert drift[0]>=2350
-        click(a,'#home-games [data-game=chess]')
+        click(a,f'#home-games [data-game={game}]')
         a.locator('[name=mode][value=quick]').check(force=True)
         submitted(a,'play-options')
         a.wait_for_selector('.waiting-panel')
@@ -56,7 +59,7 @@ def run(engine):
         blocked[0]=False
         expect(b.locator('.connection.backup')).to_contain_text('Dự phòng',timeout=7000)
         checks['restoredHTTP']=True
-        b.screenshot(path=str(ART/f'fallback-{engine}.png'),animations='disabled')
+        b.screenshot(path=str(ART/f'fallback-{suffix}.png'),animations='disabled')
         # Cùng gốc thời gian trên máy QA. Tách độ trễ nhận dữ liệu khỏi thời gian tự động
         # cuộn tới nút, chạm, gõ chat và đóng hai hộp thoại trên hai trang khác nhau.
         a.evaluate("""()=>{
@@ -86,13 +89,13 @@ def run(engine):
             b.wait_for_timeout(80)
         assert read.value.status==200
         start=time.monotonic()
-        move(a,'e2e4')
+        move(a,line[0])
         say(a,'Vẫn chơi được qua mạng chậm')
         b.wait_for_selector('[data-version="1"]')
         checks['moveWallMs']=round((time.monotonic()-start)*1000)
         expect(b.locator('#messages')).to_contain_text('Vẫn chơi được',timeout=9000)
         checks['chatWallMs']=round((time.monotonic()-start)*1000)
-        move(b,'e7e5')
+        move(b,line[1])
         a.wait_for_selector('[data-version="2"]')
         start=time.monotonic()
         click(a,'[data-type=resign]')
@@ -112,6 +115,6 @@ def run(engine):
         b.wait_for_url('**/#rooms')
         br.close()
     print(engine,json.dumps(checks),flush=True)
-    (ART/f'fallback-{engine}.json').write_text(json.dumps(checks,indent=2),'utf8')
+    (ART/f'fallback-{suffix}.json').write_text(json.dumps(checks,indent=2),'utf8')
     assert abs(checks['driftMs'])<250 and max(checks[k] for k in ['moveMs','chatMs','resultMs'])<3500,checks
-if __name__=='__main__':run(sys.argv[1] if len(sys.argv)>1 else 'chrome')
+if __name__=='__main__':run(sys.argv[1] if len(sys.argv)>1 else 'chrome',sys.argv[2] if len(sys.argv)>2 else 'chess')

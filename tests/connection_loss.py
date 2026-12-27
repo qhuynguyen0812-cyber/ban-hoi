@@ -3,7 +3,10 @@ import json,sys,time
 from layout import ART,URL,launch,sync_playwright
 from multiplayer import action,click,submitted,move,fill,end_dialog,ready,expect
 
-def run(engine):
+def run(engine,game='chess'):
+    assert game in ('chess','co-tuong')
+    suffix=engine if game=='chess' else f'{game}-{engine}'
+    line=('e2e4','e7e5','g1f3') if game=='chess' else ('b2b9','a9b9','h2e2')
     issues=[];errors=[];checks=[];transfers=[];notices=[];trace=[]
     def check(label,ok):
         (checks if ok else issues).append(label)
@@ -18,7 +21,7 @@ def run(engine):
             page.on('request',lambda r:trace.append(r.method) if 'api.php?op=play' in r.url else None)
             page.goto(URL)
             page.wait_for_selector('.hero')
-        click(a,'#home-games [data-game=chess]')
+        click(a,f'#home-games [data-game={game}]')
         a.locator('[name=mode][value=quick]').check(force=True)
         submitted(a,'play-options')
         a.wait_for_selector('.waiting-panel')
@@ -47,28 +50,28 @@ def run(engine):
         pattern='**/api.php?op=play'
         try:
             a.route(pattern,recorded,times=1)
-            move(a,'e2e4')
+            move(a,line[0])
             for p in [a,b]:expect(p.locator('.board-label')).to_have_attribute('data-version','1')
             a.wait_for_timeout(450)
             notices.extend(a.locator('.notice.bad').all_text_contents())
             check('Mất phản hồi sau khi đã lưu không báo người chơi đi lại',not notices and len(trace)==1 and db(b)['version']==1)
-            a.screenshot(path=str(ART/f'confirmed-{engine}.png'),animations='disabled')
+            a.screenshot(path=str(ART/f'confirmed-{suffix}.png'),animations='disabled')
             b.route(pattern,blocked,times=1)
-            move(b,'e7e5')
+            move(b,line[1])
             b.locator('.notice.bad').wait_for()
             check('Yêu cầu chưa tới máy chủ giữ nguyên lượt và báo lỗi',db(a)['version']==1 and len(trace)==2 and b.locator('.turn-label.mine').count()==1)
-            move(b,'e7e5')
+            move(b,line[1])
             for p in [a,b]:expect(p.locator('.board-label')).to_have_attribute('data-version','2')
             a.context.set_offline(True)
             a.evaluate("window.dispatchEvent(new Event('offline'))")
             a.wait_for_timeout(300)
-            a.screenshot(path=str(ART/f'offline-{engine}.png'),animations='disabled')
+            a.screenshot(path=str(ART/f'offline-{suffix}.png'),animations='disabled')
             check('Báo ngoại tuyến ngay tại bàn, khác trạng thái chờ WebSocket',a.locator('.connection').count() and any(t in a.locator('.connection').inner_text().lower() for t in ['ngoại tuyến','mất mạng','mất kết nối']))
             a.context.set_offline(False)
             a.evaluate("window.dispatchEvent(new Event('online'))")
             a.wait_for_selector('.connection.ok')
             check('Nối mạng giữ bàn và lượt cũ',db(a)['version']==2 and db(a)['id']==match)
-            move(a,'g1f3')
+            move(a,line[2])
             expect(b.locator('.board-label')).to_have_attribute('data-version','3')
             # Xác nhận về chậm sau khi cả hai vừa thấy hộp kết quả qua Socket.IO.
             b.route(pattern,recorded,times=1)
@@ -91,6 +94,6 @@ def run(engine):
                 a.wait_for_url('**/#rooms')
             br.close()
             data=dict(checks=checks,issues=issues,errors=errors,transfers=transfers,engine=engine,match=match,posts=len(trace),notices=notices)
-            (ART/f'loss-{engine}.json').write_text(json.dumps(data,indent=2,ensure_ascii=False),'utf8')
+            (ART/f'loss-{suffix}.json').write_text(json.dumps(data,indent=2,ensure_ascii=False),'utf8')
         assert not errors and not issues, data
-if __name__=='__main__':run(sys.argv[1] if len(sys.argv)>1 else 'chrome')
+if __name__=='__main__':run(sys.argv[1] if len(sys.argv)>1 else 'chrome',sys.argv[2] if len(sys.argv)>2 else 'chess')

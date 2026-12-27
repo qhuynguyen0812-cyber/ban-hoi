@@ -28,7 +28,7 @@ Giữ máy chủ có mạng và tránh để máy ngủ. Sau khi chơi xong, k�
 
 | Bước | Thao tác | Dấu hiệu cần nhìn |
 | --- | --- | --- |
-| 1 | Mở Chrome thường và cửa sổ InPrivate của Edge. Ở Chrome đăng ký một tài khoản. | Hai cửa sổ giữ hai phiên độc lập. Trang chủ có sáu trò và số phòng hiện tại. |
+| 1 | Mở Chrome thường và cửa sổ InPrivate của Edge. Ở Chrome đăng ký một tài khoản. | Hai cửa sổ giữ hai phiên độc lập. Trang chủ có bảy trò và số phòng hiện tại. |
 | 2 | Tạo bàn Cờ vua, chọn hai người, 60 giây mỗi lượt, cho phép khán giả và đặt mã bảo vệ. Dùng cửa sổ thứ hai nhập mã phòng và mã bảo vệ. | Cả hai thấy cùng số ghế. Trò chuyện hoặc gửi biểu cảm rồi bấm sẵn sàng. |
 | 3 | Chủ phòng bấm **Bắt đầu**. Trắng đi f2 → f3, Đen đi e7 → e5, Trắng đi g2 → g4, Đen đi d8 → h4. | Ván kết thúc bằng chiếu hết sau bốn nửa nước. Có thể tải lại giữa ván để chứng minh nước đi nằm ở máy chủ. |
 | 4 | Mở **Xem lại**, bấm về đầu rồi tự phát. Đóng bàn sau khi xem. Vào trang chi tiết Cờ vua để đánh giá. | Người từng chơi có thể đánh giá. Kết quả trận thường không thay đổi Elo. |
@@ -38,7 +38,7 @@ Giữ máy chủ có mạng và tránh để máy ngủ. Sau khi chơi xong, k�
 
 Mẹo khi không thấy người thứ hai vào phòng — hai thẻ thường dùng chung cookie. Hãy dùng phiên riêng tư hoặc trình duyệt khác. Khi đang có ghế, chọn **Về bàn** rồi rời phòng đó trước khi tìm bàn mới.
 
-## Luật sáu trò
+## Luật bảy trò
 
 Một lượt dùng chung một đồng hồ cho tất cả các bước. Ví dụ, với lượt 30 giây, nếu mất 8 giây để tung xúc xắc ở Phố hội, bạn còn khoảng 22 giây để mua đất, xây, bán và kết thúc lượt. Máy chủ quyết định thời điểm hết giờ. Khi xem lại, thanh trượt đi theo từng thao tác đã ghi.
 
@@ -67,6 +67,31 @@ Một lượt dùng chung một đồng hồ cho tất cả các bước. Ví d�
 - **Về bến** tốn một lượt, cất điểm trên thuyền vào kho và hạ cả ba bãi một bậc, thấp nhất là 0. Nếu bạn có 8 điểm trên thuyền, về bến sẽ giữ chắc 8 điểm. Lặn tiếp có thể mất cả 8.
 - **Đủ ba màu** cộng 5 điểm và tự cất ngay. Lặn thành công ở vòng cuối cũng tự cất. Tự cất giữ nguyên sóng sau lần lặn. Gặp xoáy ở vòng cuối vẫn mất ngọc chưa cất.
 - **Hết giờ** thì tự cất nếu thuyền có ngọc, nếu trống thì lặn ở bãi ít nguy hiểm nhất. Những người còn chơi có điểm kho cao nhất cùng hòa nếu bằng điểm nhau.
+
+<a id="co-tuong"></a>
+
+### Cờ tướng · 2 người
+
+[Mở bàn Cờ tướng](http://127.0.0.1:8785/#game/co-tuong). Chọn **Chơi ngay** để đấu máy hoặc ghép nhanh với bạn bằng mã phòng. Đấu hạng yêu cầu hai thành viên. Khách và máy không làm thay đổi điểm Elo.
+
+- Đỏ đi trước trên bàn 9 cột và 10 hàng. Chạm một quân để thấy tên và các điểm đi được. Dấu chấm xanh là điểm trống, vòng đỏ là quân có thể bắt. Dùng **Tên Việt** hoặc **Chữ Hán** để đổi cách ghi quân. Nút **Xoay bàn** giữ nguyên tọa độ từng điểm.
+- Tướng đi ngang hoặc dọc một bước, Sĩ đi chéo một bước. Cả hai phải ở trong cung. Hai Tướng không được nhìn thẳng nhau trên một cột trống.
+- Tượng đi chéo hai bước, không qua sông và không nhảy qua quân ở giữa. Mã bước thẳng một điểm rồi chéo ra xa. Có quân chắn ngay bước thẳng thì Mã không đi hướng đó.
+- Xe đi theo hàng hoặc cột thông thoáng. Pháo đi như Xe, khi bắt phải nhảy qua đúng một quân làm ngòi. Tốt đi thẳng một bước, qua sông được đi ngang và không đi lùi.
+- Bị chiếu phải đỡ. Chiếu bí hoặc vây đối thủ hết nước đi đều thắng. Hết giờ lượt, máy đi thay. Hết giờ của cả ván thì thua. Xin hòa không dừng đồng hồ.
+- Theo quy ước Bàn Hội, hòa khi hai bên đồng ý, khi cả hai chỉ còn quân phòng thủ hoặc sau 60 lượt mỗi bên không ai bắt quân. Cùng thế và cùng bên đi xuất hiện lần thứ ba thì hòa. Nếu chỉ một bên chiếu ở mọi lượt của mình trong cả hai chu kỳ, bên chiếu dai thua. Bàn Hội chưa phân xử riêng các kiểu đuổi quân dai trong thi đấu.
+
+**Thử đòn hai Pháo** bằng hai ghế chơi với nhau. Đi lần lượt từ thế ban đầu. Ký hiệu `b0c2` nghĩa là chọn quân ở B0 rồi chọn C2.
+
+| Lượt | Đỏ | Đen |
+| --- | --- | --- |
+| 1 | b0c2 | g6g5 |
+| 2 | h2e2 | e6e5 |
+| 3 | e2e5 | b7b8 |
+| 4 | b2b4 | h7h8 |
+| 5 | b4e4 | Chiếu bí |
+
+Pháo E4 chiếu qua Pháo E5. Nếu Đen đưa thêm một quân vào giữa E5 và Tướng, quân đó lại làm ngòi cho Pháo E5. Chọn **Xem lại** để quan sát thế cờ trước và sau nước cuối.
 
 ### Cờ vua · 2 người
 

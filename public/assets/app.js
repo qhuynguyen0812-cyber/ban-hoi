@@ -1,4 +1,4 @@
-import {$,$$,h,icon,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,whenReadable,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,theme,refresh,sound,now,setMain,error} from './ui.js'
+import {$,$$,h,icon,clockGame,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,whenReadable,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,theme,refresh,sound,now,setMain,error} from './ui.js'
 import {header,livebar,home,stats,leaders,cards,roomList,catalogPage,playOptions,enterRoom,arrangeRoom,rulesField,rulesData,botField,botHint,pinOption,guide,suggest} from './browse.js'
 import {authPage,signup,socialPage,settings,editPage,profile,historyPage,friendsPage,inbox,share,commentBox,detail,reportForm,tokenPage} from './account.js'
 import {tableMarkup,redrawTable,connectionBadge,loadChat,sendChat,inviteDialog,ruleDialog,playersDialog,finalBox,replayPage,dmPage} from './room.js'
@@ -68,7 +68,7 @@ function wire(t){
     if(e.finished)finished(e.match).catch(error)
     else{
      const m=state.table?.match
-     if(state.table?.slug==='chess'&&m?.id===e.match){
+     if(clockGame(state.table?.slug)&&m?.id===e.match){
        if(m.version>=e.version)return
        // Nếu tín hiệu tới trước phản hồi chứa bàn, đừng tải cùng một nước hai lần.
        // Vẫn đọc phòng khi phản hồi đến muộn hoặc thất lạc.
@@ -299,7 +299,7 @@ async function finished(id,noRefresh=false){
 async function afterMove(res){
  if(res?.finished)return finished(res.match)
  const r=state.table,m=r?.match
- if(res&&r?.slug==='chess'&&m?.id===res.match&&is('room')&&+route()[1]===r.id){
+ if(res&&clockGame(r?.slug)&&m?.id===res.match&&is('room')&&+route()[1]===r.id){
    if(m.version>=res.version)return
    const view=res.view
    if(view?.id===m.id&&view.me===m.me&&view.version===res.version&&view.version===m.version+1){

@@ -119,6 +119,7 @@
  background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 0 #1439220a;
  border-radius:25px;container:box / inline-size;overflow:visible
 }
+.box[data-box=co-tuong]{--lid:#ffdccd;--glow:#ff9581;--cast:#aa392b3d}
 .box[data-box=cau-may]{--lid:#dadfff;--glow:#a9bfff;--cast:#27387e3d}
 .box[data-box=dao-ngoc]{--lid:#b2f2e7;--glow:#65d9c9;--cast:#0367724a}
 .box[data-box=sac]{--lid:#ffd6ba;--glow:#ff936a;--cast:#af431b40}
@@ -404,6 +405,7 @@
  [data-form=play-options] #bot-note{font-size:12px}
 }
 .pick-games .miniature{background:var(--lid);object-fit:contain}
+:is(.pick-games,#home-rooms) .miniature[data-box=co-tuong]{background:#ffc5ac}
 :is(.pick-games,#home-rooms) .miniature[data-box=chess]{background:#ffe29c}
 :is(.pick-games,#home-rooms) .miniature[data-box=sac]{background:#ffc39e}
 :is(.pick-games,#home-rooms) .miniature[data-box=ludo]{background:#a2e3fc}
@@ -422,6 +424,27 @@
  .landing .shelf .section-head{margin-bottom:5px}
  .welcome-table .hero-art{width:111%}
  .shelf .lid{min-height:137px}
+}
+/* Bảy trò đang mở. Giữ nguyên lưới mặc định khi quản trị viên ẩn bớt trò. */
+@media(min-width:1180px){
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child){grid-template-columns:repeat(12,minmax(0,1fr))}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box{grid-column:span 4}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:nth-child(n+4){grid-column:span 3}
+}
+@media(min-width:696px) and (max-width:1179px){
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child{
+   grid-column:1/-1;display:grid;grid-template-columns:1.22fr 1fr;align-items:stretch
+ }
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .lid{
+   min-height:0;padding:20px 0 20px 7%;border-radius:0;overflow:hidden
+ }
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .box-art{width:min(44%,190px);right:1%}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .box-copy{container-type:normal;gap:6px}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .box-copy h3{font-size:30px}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .box-controls{margin-top:8px;gap:6px}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .box-controls .button{min-height:42px;height:42px;width:auto;padding:0 14px}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .box-foot{justify-content:center;padding:24px}
+ .shelf .gamegrid:has(> .box:nth-child(7):last-child)>.box:first-child .meta{margin-top:0}
 }
 
 /* Những máy cảm ứng phải vẽ lại phông khi cuộn. Dùng các nét mảnh, bỏ bộ lọc đắt. */

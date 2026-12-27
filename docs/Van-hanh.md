@@ -40,6 +40,14 @@ Trình cài thử nạp thêm Stockfish 19 x64 từ bản phát hành chính th�
 
 Ở bản đã cài trước đây có thể chạy `powershell.exe -NoProfile -File bin/stockfish.ps1`, rồi mở lại Bàn Hội sau khi hết ván. Kiểm tra menu Cờ vua có bốn mức, đi một nước và xem chỉ báo Stockfish. Nếu thiếu hoặc động cơ tạm ngừng, kiểm tra `worker.err.log` trong đúng hồ sơ. Tiến trình dùng một luồng, bảng băm 16 MiB và nhận vị trí quân qua UCI. Trước mỗi lần mở, tiến trình PHP riêng `bin/uci.php` kiểm tra SHA-256 của tệp chạy. Việc nạp có thể bắt đầu trong khi người chơi đang nghĩ. Nếu sau khoảng 3,7 giây tính từ mốc muộn hơn giữa lúc bắt đầu nạp máy và đầu lượt mà máy chưa sẵn sàng, PHP chọn nước dự phòng. Khi quá 6 giây từ lịch đánh hoặc thời gian còn quá ngắn, hệ thống không mở thêm lượt tìm nước. Phiên nhàn rỗi khoảng 90 giây sẽ tự đóng. Không gửi vị trí tới máy chủ phân tích bên ngoài.
 
+### Cờ tướng với Fairy-Stockfish
+
+Khi cài mới trên Windows x64, `bin/install.ps1` thử tải Fairy-Stockfish 14 Largeboard về `.local/fairy-stockfish-14-lb.exe`. Bản phát hành và mã nguồn theo giấy phép GPL có trong kho `fairy-stockfish/Fairy-Stockfish` trên GitHub, nhãn `fairy_sf_14`. Tệp thực thi không nằm trong kho ứng dụng. Trình cài và máy chủ kiểm tra SHA-256. Chế độ Cao thủ dùng một luồng, tối đa 180.000 nút hoặc 300 ms suy nghĩ mỗi nước. Thời gian nạp lần đầu, chờ đến lượt và truyền mạng tính riêng. Không gán Elo ước đoán cho máy.
+
+Nếu không có máy cờ này hoặc tiến trình không trả về nước hợp lệ, máy PHP sẽ tiếp tục ván. Chế độ Tập chơi chỉ dùng PHP. Cờ tướng và Cờ vua dùng hai tiến trình riêng. Mỗi kết quả phải đúng ván, phiên bản và danh sách nước do PHP tính.
+
+Với bản đang chạy, đợi hết ván rồi sao lưu dữ liệu. Dừng và mở lại từng hồ sơ bằng tệp lệnh tương ứng. Trình cài cơ sở dữ liệu sẽ chạy thêm `007.sql` cho từng hồ sơ, giữ nguyên các tệp SQL cũ. Nếu vừa nâng cấp từ bản sáu trò và muốn bổ sung máy cờ, dùng trình cài trong mục cài mới trước khi mở lại. Kiểm tra thẻ **Cờ tướng** trên sảnh và thử nước đầu ở mức **Cao thủ**.
+
 ### Phiên bản phần mềm
 
 XAMPP Portable 8.2.12 cung cấp Apache 2.4.58. Mô-đun PHP riêng là 8.2.36 Thread Safe x64. MySQL 8.0.45 chạy với InnoDB và `utf8mb4`. Node 24.14.1 chạy Socket.IO 4.8.4. Composer 2.11.4 tải PHPMailer 7.5.0 và firebase/php-jwt 7.3.1. Giao diện dùng Bootstrap 5.3.9, Lucide 0.548.0, Be Vietnam Pro và Baloo 2. Hình bàn, lá bài, linh vật và quân cờ dùng các tệp đồ họa của dự án trong `public/assets`.
@@ -149,7 +157,25 @@ Khi chỉ còn HTTP, nhãn **Dự phòng** cho biết bàn đang đọc lại đ
 
 Bài thử `invite_socket.py` chạy trên hồ sơ QA đã mở. Một cổng tạm ở 127.0.0.1 giữ kết nối của riêng cửa sổ Edge kiểm thử chậm ít nhất 1,3 giây. Bài thử kiểm tra mở vé bằng tên khách hoặc tài khoản, bỏ qua lời mời, vào nhanh từ trang chủ và nhận tin nhắn gửi lúc kênh trực tiếp đang mở. Cổng tạm đóng khi bài thử kết thúc. [Đối chiếu trước và sau khi sửa](ra-soat/ket-noi-cham.json).
 
-Bài thử `touch.py` mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo sáu ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ `trial` khi thử bản cài độc lập.
+Bài thử `touch.py` mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo bảy ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ `trial` khi thử bản cài độc lập.
+
+### Thử Cờ tướng
+
+Chạy từ thư mục dự án, với PHP trong PATH hoặc thay `php` bằng `.local/php/php.exe`. Chỉ bài đầu chạy độc lập. Những bài còn lại dùng hồ sơ QA đã bật, gửi thư ở chế độ xem trước.
+
+```powershell
+php tests/xiangqi.php
+node tests/xiangqi.mjs
+python -X utf8 tests/xiangqi_ui.py chrome
+python -X utf8 tests/xiangqi_ui.py webkit
+python -X utf8 tests/connection_loss.py chrome co-tuong
+python -X utf8 tests/weak_network.py webkit co-tuong
+node tests/clock_bots.mjs
+```
+
+Hai bài mạng hỗ trợ cả `chrome` và `webkit`. Bài `clock_bots.mjs` mở bốn bàn Cờ tướng và bốn bàn Cờ vua để kiểm tra nước máy luôn khớp đúng ván. Thêm `--native` để yêu cầu cả hai máy Stockfish hoạt động trong suốt phép thử.
+
+Các chữ khắc đã được chuyển thành đường SVG từ LXGW WenKai TC. Xem [giấy phép SIL OFL 1.1](../art/LXGW-WenKai-LICENSE.txt). Có thể dựng lại bìa từ chính các đường này bằng `art/render.py`.
 
 ### Thử thêm luật và giao diện
 

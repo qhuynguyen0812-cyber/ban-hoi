@@ -6,14 +6,14 @@ from subprocess import run
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-IMAGES={name:'box-'+name for name in ['cau-may','dao-ngoc','chess','sac','ludo','pho']}
+IMAGES={name:'box-'+name for name in ['cau-may','dao-ngoc','co-tuong','chess','sac','ludo','pho']}
 IMAGES.update(poster='ban-hoi',lobby='doi-ban',trophy='cup-vang')
 
 def render(directory):
     directory.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory() as tmp,sync_playwright() as pw:
         js=Path(tmp)/'art.js'
-        run(['node','node_modules/esbuild/bin/esbuild','art/print.js','--bundle','--format=iife',
+        run(['node','node_modules/esbuild/bin/esbuild','art/print.js','--bundle','--loader:.svg=text','--format=iife',
              '--global-name=paper','--outfile='+str(js)],cwd=ROOT,check=True)
         browser=pw.chromium.launch(channel='chrome')
         p=browser.new_page()

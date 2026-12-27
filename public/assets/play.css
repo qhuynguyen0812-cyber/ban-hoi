@@ -205,3 +205,69 @@
  .chess-time{font-size:13px}.active-suit b{padding:5px}.hand .color-card{width:59px}.play-panel{padding-inline:7px}
  .table-controls .button{font-size:12px;padding-inline:6px}.table-controls .ico{width:16px}.deck,.color-center .color-card{width:69px}#replay-tools .circle{width:34px}
 }
+
+/* Cờ tướng · Tâm mỗi nút trùng với một giao điểm trên bản khắc 9 × 10. */
+.co-tuong .xq-board{
+ --wood:#8d481f;
+ width:min(calc(100% - 12px),max(355px,calc((100dvh - 384px)*.9)),598px);
+ grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));
+ aspect-ratio:9/10;container-type:inline-size;isolation:isolate;overflow:visible;
+ border:0;border-radius:7px;background:#f4c585 url(ban-tuong.svg) center / 100% 100% no-repeat;
+ box-shadow:0 0 0 2px var(--wood),0 0 0 3px #ffd78f,0 0 0 5px #763515,0 5px 0 5px #532813,0 10px 12px #53281336;
+}
+.co-tuong .player-strip{margin-bottom:18px}
+.co-tuong .board-player:first-child .grow small:before,.co-tuong .board-player:last-child .grow small:before{
+ content:'';display:inline-block;width:.66em;height:.66em;background:#c33020;border-radius:50%;margin-right:5px;box-shadow:0 0 0 1px #fff4d6
+}
+.co-tuong .board-player:last-child .grow small:before{background:#172f31}
+.xq-board .square-cell{
+ position:relative;isolation:isolate;background:none;box-shadow:none;border-radius:50%;color:#7f3e18;line-height:1;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent
+}
+.xq-board .square-cell .rank,.xq-board .square-cell .file{font-size:clamp(7px,1.87cqi,11px);font-weight:700;line-height:1;pointer-events:none;color:#673414}
+.xq-board .rank{top:0;left:.15cqi}
+.xq-board .file{bottom:0;right:.15cqi;text-transform:uppercase}
+.xq-board .xq-man{
+ width:89%;height:89%;border-radius:50%;overflow:visible;stroke:none;fill:currentColor;
+ color:#aa2317;background:radial-gradient(ellipse at 32% 12%,#fff9df 8%,#ffedb9 61%,#ebad60 100%);
+ box-shadow:inset 0 .42cqi .34cqi #fffeeb,inset 0 -.35cqi .33cqi #ac5c1f,0 .51cqi 0 #994619,0 .7cqi .7cqi #62250f7d,0 0 0 .14cqi #b36930;
+ filter:none
+}
+.xq-man.ink{color:#152f30}
+.xq-man circle{fill:none;stroke:currentColor}
+.xq-man use{stroke:currentColor;stroke-linecap:round;stroke-width:22;stroke-linejoin:round}
+.xq-man text{display:none;text-anchor:middle;fill:currentColor;stroke:none;font-family:'Be Vietnam Pro',sans-serif;font-weight:700;letter-spacing:-.045em}
+.vietnamese .xq-man use{display:none}
+.vietnamese .xq-man text{display:block}
+.xq-board .square-cell.last:before,.xq-board .square-cell.selected:before,.xq-board .square-cell.check:before,.xq-board .square-cell.last.check:before{
+ content:'';position:absolute;inset:2%;border-radius:50%;pointer-events:none;z-index:-1;
+ border:.47cqi solid #106852;background:#ffda4d99;box-shadow:0 0 0 .2cqi #fff1ba
+}
+.xq-board .square-cell.last:not(.occupied):before{inset:24%;background:#fff4b68a;border:.58cqi dashed #126050}
+.xq-board .square-cell.last.occupied:before{inset:0;border:.69cqi solid #096b57;box-shadow:0 0 0 .21cqi #ffefb2}
+.xq-board .square-cell.check:before{inset:1%;border-color:#c31b0c;box-shadow:0 0 1.2cqi .55cqi #ff3517}
+.xq-board .square-cell.selected:before,.xq-board .square-cell.last.selected:before{inset:1%;border-color:#035143;background:#045646;box-shadow:0 0 0 .44cqi #ffed89}
+.xq-board .square-cell.selected .xq-man{transform:translateY(-.53cqi)}
+.xq-board .square-cell:focus-visible{outline:.63cqi solid #00463f;outline-offset:.17cqi}
+.xq-board .square-cell:hover:not(:disabled):not(:focus-visible){outline:none}
+@media(hover:hover){
+ .xq-board .square-cell:is(.occupied,.legal):hover:not(:disabled){background-color:#ffed9173}
+}
+.xq-board .square-cell.legal:after{
+ width:31%;height:31%;background:#00604e;border:.42cqi solid #fff7d5;
+ box-shadow:0 .3cqi .6cqi #5a2a11a8;pointer-events:none
+}
+.xq-board .square-cell.legal.occupied:after{
+ width:99%;height:99%;background:none;border:.76cqi dashed #cf2b10;box-shadow:0 0 0 .26cqi #fffacd
+}
+.xq-note{min-height:1.5em;text-align:center;font-size:clamp(11px,3cqi,13px);font-weight:600;color:var(--ink);margin:16px auto 0}
+.co-tuong .board-actions{margin:6px auto 0;gap:6px}
+@container (max-width:360px){
+ .co-tuong .board-actions{gap:4px}
+ .co-tuong .board-actions .button{padding-inline:8px}
+ .co-tuong .player-strip{margin-bottom:14px}
+}
+@container (max-width:300px){
+ .co-tuong .board-actions .button{font-size:11px;min-height:37px}
+ .co-tuong .board-actions .ico{display:none}
+}

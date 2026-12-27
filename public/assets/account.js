@@ -145,7 +145,7 @@ export async function detail(slug){
  ${!c.parent_id?action('reply','Trả lời','reply','plain mini',`data-id="${c.id}"`):''}
  ${c.author_id===state.user?.id?only('edit-comment','Sửa','pencil',`data-id="${c.id}"`)+only('delete-comment','Xóa','trash-2',`data-id="${c.id}"`):reportBtn(c.author_id,`data-comment="${c.id}"`)}
  </div></div></div>`
- return `<div class="detail-head panel"><img src="${h(g.image_url)}" alt=""><div class="stack"><div><h1>${h(g.name)}</h1><p>${h(g.summary)}</p></div>
+ return `<div class="detail-head panel"><img src="${h(g.image_url)}" width="420" height="216" alt=""><div class="stack"><div><h1>${h(g.name)}</h1><p>${h(g.summary)}</p></div>
  <div class="tags">${gameTag(g)}<span class="tag">${h(g.genre)}</span><span class="tag">${['','Dễ','Vừa','Khó'][g.difficulty]}</span>${rating(g)} · ${g.reviews} lượt</div>
  <div class="actions">${action('play-options','Chơi ngay','play','primary',`data-game="${g.slug}"`)}${link('#rooms?game='+g.slug,'Tìm phòng','search')}${action('create','Tạo phòng','plus','soft',`data-game="${g.slug}"`)}</div></div></div>
  <div class="split detail-body"><section class="panel prose"><h2>Cách chơi</h2>${g.instructions.split('\n').map(t=>'<p>'+h(t)+'</p>').join('')}

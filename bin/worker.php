@@ -8,7 +8,9 @@ do {
     try{
         Relay::send();
         // Đọc ngay nước vừa có để bàn kế tiếp không phải chờ thêm một chu kỳ quét.
-        if((Stockfish::tick() || $time-$lastMatch>=150) && class_exists(Play::class)){
+        $chess=Stockfish::tick();
+        $xiangqi=FairyStockfish::tick();
+        if(($chess || $xiangqi || $time-$lastMatch>=150) && class_exists(Play::class)){
             $lastMatch=$time;
             Play::due();
         }
@@ -23,5 +25,5 @@ do {
         error_log(get_class($e).' '.$e->getCode().' '.$e->getFile().'#'.$e->getLine());
         usleep(300000);
     }
-    usleep(Stockfish::checking()?20000:65000);
+    usleep((Stockfish::checking() || FairyStockfish::checking())?20000:65000);
 }while(!in_array('--once',$argv,true) && !workerStopping());

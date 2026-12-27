@@ -1,5 +1,6 @@
 // Xưởng ảnh bìa Bàn Hội. Chỉ chạy khi xuất ảnh, không gửi bộ dựng này tới người chơi.
 import * as T from 'three'
+import xiangqiArt from '../public/assets/co-tuong.svg'
 import {group,ball,mesh,round,paint,arc,ring,sparkle,shadows,cream,berry,forest} from '../web/craft.js'
 import {card,pawn,die,horse} from '../web/pieces.js'
 import {lightStudio} from '../web/studio.js'
@@ -145,6 +146,49 @@ function island(p){
   sparkle(p,.056,1.263,.032,.132);sparkle(p,-1.169,.983,.498,.118);sparkle(p,1.342,-.393,1,.113)
   p.rotation.z=.07
 }
+// Dùng đúng nét chữ trên bàn chơi khi in mặt quân bìa 3D.
+function xiangqi(p,shadow){
+  const glyphs=new DOMParser().parseFromString(xiangqiArt,'image/svg+xml')
+  const board=group(p,0,-1.053,.03)
+  board.rotation.y=-.22
+  round(board,0x943a18,0,-.077,0,3.29,.287,2.43,.118)
+  round(board,gilt(),0,-.008,0,3.31,.071,2.45,.034)
+  round(board,0xf3b357,0,.086,0,3.16,.157,2.29,.072)
+  for(let i=-2;i<=2;i++)round(board,0x9b4a20,i*.693,.168,0,.026,.01,1.94,.004,1)
+  for(let i=-1;i<=1;i++)round(board,0x9b4a20,0,.168,i*.928,2.79,.01,.026,.004,1)
+  function piece(x,y,z,r,angle,turn,key,ink){
+    const q=group(p,x,y,z)
+    q.rotation.set(angle,turn,turn*.64)
+    q.scale.setScalar(r)
+    const profile=[[0,-.207],[.89,-.207],[.976,-.185],[1,-.115],[1,.115],[.976,.181],[.905,.211],[0,.211]]
+    mesh(q,new T.LatheGeometry(profile.map(([a,b])=>new T.Vector2(a,b)),72),paint(0xffce77,.44))
+    ring(q,0xb95625,0,-.074,0,.996,.021)
+    ring(q,0xffedab,0,.13,0,.987,.022)
+    ring(q,ink,0,.212,0,.842,.032)
+    ring(q,ink,0,.212,0,.769,.011)
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=512
+    const ctx=canvas.getContext('2d')
+    ctx.scale(.5,.5)
+    const path=new Path2D(glyphs.getElementById('xq-'+key).getAttribute('d'))
+    ctx.strokeStyle=ctx.fillStyle='#'+ink.toString(16).padStart(6,'0')
+    ctx.lineWidth=15;ctx.lineJoin='round';ctx.fill(path);ctx.stroke(path)
+    const map=new T.CanvasTexture(canvas)
+    map.colorSpace=T.SRGBColorSpace
+    const seal=mesh(q,new T.PlaneGeometry(1.17,1.17),paint(0xffffff,.53,0,{map,transparent:true}),0,.215,0)
+    seal.rotation.x=-Math.PI/2
+  }
+  const rust=0xb11910,ink=0x11392f
+  shadow(p,-.416,-.862,.1,2.55,1.63,.65)
+  shadow(p,.926,-.862,.5,1.78,1.65,.54)
+  piece(.916,.493,-.35,.845,1.12,.32,'k',ink)
+  piece(-.479,.127,.15,1.095,1.147,-.281,'K',rust)
+  piece(.932,-.699,.559,.689,.015,.029,'p',ink)
+  piece(.927,-.409,.599,.661,.051,-.137,'R',rust)
+  sparkle(p,-1.413,1.122,-.363,.231,-.216,0xfff5c6)
+  sparkle(p,1.614,1.311,-.342,.146,.21,0xffed9f)
+}
+
 function chess(p,shadow) {
   p.rotation.set(.068,.219,-.082)
   const y=-.948
@@ -263,7 +307,7 @@ export function cover(key){
   renderer.setClearColor(0,0)
   const scene=new T.Scene(),world=group(scene),studio=lightStudio(scene,renderer,{intensity:.704})
   const camera=new T.PerspectiveCamera(24,864/736,.1,40)
-  const [fn,r,y]={lobby:[lobby,8.326,.251],trophy:[trophy,8.844,.006],'cau-may':[bridge,9.052,.237],'dao-ngoc':[island,9.526,.368],chess:[chess,9.237,.046],sac:[colors,8.716,.025],ludo:[race,10.245,.145],pho:[town,9.442,.042]}[key]
+  const [fn,r,y]={lobby:[lobby,8.326,.251],trophy:[trophy,8.844,.006],'cau-may':[bridge,9.052,.237],'dao-ngoc':[island,9.526,.368],'co-tuong':[xiangqi,9.596,.006],chess:[chess,9.237,.046],sac:[colors,8.716,.025],ludo:[race,10.245,.145],pho:[town,9.442,.042]}[key]
   fn(world,shadows())
   camera.position.set(0,r*.31+y,r*.95);camera.lookAt(0,y,0)
   scene.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=o.receiveShadow=true})

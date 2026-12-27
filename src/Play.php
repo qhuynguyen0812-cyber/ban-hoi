@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 namespace BanHoi;
-use BanHoi\Games\{Chess,Colors,Ludo,Town,Skyways,Pearls};
+use BanHoi\Games\{Chess,Xiangqi,Colors,Ludo,Town,Skyways,Pearls};
 
 final class Play {
     public static function engine(string $slug): string {
-        return match($slug){'chess'=>Chess::class,'sac'=>Colors::class,'ludo'=>Ludo::class,'pho'=>Town::class,
+        return match($slug){'chess'=>Chess::class,'co-tuong'=>Xiangqi::class,'sac'=>Colors::class,'ludo'=>Ludo::class,'pho'=>Town::class,
             'cau-may'=>Skyways::class,'dao-ngoc'=>Pearls::class};
     }
     private static function roster(int $mid): array {
@@ -22,7 +22,7 @@ final class Play {
         if(isset($s['clocks']))$limit=min($limit,$s['clocks'][$turn]);
         $end=$time+$limit;
         $bot=$players[$turn]['controller']==='bot' || (isset($s['offer']) && $players[1-$s['offer']]['controller']==='bot');
-        // Chỉ rút ngắn khoảng nghỉ của ghế máy Cờ vua. Giữ nguyên giờ của người
+        // Chỉ rút ngắn khoảng nghỉ của ghế máy ở hai trò có đồng hồ. Giữ nguyên giờ của người
         // chơi, máy thay người mất kết nối và ngân sách tìm nước của Stockfish.
         $pause=isset($s['clocks']) && $players[$turn]['user_id']===null ? 240 : 1150;
         return [stamp($end),stamp($bot?min($end,$time+$pause):$end)];
@@ -47,7 +47,7 @@ final class Play {
         [$deadline,$wake]=self::timing($s,$players,$r['turn_seconds'],$time);
         // Thức dậy một lần ở đầu ván để nạp máy cờ ngay trong lúc người chơi
         // đang chọn nước đầu. Không thay đổi hạn lượt, không đi thay người.
-        if($engine===Chess::class && ($s['botLevel']??'practice')!=='practice' && $players[$s['turn']]['controller']==='human')
+        if(isset($s['clocks']) && ($s['botLevel']??'practice')!=='practice' && $players[$s['turn']]['controller']==='human')
             $wake=stamp($time);
         $initial=encode($s);
         $mid=insert("INSERT INTO matches(room_id,game_id,is_ranked,rules_version,rules,initial_state,server_state,deadline_at,wake_at)
@@ -190,7 +190,7 @@ final class Play {
         $isDraw=in_array($type,['offer','accept','decline'],true);
         $void=$type==='void' && $source==='system';
         $sameDeadline=$isDraw || ($type==='resign' && $turn!==$i);
-        if($engine===Chess::class){
+        if(isset($s['clocks'])){
             $stop=$source==='system'?($action['expiredAt']??$time):$time;
             $spent=max(0,min($stop,millis($m['deadline_at']))-$s['at']);
             $s['clocks'][$turn]=max(0,$s['clocks'][$turn]-$spent);
@@ -201,7 +201,7 @@ final class Play {
             if($engine===Skyways::class || $engine===Pearls::class)$s['last']=null;
         }
         elseif(isset($s['clocks']) && $s['clocks'][$turn]<=0){
-            $s['winners']=Chess::noForce($s['board'],1-$turn)?[]:[1-$turn];
+            $s['winners']=$engine===Chess::class && Chess::noForce($s['board'],1-$turn)?[]:[1-$turn];
             $s['reason']=$s['note']=$s['winners']?'Hết giờ toàn ván':'Hết giờ, đối phương không đủ lực chiếu hết';
         }elseif($type==='disconnect_draw' && $source==='system'){
             $s['winners']=[];
@@ -218,7 +218,7 @@ final class Play {
             self::withdraw($s,$engine,$i,$source==='system'?'Mất kết nối quá hạn':'Đầu hàng');
         }else{
             demand(!in_array($i,$s['out'],true),'Bạn đã bị loại.',409);
-            demand($turn===$i || ($engine===Chess::class && $isDraw),'Chưa đến lượt của bạn.',409);
+            demand($turn===$i || (isset($s['clocks']) && $isDraw),'Chưa đến lượt của bạn.',409);
             $engine::act($s,$i,$action);
         }
         $mid=$m['id']; $seq=$m['version']+1;
@@ -293,7 +293,7 @@ final class Play {
             $ack=self::apply($room,$m,$people,$i,$action,'player',$cmd);
             // Cùng giao dịch với nước vừa ghi. Dùng đúng phần dữ liệu ghế này được xem,
             // không đưa server_state, lịch sử lặp thế hoặc lệnh UCI vào phản hồi.
-            if($withView && $room['slug']==='chess' && !$ack['finished'])
+            if($withView && in_array($room['slug'],['chess','co-tuong'],true) && !$ack['finished'])
                 $ack['view']=self::view($rid,$uid);
             return $ack;
         });
@@ -308,20 +308,21 @@ final class Play {
         if(!$expired && isset($s['offer']) && $people[1-$s['offer']]['controller']==='bot')
             return [1-$s['offer'],['type'=>'decline'],'bot',null];
         $engine=self::engine($job['slug']);
+        $uci=match($engine){Chess::class=>Stockfish::class,Xiangqi::class=>FairyStockfish::class,default=>null};
         if($people[$i]['controller']!=='bot'){
-            if(!$expired && !$job['version'] && $engine===Chess::class && ($s['botLevel']??'practice')!=='practice')
-                Stockfish::warmup();
+            if(!$expired && !$job['version'] && $uci && ($s['botLevel']??'practice')!=='practice')
+                $uci::warmup();
             return [$i,$expired?self::autoMove($engine,$s,true):null,'timer',null];
         }
         $level=$s['botLevel']??'practice';
         if($people[$i]['user_id'] || $level==='practice')
             return [$i,self::autoMove($engine,$s,false),'bot','basic'];
-        if($engine===Chess::class && !$expired){
+        if($uci && !$expired){
             $canStart=$now-millis($job['wake_at'])<6000 && $deadline-$now>450;
-            $move=Stockfish::request($job['id'].'-'.$job['version'],$s,$level,$canStart);
+            $move=$uci::request($job['id'].'-'.$job['version'],$s,$level,$canStart);
             if($move===null && $deadline-$now>300)return null;
             if($move && in_array($move,$s['legal'],true))
-                return [$i,['type'=>'move','move'=>$move],'bot','stockfish'];
+                return [$i,['type'=>'move','move'=>$move],'bot',$uci===Stockfish::class?'stockfish':'fairy-stockfish'];
         }
         return [$i,$engine::expert($s),'bot','php'];
     }
