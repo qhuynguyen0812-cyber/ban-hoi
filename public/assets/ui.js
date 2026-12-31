@@ -1,7 +1,8 @@
 // Các hàm dùng chung. Văn bản do người dùng nhập luôn đi qua h() trước khi hiển thị.
 export const $=(q,p=document)=>p.querySelector(q), $$=(q,p=document)=>[...p.querySelectorAll(q)]
 export const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-export const icon=(n,size=18)=>`<svg aria-hidden="true" class="ico" width="${size}" height="${size}" viewBox="0 0 24 24"><use href="lib/icons.svg#${h(n)}"/></svg>`
+const iconRef=$('#ui-symbols')?'#bh-ui-':'lib/icons.svg#'
+export const icon=(n,size=18)=>`<svg aria-hidden="true" class="ico" width="${size}" height="${size}" viewBox="0 0 24 24"><use href="${iconRef}${h(n)}"/></svg>`
 const faces={fox:'🦊',panda:'🐼',tiger:'🐯',owl:'🦉',frog:'🐸',rabbit:'🐰',cat:'🐱',bear:'🐻',penguin:'🐧',koala:'🐨',dog:'🐶',chick:'🐥',bot:'🤖'}
 export const avatar=(p,cls='')=>`<span class="face ${cls}" aria-hidden="true">${faces[p?.avatar_url]||'🎲'}${p?.online?'<i></i>':''}</span>`
 export const userName=p=>p?.display_name||('Máy '+(['Mít','Na','Bơ','Ổi','Mận','Dâu'][p?.seat_no-1]||''))

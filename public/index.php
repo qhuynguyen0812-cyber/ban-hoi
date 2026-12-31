@@ -26,6 +26,14 @@ function boardSymbols(): string {
     }
     return $result;
 }
+// Dùng tệp do bin/assets.mjs tạo. Safari có thể vẽ chậm biểu tượng
+// trong tệp ngoài khi đổi lượt, kể cả khi ảnh bàn đã có sẵn.
+function uiSymbols(): string {
+    $sheet=__DIR__.'/lib/icons.svg';
+    if(!is_file($sheet))return '';
+    preg_match_all('~<symbol\b[^>]*>.*?</symbol>~s',file_get_contents($sheet),$parts);
+    return str_replace(' id="',' id="bh-ui-',implode("\n",$parts[0]));
+}
 $imports=[];
 foreach(['ui','browse','account','room','boards','islands','beacon','motion','admin'] as $module){
     $path='assets/'.$module.'.js';
@@ -124,5 +132,8 @@ if(is_string($_GET['profile']??null) && ctype_digit($_GET['profile'])){
 <dialog id="modal" aria-labelledby="dialog-title"></dialog>
 <div id="alerts" role="status" aria-live="polite"></div>
 <svg id="board-symbols" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;top:0;left:0;pointer-events:none"><?=boardSymbols()?></svg>
+<?php if($icons=uiSymbols()): ?>
+<svg id="ui-symbols" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;top:0;left:0;pointer-events:none"><?=$icons?></svg>
+<?php endif ?>
 <noscript>Bật JavaScript để tham gia Bàn Hội.</noscript>
 </body></html>
