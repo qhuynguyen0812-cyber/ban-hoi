@@ -1,9 +1,10 @@
-import {$,$$,h,icon,clockGame,action,only,field,select,submit,toast,modal,close,avatar,userName,fmt,now,state,post,get,sound,link,results,confirmBox} from './ui.js'
+import {$,$$,h,icon,clockGame,action,only,field,select,submit,toast,modal,close,avatar,userName,fmt,now,state,post,get,sound,link,results,confirmBox,updateHTML,route} from './ui.js'
+import {beacon,beaconStat,guardChoice} from './beacon.js'
 import {skyways,pearls,islandStats} from './islands.js'
-import {chessPreview,animateChess} from './motion.js'
+import {chessPreview,animateChess,placeChess} from './motion.js'
 const letters='abcdefgh',pnames={p:'Tốt',b:'Tượng',q:'Hậu',k:'Vua',r:'Xe',n:'Mã'}
 const sq=i=>letters[i%8]+(8-Math.floor(i/8))
-const chessMan=p=>`<svg class="chessman ${p===p.toUpperCase()?'white':'black'}" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/pieces.svg#${p.toLowerCase()}"/></svg>`
+const chessMan=p=>`<svg class="chessman ${p===p.toUpperCase()?'white':'black'}" viewBox="0 0 48 48" aria-hidden="true"><use href="#bh-pieces-${p.toLowerCase()}"/></svg>`
 export const palette=['#ed5745','#268bdd','#109765','#ebac26','#9b66e3','#e062ac']
 const seats=['Đỏ','Xanh biển','Xanh lá','Vàng','Tím','Hồng']
 const suitNames={g:'Lá',b:'Sóng',r:'Đào',y:'Nắng','*':'Đổi màu'}
@@ -23,8 +24,10 @@ try{vietnamese=localStorage.getItem('banhoi-xiangqi-labels')==='vi'}catch{}
 function xqMan(p){
  const label=xqNames[p.toLowerCase()]
  return `<svg class="chessman xq-man ${p===p.toUpperCase()?'vermilion':'ink'}" viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="50" cy="50" r="42" stroke-width="3.5"/><circle cx="50" cy="50" r="37.8" stroke-width="1.25"/>
-  <use href="assets/co-tuong.svg#xq-${p}" transform="translate(20 20) scale(.06)"/>
+  <circle cx="50" cy="50" r="42" stroke-width="4"/><circle cx="50" cy="50" r="36.8" stroke-width="1.65"/>
+  <path class="xq-glint" d="M7 34A46 46 0 0 1 61 5M24 74Q45 95 73 76"/>
+  <path class="xq-cut" d="M93 65A45 45 0 0 1 42 95M19 34Q29 12 58 16"/>
+  <use href="#bh-co-tuong-xq-${p}" transform="translate(20 20) scale(.06)"/>
   <text x="50" y="59" font-size="${label.length>2?28:33}" ${label.length>4?'textLength="71" lengthAdjust="spacingAndGlyphs"':''}>${label}</text>
  </svg>`
 }
@@ -71,13 +74,13 @@ function card(c,k=-1,active=false){
 }
 function colors(s,me,can,replay){
  return `<div class="color-table"><div class="color-center">
- <button type="button" class="deck" data-type="draw" data-action="move" ${can?'':'disabled'} aria-label="Rút một lá">${icon('layers',34)}<b>Rút bài</b><small>${s.remaining} lá</small></button>
+ <button type="button" class="deck" data-type="draw" data-action="move" ${can?'':'disabled'} aria-label="Rút một lá"><b>Rút bài</b><small>${s.remaining} lá</small></button>
  <div class="active-suit"><span>${icon(s.dir>0?'rotate-cw':'rotate-ccw',26)}</span><small>Đang chọn</small><b class="suit-${s.suit}">${icon(suitSym[s.suit])} ${suitNames[s.suit]}</b></div>
  ${card(s.top)}</div>
  <div class="centered">${h(s.note)}</div></div>
  ${me===null?'<p class="hint text-center mt-3">Bạn đang xem. Bài trên tay chỉ hiện với chủ bài.</p>':`<div class="hand-head line"><h3>Bài của bạn (${s.hand.length})</h3>${s.hand.length===2&&!replay?action('declare',declared?'✓ Đã báo còn một':'Còn một!','megaphone','sun mini','aria-pressed="'+declared+'" '+(!can?'disabled':'')):''}</div>
  <div class="hand${s.hand.length===6?' six':''}">${s.hand.map((c,k)=>card(c,k,can&&s.legal.includes(k))).join('')}</div>
- <p class="hint text-center">${replay?'Bài trên tay ở lượt này':can?s.hand.length===2?'Bật “Còn một!” trước khi đánh để tránh bị phạt.':s.legal.length?'Chọn lá đang sáng hoặc rút thêm một lá.':'Không có lá phù hợp. Hãy rút bài.':'Đợi đến lượt để đánh bài.'}</p>`}`
+ <p class="hint text-center">${replay?'Bài trên tay ở lượt này':can?s.hand.length===2?'Bật “Còn một!” trước khi đánh để tránh bị phạt.':s.legal.length?'Chọn lá có dấu ✓ hoặc rút thêm một lá.':'Không có lá phù hợp. Hãy rút bài.':'Đợi đến lượt để đánh bài.'}</p>`}`
 }
 function die(value){
  const dots=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]][value]||[]
@@ -87,15 +90,16 @@ const rotate=([x,y],k)=>k?rotate([14-y,x],k-1):[x,y]
 const quarter=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]]
 const path=Array.from({length:52},(_,n)=>rotate(quarter[n%13],Math.floor(n/13)))
 const cellAt=([x,y],col,span=1)=>`style="grid-column:${x+1} / span ${span};grid-row:${y+1} / span ${span};--team:${col}"`
-const pony=(n,i,k,can,attrs)=>`<button type="button" data-pony="${i}-${k}" class="pony ${can?'can':''}" data-action="move" data-type="horse" data-horse="${k}" ${can?'':'disabled'} ${attrs} title="${seats[i]} · Ngựa ${k+1}" aria-label="Ngựa ${k+1} ${seats[i]}">${chessMan('N')}<span>${k+1}</span></button>`
+const pony=(n,i,k,can,attrs)=>`<button type="button" data-pony="${i}-${k}" class="pony ${can?'can':''}" data-action="move" data-type="horse" data-horse="${k}" ${can?'':'disabled'} ${attrs} title="${seats[i]} · Ngựa ${k+1}" aria-label="Ngựa ${k+1} ${seats[i]}"><svg class="racer" aria-hidden="true" viewBox="0 0 96 96"><use href="#bh-pony-horse"/></svg><span>${k+1}</span></button>`
 function ludo(s,me,can,replay){
  let content=''
  for(let d=0;d<4;d++){
   const i=s.starts.indexOf(13*d),c=palette[i]||'#91a59e',o=rotate([0,0],d)
-  content+=`<div class="corral ${i<0?'vacant':''}" ${cellAt(o.map(t=>t?9:0),c,6)}><div>${[0,1,2,3].map(k=>`<span>${i>=0&&s.horses[i][k]===-1?pony(0,i,k,can&&i===me&&Object.hasOwn(s.legal,k),''):''}</span>`).join('')}</div></div>`
+  content+=`<div class="corral ${o[0]?'east ':''}${i<0?'vacant':''}" ${cellAt(o.map(t=>t?9:0),c,6)}><div>${[0,1,2,3].map(k=>`<span>${i>=0&&s.horses[i][k]===-1?pony(0,i,k,can&&i===me&&Object.hasOwn(s.legal,k),''):''}</span>`).join('')}</div></div>`
+  content+='<i class="race-check" aria-hidden="true" '+cellAt(rotate([6,6],d),c)+'></i>'
   for(let j=1;j<=6;j++)content+=`<span class="lane finish" data-lane="${i}-${51+j}" ${cellAt(rotate([j,7],d),c)}>${j===6?icon('flag',14):j}</span>`
  }
- content+=path.map((xy,j)=>`<span data-track="${j}" class="lane ${j%13===0?'start':''}" ${cellAt(xy,palette[s.starts.indexOf(j)]||'#cdd8ce')}>${j%13===0?icon(s.safe?'shield':'star',15):''}</span>`).join('')
+ content+=path.map((xy,j)=>`<span data-track="${j}" class="lane ${j%13===0?'start':j%13===3?'direction':''}" ${cellAt(xy,palette[s.starts.indexOf(j)]||'#cdd8ce')}>${j%13===0?icon(s.safe?'shield':'star',15):''}</span>`).join('')
  content+=`<span class="center-mark">${icon('trophy',22)}</span>`
  s.horses.forEach((group,i)=>group.forEach((pos,k)=>{
   if(pos<0)return
@@ -125,11 +129,11 @@ function town(s,me,can,replay){
  return `<div class="town-board">${cells}<section class="town-center">
  <small>PHỐ HỘI · VÒNG ${s.round}/${s.limit}</small><h2>${s.pos[s.turn]+1} · ${h(place.name)}</h2>
  <div class="actions center">${(s.dice||[0,0]).map(die).join('')}</div>
- <p>${h(s.note)}</p>
+ <div class="town-bill"><p>${h(s.note)}</p>
  ${s.phase==='buy'?`<b>Mua ${fmt(place.cost)} xu · Thuê ${place.rent[0]} xu</b>`:''}
  ${s.debt?`<b class="red">Nợ ${s.debt} xu${can?' · Bán tài sản trong sổ đất':''}</b>`:''}
  ${s.jail[s.turn]?`<small>Tạm giữ · còn ${s.jail[s.turn]} lượt</small>`:''}
- </section></div>
+ </div></section></div>
  <div class="actions center board-actions">${!replay&&can&&s.phase==='roll'?playBtn('roll','Tung xúc xắc','dices')+(s.jail[me]?playBtn('bail','Ra trạm · 60','key-round',s.coins[me]>=60,'','soft'):''):''}
  ${!replay&&can&&s.phase==='buy'?playBtn('buy','Mua · '+place.cost+' xu','store',s.coins[me]>=place.cost):''}
  ${!replay&&can&&['buy','manage'].includes(s.phase)?playBtn('end',s.phase==='buy'?'Bỏ qua':'Hết lượt','skip-forward',true,'',s.phase==='buy'?'soft':'primary'):''}
@@ -164,13 +168,14 @@ export function board(slug,match,replay=false){
  const key=[match.id,match.version,match.seq].join('/')
  if(key!==latestKey){chosen=null;declared=false;latestKey=key}
  const turn=preview?pendingLabel():replay?'Xem lại':me===null?'Khán giả':s.out.includes(me)?'Đã rời ván':can?'Lượt của bạn':'Lượt '+h(userName(people[s.turn]))
- const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${icon(can?'sparkles':replay?'history':'hourglass',17)} <span>${turn}</span></b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
+ const head=`<div class="board-label" data-version="${replay?match.seq:match.version}" data-match="${match.id}"><b class="turn-label ${can?'mine':''}">${replay?icon('history',17):icon('sparkles',17)+icon('hourglass',17)} <span>${turn}</span></b>${!replay?`<span class="turn-clock" data-until="${match.deadline}"></span>`:''}</div>`
  const row=`<div class="player-strip">${people.map((p,i)=>{
-  const extra=slug==='co-tuong'?(i?'Đen':'Đỏ'):slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':slug==='ludo'?seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4':islandStats(slug,s,i)
+  const extra=slug==='den-bien'?beaconStat(s,i):slug==='co-tuong'?(i?'Đen':'Đỏ'):slug==='chess'?(i?'Đen':'Trắng'):slug==='sac'?s.counts[i]+' lá':slug==='pho'?fmt(s.coins[i])+' xu':slug==='ludo'?seats[i]+' · '+s.horses[i].filter(x=>x===57).length+'/4':islandStats(slug,s,i)
   return `<div class="board-player ${(s.winners?s.winners.includes(i):s.turn===i)?'current':''} ${s.out.includes(i)?'out':''}" style="--team:${palette[i]}">
    ${clockGame(slug)?avatar({...p,avatar_url:p.avatar_url||'bot'},'small'):`<b>${i+1}</b>`}<div class="grow"><strong>${me===i?'Bạn':h(userName(p))}</strong><small>${s.out.includes(i)?'Đã loại':extra}${p.user_id&&p.controller==='bot'?' · Máy chơi thay':p.disconnected_at?' · Mất mạng':''}</small></div>
    ${clockGame(slug)?`<b class="chess-time" data-clock="${s.clocks[i]}" data-clock-start="${s.turn===i&&!replay?s.at:0}"></b>`:''}</div>`
  }).join('')}</div>`
+ if(slug==='den-bien')return head+row+beacon(s,me,can,replay,people)
  if(clockGame(slug))return head+row+chess(preview||s,me,can,replay,preview,slug==='co-tuong')
  return head+row+({sac:colors,ludo,pho:town,'cau-may':skyways,'dao-ngoc':pearls}[slug])(s,me,can,replay)
 }
@@ -178,11 +183,14 @@ export function ticks(){
  const time=now()
  $$('[data-until]').forEach(el=>{
   const sec=Math.max(0,Math.ceil((Number(el.dataset.until)-time)/1000))
-  el.textContent=sec+' giây';el.classList.toggle('urgent',sec<=8)
+  const label=sec+' giây'
+  if(el.textContent!==label)el.textContent=label
+  el.classList.toggle('urgent',sec<=8)
  })
  $$('.chess-time').forEach(el=>{
   const start=+el.dataset.clockStart,t=Math.ceil(Math.max(0,+el.dataset.clock-(start?Math.max(0,time-start):0))/1000)
-  el.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+  const label=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+  if(el.textContent!==label)el.textContent=label
  })
 }
 export function mark(){
@@ -195,7 +203,11 @@ export function mark(){
  }
  $$('.square-cell').forEach(el=>{
   const value=el.dataset.square
-  if(note&&selection.can)el.setAttribute('aria-pressed',String(value===chosen))
+  if(note&&selection.can&&el.getAttribute('aria-pressed')!==String(value===chosen))el.setAttribute('aria-pressed',String(value===chosen))
+  if(selection.can&&el===document.activeElement&&el.tabIndex!==0){
+    $('.square-cell[tabindex="0"]')?.setAttribute('tabindex','-1')
+    el.tabIndex=0
+  }
   el.classList.toggle('selected',value===chosen)
   el.classList.toggle('legal',!!chosen&&legal.some(m=>m.startsWith(chosen+value)))
  })
@@ -206,7 +218,9 @@ function paintChess(match){
  const panel=$('#board-zone .play-panel:is(.chess,.co-tuong)')
  if(!panel||selection?.replay)return
  chosen=null
- panel.innerHTML=board(selection.slug,match)
+ if(sending(match)&&pending.preview)placeChess(match.state,pending.preview.last)
+ updateHTML(panel,board(selection.slug,match))
+ if(selection.can)mark()
  ticks()
 }
 function releaseMove(request){
@@ -306,6 +320,21 @@ export async function boardClick(op,d,handler){
    return
  }
  if(replay||me===null||sending(match))return
+ if((op==='be-seal'||op==='be-watch')&&can&&selection.slug==='den-bien'){
+   const card=op==='be-watch'?'watch':d.card
+   const move={type:'seal',card}
+   if(card==='watch'){
+     const rivals=selection.people.map((p,i)=>i).filter(i=>i!==me&&!s.out.includes(i))
+     if(op==='be-seal'&&rivals.length>1)return guardChoice(s,me,selection.people,match)
+     if(op==='be-watch'&&(+d.mid!==match.id||+d.step!==match.version||!rivals.includes(+d.target))){
+       close();throw Error('Bàn vừa thay đổi. Hãy chọn lại người để canh.')
+     }
+     move.target=op==='be-watch'?+d.target:rivals[0]
+   }
+   const tile=$$('.be-card').find(el=>el.dataset.card===card)
+   tile?.classList.add('sending')
+   try{return await go(move)}finally{tile?.classList.remove('sending')}
+ }
  if(op==='square'&&can){
   const sq=d.square
   const valid=chosen?s.legal.filter(m=>m.startsWith(chosen+sq)):[]
@@ -323,8 +352,18 @@ export async function boardClick(op,d,handler){
  }
  if(op==='wild')return go({type:'card',index:+d.index,suit:d.suit,declare:declared})
  if(op==='move'){
-  if(d.type==='resign'&&!(await confirmBox('Đầu hàng?','Bạn nhận một trận thua. Nếu còn ít nhất hai người, họ sẽ chơi tiếp.','Đầu hàng',true)))return
+  if(d.type==='resign'){
+   const uid=state.user?.id,room=state.table?.id
+   if(!(await confirmBox('Đầu hàng?','Bạn nhận một trận thua. Nếu còn ít nhất hai người, họ sẽ chơi tiếp.','Đầu hàng',true)))return
+   // Đầu hàng không phụ thuộc lượt. Đối thủ có thể đi trong khi hộp đang mở.
+   // Chỉ dùng phiên bản vừa nhận nếu vẫn đúng người, đúng ghế và đúng ván.
+   const current=state.table?.match,[page,id]=route()
+   if(!uid||state.user?.id!==uid||page!=='room'||+id!==room||state.table?.id!==room||state.closing===room||
+      !current||current.id!==match.id||current.me!==me||current.people[me]?.user_id!==uid||
+      current.state.out.includes(me)||selection.replay||selection.match!==current||sending(current))return
+   return sendMove({type:'resign'},handler)
+  }
   return go({type:d.type,...d.horse!==undefined?{horse:+d.horse}:{},...d.lot!==undefined?{lot:+d.lot}:{},...d.cell!==undefined?{cell:+d.cell}:{},...d.reef!==undefined?{reef:+d.reef}:{}})
  }
 }
-export const boardOps=['move','square','flip','piece-labels','card','declare','wild','lot','properties','promote']
+export const boardOps=['be-seal','be-watch','move','square','flip','piece-labels','card','declare','wild','lot','properties','promote']

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+ <title>Đồng cỏ ngoài đường đua</title>
+ <defs>
+  <linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#79cee8"/><stop offset=".58" stop-color="#fff6c7"/></linearGradient>
+  <linearGradient id="grass" x2=".25" y2="1"><stop stop-color="#bdd647"/><stop offset="1" stop-color="#43965b"/></linearGradient>
+  <g id="tree">
+   <path fill="#775041" d="M-5 -38H5L7 3H-6Z"/>
+   <path fill="#26825f" d="M0 -89Q-12 -89 -24 -29Q-25 -11 1 -13Q24 -12 23 -32Q9 -89 0 -89"/>
+   <path fill="#70ba62" d="M-2 -87Q-11 -86 -23 -32Q-24 -26 -20 -22Q-6 -20 -3 -54Q0 -81 -2 -87"/>
+  </g>
+  <g id="post"><path d="M0 0V-35L7 -42L14 -35V0Z" fill="#eee9d5"/><path d="M8 -40L14 -35V0H8Z" fill="#c39563"/></g>
+  <path id="cloud" fill="#fffbee" d="M0 0Q1 -13 16 -13Q33 -49 60 -21Q82 -27 88 -9L104 0Z"/>
+  <path id="tuft" fill="#347b50" d="M-8 -8L-2 -4L3 -13L4 -3L13 -8L7 0H-4Z"/>
+  <clipPath id="field"><rect width="240" height="240"/></clipPath>
+  <linearGradient id="evening" x2=".2" y2="1"><stop stop-color="#f7b780"/><stop offset=".52" stop-color="#fff4bc"/></linearGradient>
+  <g id="sail">
+   <path d="M-3 0V-63L-18 -60V-19Z" fill="#fff5dc" stroke="#bb6836" stroke-width="1.5"/>
+   <path d="M-3 -24L-16 -23M-3 -42L-18 -40M-3 -57L-18 -55" stroke="#db9b68" stroke-width="2"/>
+   <path d="M0 -64V-4" stroke="#6f473d" stroke-width="5"/>
+  </g>
+ </defs>
+ <g clip-path="url(#field)">
+ <path fill="url(#sky)" d="M0 0H240V240H0Z"/>
+ <circle cx="171" cy="58" r="34" fill="#fff1a8"/><circle cx="171" cy="58" r="25" fill="#fff9cf"/>
+ <use href="#cloud" x="-22" y="52"/><use href="#cloud" transform="translate(137 82) scale(1.2 .85)"/>
+ <path d="M0 106L52 68L93 106L126 82L167 122L228 76L240 83V161H0" fill="#72bbb2"/>
+ <path d="M0 145Q148 88 240 118V206H0" fill="#68b579"/>
+ <path d="M0 120Q73 114 240 171V240H0" fill="url(#grass)"/>
+ <g stroke-linejoin="round">
+  <path d="M44 159V109L57 78L89 58L128 102V162Z" fill="#cf593b"/>
+  <path d="M87 60L153 65L181 108V148L126 160V109Z" fill="#b64533"/>
+  <path d="M87 58H151L175 79L191 107L132 112L116 80Z" fill="#334e56"/>
+  <path d="M40 111L55 80L87 58L117 80L132 111" fill="none" stroke="#fff5d3" stroke-width="8"/>
+  <path d="M63 157V111H105V159M64 112L103 157M104 112L64 157" fill="none" stroke="#fff4d8" stroke-width="6"/>
+  <rect x="76" y="81" width="17" height="16" fill="#364e52" stroke="#fff3cd" stroke-width="4"/>
+  <path d="M83 55V23L110 31L83 40" fill="#ffbc31" stroke="#cd7425" stroke-width="3"/>
+ </g>
+ <use href="#tree" transform="translate(34 166) scale(.85)"/><use href="#tree" x="190" y="155"/>
+ <use href="#tree" transform="translate(218 154) scale(1.32)"/>
+ <path d="M0 173Q76 147 136 165L240 136V240H0Z" fill="url(#grass)"/>
+ <path d="M0 203Q62 185 114 200T240 178V240H0Z" fill="#46995c"/>
+ <path d="M81 158C173 170 141 191 129 196Q78 217 141 240H200C112 212 168 207 179 191Q193 164 81 158Z" fill="#f0bb68"/>
+ <path d="M-8 175L89 188M-7 189L84 201M192 178L253 160M196 193L247 177" stroke="#eddbb4" stroke-width="8"/>
+ <use href="#post" x="12" y="209"/><use href="#post" x="43" y="212"/><use href="#post" x="74" y="217"/>
+ <use href="#post" x="190" y="207"/><use href="#post" x="219" y="199"/>
+ <use href="#tuft" x="47" y="221"/><use href="#tuft" x="85" y="226"/><use href="#tuft" x="211" y="219"/>
+ <path d="M0 235Q50 220 119 241H0ZM240 215Q208 212 177 240H240" fill="#30765a"/>
+ <path d="M126 46Q135 39 139 47Q144 36 155 37Q145 39 140 53Z" fill="#385b55"/>
+ </g>
+ <g transform="translate(240 0)" clip-path="url(#field)">
+  <path fill="url(#evening)" d="M0 0H240V240H0Z"/>
+  <circle cx="64" cy="80" r="38" fill="#fff8cb"/>
+  <use href="#cloud" x="-17" y="91"/><use href="#cloud" x="169" y="58"/>
+  <path d="M0 93L52 126L83 114L118 132L188 100L206 120L240 100V191H0" fill="#6eaca1"/>
+  <path d="M-5 145Q112 85 255 156V240H-5" fill="#84b66b"/>
+  <path d="M-8 141Q42 108 148 163L248 124V241H-5" fill="url(#grass)"/>
+  <use href="#tree" transform="translate(59 163) scale(.7)"/><use href="#tree" transform="translate(87 166) scale(.88)"/>
+  <use href="#tree" transform="translate(189 157) scale(.63)"/>
+  <path d="M112 163L124 83L159 81L174 160Z" fill="#fff2c8"/>
+  <path d="M148 87H160L174 161H156Z" fill="#e4b083"/>
+  <path d="M137 60H150L171 87H112Z" fill="#ad432f"/>
+  <path d="M135 159V146A8 8 0 0 1 151 146V159M138 117V105H147V117" fill="#38454e"/>
+  <g transform="translate(142 80) rotate(32)">
+   <use href="#sail"/><use href="#sail" transform="rotate(90)"/><use href="#sail" transform="rotate(180)"/><use href="#sail" transform="rotate(270)"/>
+   <circle r="9" fill="#ffbd36" stroke="#8a432b" stroke-width="4"/>
+  </g>
+  <path d="M0 198Q59 152 141 159Q204 160 240 134V240H0Z" fill="url(#grass)"/>
+  <path d="M133 159Q35 181 117 206Q157 217 75 240H150Q199 201 110 187Q72 178 148 159Z" fill="#f5c87a"/>
+  <path d="M-9 154L63 179M-6 169L63 194M187 191L253 168M189 207L246 187" stroke="#eddbb4" stroke-width="8"/>
+  <use href="#post" x="17" y="196"/><use href="#post" x="49" y="207"/>
+  <use href="#post" x="182" y="221"/><use href="#post" x="217" y="209"/>
+  <use href="#tuft" x="64" y="217"/><use href="#tuft" x="196" y="230"/><use href="#tuft" x="27" y="202"/>
+  <path d="M0 209Q54 213 79 240H0ZM240 207Q213 208 185 242H240" fill="#30765a"/>
+  <path d="M27 41Q35 36 43 42Q48 34 60 36Q48 38 44 49Z" fill="#58453e"/>
+ </g>
+</svg>

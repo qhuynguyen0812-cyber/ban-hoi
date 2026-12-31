@@ -52,7 +52,8 @@ def run(engine):
                             if piece=='.':
                                 expect(square.locator('svg')).to_have_count(0)
                             else:
-                                expect(square.locator('use')).to_have_attribute('href','assets/pieces.svg#'+piece.lower())
+                                expect(square.locator('use')).to_have_attribute('href','#bh-pieces-'+piece.lower())
+                                assert square.locator('use').evaluate('el=>el.getBBox().width>0')
                                 expect(square.locator('svg.'+('white' if piece.isupper() else 'black'))).to_have_count(1)
                     info=view(b,'.play-panel',360,740,name='chess-'+engine+'-'+moves.split()[-1])
                     assert not any(v for k,v in info.items() if k!='board'),info

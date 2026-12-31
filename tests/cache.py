@@ -34,7 +34,7 @@ def run():
             for turn in range(2):
                 doc=page.goto(URL,wait_until='domcontentloaded')
                 assert doc.headers.get('x-banhoi-qa')=='gateway' and doc.headers['cache-control']=='no-store'
-                page.wait_for_selector('#home-games .game-card:nth-child(7)')
+                page.wait_for_selector('#home-games .game-card:nth-child(8)')
                 assert direct(page),'Kênh WebSocket chưa sẵn sàng sau 10 giây'
                 page.evaluate('document.fonts.ready')
                 page.wait_for_selector('#tableau[data-stage=ready]',timeout=16000)
@@ -48,7 +48,7 @@ def run():
                    const expected=['poster',...a.state.games.map(g=>g.slug)]
                    if(!document.querySelector('#home-rooms .room-line'))expected.push('lobby')
                    if(!document.querySelector('#home-rank .rank-line'))expected.push('trophy')
-                   return {same:a.state===b.state && a.state.games.length===7,
+                   return {same:a.state===b.state && a.state.games.length===8,
                      live:a.state.live && socket?.connected && socket.io.engine.readyState==='open',
                      transport:socket?.io.engine.transport.name,
                      art:expected.map(key=>new URL(art[key],document.baseURI).pathname),
@@ -61,7 +61,7 @@ def run():
                 names=[r[0] for r in data['requests']]
                 assert names.count('/assets/ui.js')==names.count('/assets/ban-hoi.webp')==names.count('/lib/tableau.js')==1,names
                 # Hai hình phòng trống và bảng hạng trống chỉ xuất hiện khi chưa có dữ liệu.
-                assert len(set(data['art']))==len(data['art']) and 8<=len(data['art'])<=10
+                assert len(set(data['art']))==len(data['art']) and 9<=len(data['art'])<=11
                 assert sorted(n for n in names if n.endswith('.webp'))==sorted(data['art'])
                 assert '/assets/hero.svg' not in names
                 assert all(names.count(n)==1 for n in names if n.endswith(('.js','.css','.woff2','.webp')))

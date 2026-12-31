@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 302" preserveAspectRatio="none">
+ <defs>
+  <pattern id="brocade" width="44" height="44" patternUnits="userSpaceOnUse">
+   <path d="M0 22Q22 21 22 0Q23 22 44 22Q22 23 22 44Q21 23 0 22Z" fill="none" stroke="#84ecac" stroke-width="1.6"/>
+   <path d="M22 17L26 22L22 27L18 22Z" fill="#ceffbe"/>
+  </pattern>
+  <path id="corner" d="M15 82V32Q15 15 32 15H99L86 22H36L15 43M23 89V51L49 26H111M27 69Q44 55 51 32Q70 45 94 34M57 53L33 80L38 64Z" fill="none" stroke="#fdd67d" stroke-width="1.8"/>
+  <g id="side">
+   <use href="#corner"/><use href="#corner" transform="translate(0 302) scale(1 -1)"/>
+   <path d="M16 89V125L29 151L16 177V213M21 129L41 151L21 173M23 55V107M23 192V242" stroke="#fddb7f" stroke-width="1.4" fill="none"/>
+  </g>
+ </defs>
+ <rect width="820" height="302" fill="url(#brocade)" opacity=".086"/>
+ <g fill="none" stroke="#95ffb2" stroke-width="2" opacity=".13">
+  <ellipse cx="410" cy="137" rx="275" ry="112"/><ellipse cx="410" cy="137" rx="285" ry="119" stroke-dasharray="3 6"/>
+ </g>
+ <g opacity=".78"><use href="#side"/><use href="#side" transform="translate(820 0) scale(-1 1)"/></g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <title>Đảo Ngọc · Ngọc trai, hồng ngọc và lam ngọc</title>
+ <defs>
+  <radialGradient id="pearl" cx=".34" cy=".26" r=".82">
+   <stop stop-color="#fff"/><stop offset=".28" stop-color="#fffce1"/><stop offset=".51" stop-color="#ffd9d3"/>
+   <stop offset=".73" stop-color="#b1eae9"/><stop offset=".88" stop-color="#78a4c7"/><stop offset="1" stop-color="#eceafa"/>
+  </radialGradient>
+  <linearGradient id="coral" x1=".18" x2=".54" y2="1">
+   <stop stop-color="#ffe3af"/><stop offset=".48" stop-color="#ff818c"/><stop offset="1" stop-color="#e11b5e"/>
+  </linearGradient>
+  <linearGradient id="sapphire" x2=".67" y2="1">
+   <stop stop-color="#cffbff"/><stop offset=".32" stop-color="#37c9ff"/><stop offset=".56" stop-color="#0676db"/><stop offset="1" stop-color="#3540c2"/>
+  </linearGradient>
+ </defs>
+ <symbol id="pearl-0" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="50" cy="51" r="42" fill="url(/assets/jewels.svg#pearl)" stroke="#134867" stroke-width="3.8"/>
+  <path d="M15 45Q15 23 41 16M67 83Q82 76 84 62" stroke="#fffbdd" stroke-width="3.8" fill="none"/>
+  <ellipse cx="35" cy="32" rx="12" ry="7" transform="rotate(-39 35 32)" fill="white"/>
+  <circle cx="51" cy="24" r="4.5" fill="white"/>
+  <path d="M28 62Q54 83 74 49Q68 73 59 75Q43 78 28 62" fill="#ecf7ff" opacity=".79"/>
+ </symbol>
+ <symbol id="pearl-1" viewBox="0 0 100 100" stroke-linejoin="round">
+  <path d="M4 39L23 12H76L96 39L50 90Z" fill="url(/assets/jewels.svg#coral)" stroke="#56264b" stroke-width="4.2"/>
+  <path d="M7 39L23 15L33 39Z" fill="#ff858b"/>
+  <path d="M23 14H49L32 39Z" fill="#ffdfbb"/>
+  <path d="M32 39L50 13L68 39Z" fill="#ff764a"/>
+  <path d="M50 14H76L68 39Z" fill="#ffaf96"/>
+  <path d="M68 39L76 14L93 39Z" fill="#e12d59"/>
+  <path d="M8 39L32 39L50 87Z" fill="#c5104f"/>
+  <path d="M32 39L68 39L50 87Z" fill="#ff4760"/>
+  <path d="M68 39L92 39L50 87Z" fill="#9f1256"/>
+  <path d="M8 39L33 53L26 43L58 39L36 55L19 45L9 40Z" fill="#ff9589"/>
+  <path d="M7 39H93M23 14L50 87L76 14M33 39L50 14L67 39" fill="none" stroke="#ffd2a9" stroke-width="1.8"/>
+  <path d="M14 34L27 20H39" fill="none" stroke="white" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M65 28L68 36L79 39L68 41L65 50L62 41L53 39L62 36Z" fill="#fffcd8"/>
+ </symbol>
+ <symbol id="pearl-2" viewBox="0 0 100 100" stroke-linejoin="round">
+  <path d="M50 3L87 32L80 75L50 96L20 75L13 32Z" fill="url(/assets/jewels.svg#sapphire)" stroke="#24246b" stroke-width="4.5"/>
+  <path d="M50 5L31 39L16 32Z" fill="#8eeffc"/>
+  <path d="M50 5L84 32L69 39Z" fill="#0d85e6"/>
+  <path d="M50 5L31 39L69 39Z" fill="#37ccff"/>
+  <path d="M17 33L31 39L50 93L22 73Z" fill="#1471cd"/>
+  <path d="M83 33L69 39L50 93L78 73Z" fill="#3432a0"/>
+  <path d="M50 93L28 52L31 39L50 50L65 40Z" fill="#57e4ff" opacity=".8"/>
+  <path d="M22 74L31 39L50 5L69 39L78 74M15 32L31 39H69L85 32M31 39L50 93L69 39" fill="none" stroke="#90f2ff" stroke-width="2.2"/>
+  <path d="M25 31L43 16M27 45L24 57" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M64 23L67 34L78 37L68 40L64 50L61 40L50 37L61 34Z" fill="#eafff5"/>
+ </symbol>
+</svg>

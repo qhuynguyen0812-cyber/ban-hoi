@@ -105,6 +105,56 @@ function bridge(p){
   sparkle(p,.203,-.519,.68,.121)
   p.rotation.z=.072
 }
+// Hải đăng trên nền sóng và phao tròn, cùng ánh sáng với bảy hộp còn lại.
+function lighthouse(p){
+  const sea=group(p,0,-.43,0),navy=0x163664,white=0xfff8df,coral=0xf03b27
+  cylinder(sea,0x006989,0,-.019,0,1.55,1.41,.24,60)
+  cylinder(sea,0x20c3ca,0,.123,0,1.6,1.55,.162,60)
+  for(const [x,z,rot] of [[-1,.96,.19],[1.22,.24,-.36],[-1.17,-.46,.36],[.19,1.37,.08]]){
+    const wave=group(sea,x,.22,z)
+    wave.rotation.y=rot
+    for(let j=0;j<3;j++)ball(wave,white,j*.175-.18,0,.046*(j%2),.129,.058,.061)
+  }
+  const land=group(sea,.07,.24,-.264)
+  cylinder(land,0x72647c,0,.07,0,1.061,1.204,.345,10)
+  cylinder(land,0x6ab948,0,.278,0,1.02,1.09,.134,11)
+  const tower=group(land,.18,.302,-.1)
+  tower.rotation.y=-.32
+  for(let i=0;i<5;i++)cylinder(tower,i%2?white:coral,0,.178+i*.357,0,.652-i*.059,.711-i*.059,.358)
+  for(let i=0;i<2;i++){
+    round(tower,navy,0,.54+i*.7,.623-i*.12,.17,.211,.08,.039)
+    round(tower,0xffc337,0,.55+i*.7,.653-i*.12,.085,.116,.039,.018)
+  }
+  cylinder(tower,navy,0,1.839,0,.58,.48,.138,36)
+  cylinder(tower,0x154981,0,1.916,0,.598,.59,.06,36)
+  const light=paint(0xffb324,.3,.09,{emissive:0xffb628,emissiveIntensity:.94})
+  cylinder(tower,light,0,2.198,0,.35,.36,.511)
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3+.33
+    cylinder(tower,navy,Math.sin(a)*.367,2.205,Math.cos(a)*.367,.033,.033,.528,9)
+    cylinder(tower,navy,Math.sin(a)*.545,2.05,Math.cos(a)*.545,.022,.022,.28,9)
+  }
+  ring(tower,navy,0,2.167,0,.552,.022)
+  cylinder(tower,navy,0,2.458,0,.461,.485,.085,36)
+  cylinder(tower,coral,0,2.677,0,.096,.569,.39,36)
+  ball(tower,gilt(),0,2.942,0,.112)
+  for(const side of [-1,1])for(const a of [-.32,.12,.64]){
+    const leaf=ball(land,side>0?0x006b52:0x069048,side*(.794+.208*a),.4,.162+a*.25,.195,.42-.25*a,.194)
+    leaf.rotation.z=-side*(.58+a)
+  }
+  const buoy=group(sea,-.589,.719,.858)
+  buoy.rotation.set(1.29,.34,.174)
+  ring(buoy,white,0,0,0,.478,.147)
+  for(let i=0;i<4;i++){
+    const section=mesh(buoy,new T.TorusGeometry(.478,.151,16,14,.819),coral)
+    section.rotation.order='YXZ'
+    section.rotation.set(Math.PI/2,i*Math.PI/2,0)
+  }
+  for(const [x,y,z,r] of [[-1.18,1.94,-.1,.16],[1.19,2.25,0,.12],[-.83,2.39,0,.071]]){
+    const star=group(p,x,y,z)
+    for(const rot of [0,Math.PI/2])ball(star,0xffc535,0,0,0,r*.29,r,.045).rotation.z=rot
+  }
+}
 function island(p){
   const a=group(p,-.25,-.179,0)
   a.rotation.y=-.405
@@ -307,7 +357,7 @@ export function cover(key){
   renderer.setClearColor(0,0)
   const scene=new T.Scene(),world=group(scene),studio=lightStudio(scene,renderer,{intensity:.704})
   const camera=new T.PerspectiveCamera(24,864/736,.1,40)
-  const [fn,r,y]={lobby:[lobby,8.326,.251],trophy:[trophy,8.844,.006],'cau-may':[bridge,9.052,.237],'dao-ngoc':[island,9.526,.368],'co-tuong':[xiangqi,9.596,.006],chess:[chess,9.237,.046],sac:[colors,8.716,.025],ludo:[race,10.245,.145],pho:[town,9.442,.042]}[key]
+  const [fn,r,y]={lobby:[lobby,8.326,.251],trophy:[trophy,8.844,.006],'cau-may':[bridge,9.052,.237],'dao-ngoc':[island,9.526,.368],'den-bien':[lighthouse,10.8,1.11],'co-tuong':[xiangqi,9.596,.006],chess:[chess,9.237,.046],sac:[colors,8.716,.025],ludo:[race,10.245,.145],pho:[town,9.442,.042]}[key]
   fn(world,shadows())
   camera.position.set(0,r*.31+y,r*.95);camera.lookAt(0,y,0)
   scene.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=o.receiveShadow=true})

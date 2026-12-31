@@ -131,7 +131,7 @@ try {
     checkCase($back,'Trở lại trước hạn được đi ngay cả khi worker chưa quét lại');
     Play::voidRoom(Rooms::room($m['room_id']));
     // Không được xếp các ghế hết hạn cùng lúc theo số ghế.
-    foreach(['sac','ludo','pho','dao-ngoc'] as $game){
+    foreach(['sac','ludo','pho','dao-ngoc','den-bien'] as $game){
         [$players,$m,$s]=ranked($game,3);
         $t=stamp(nowMs()-30800);
         foreach([0,1] as $i)query('UPDATE users SET last_seen=? WHERE id=?',[$t,$players[$i]['id']]);
@@ -149,6 +149,24 @@ try {
     query('UPDATE match_players SET disconnected_at=? WHERE match_id=? AND seat_no IN (1,4)',[$t,$m['id']]);
     Play::presence();
     compare(Play::summary(['id'=>$m['id']]),['loss','win','loss','loss'],[1189,1216,1205,1189],'Hết hạn theo nhóm cuối ván trước khi so điểm ngọc');
+    // Hai người rời đúng lúc lật đêm cuối. Bỏ lá chưa lật trước khi so điểm.
+    [$players,$m,$s]=ranked('den-bien',4);
+    $s['turn']=3;$s['day']=$s['days'];$s['score']=[99,8,2,10];
+    $s['sealed']=['wreck','watch','oil',null];$s['targets'][1]=0;
+    $s['food']=3;$s['oil']=30;
+    query('UPDATE matches SET server_state=? WHERE id=?',[encode($s),$m['id']]);
+    $t=stamp(nowMs()-30800);
+    foreach([0,3] as $i)query('UPDATE users SET last_seen=? WHERE id=?',[$t,$players[$i]['id']]);
+    query('UPDATE match_players SET disconnected_at=? WHERE match_id=? AND seat_no IN (1,4)',[$t,$m['id']]);
+    Play::presence();
+    $final=Play::summary(['id'=>$m['id']]);
+    compare($final,['loss','win','loss','loss'],[1189,1216,1205,1189],'Hai ghế hết hạn đồng thời khi lật đêm cuối');
+    checkCase($final['rescue']['caught']===0 && $final['rescue']['picks'][0]===null && $final['people'][1]['score']===9,
+        'Lá đi săn đã bị thu hồi không tính là bắt được');
+    [$players,$m,$s]=ranked('den-bien',3);
+    $s['turn']=2;$s['day']=$s['days'];$s['sealed']=['oil','oil',null];$s['food']=3;$s['oil']=24;
+    $final=finishAt($m,$s,$players[2],['type'=>'seal','card'=>'watch','target'=>0]);
+    compare($final,['draw','draw','loss'],[1208,1208,1184],'Đèn Biển hòa dẫn đầu khi đủ dầu');
     // Worker chưa ghi disconnected_at khi trở lại sau gián đoạn.
     foreach([false,true] as $touch){
         [$players,$m,$s]=ranked('chess',2);

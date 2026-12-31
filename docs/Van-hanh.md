@@ -48,6 +48,12 @@ Nếu không có máy cờ này hoặc tiến trình không trả về nước h
 
 Với bản đang chạy, đợi hết ván rồi sao lưu dữ liệu. Dừng và mở lại từng hồ sơ bằng tệp lệnh tương ứng. Trình cài cơ sở dữ liệu sẽ chạy thêm `007.sql` cho từng hồ sơ, giữ nguyên các tệp SQL cũ. Nếu vừa nâng cấp từ bản sáu trò và muốn bổ sung máy cờ, dùng trình cài trong mục cài mới trước khi mở lại. Kiểm tra thẻ **Cờ tướng** trên sảnh và thử nước đầu ở mức **Cao thủ**.
 
+### Thêm Đèn Biển vào bản đang chạy
+
+Đợi hết ván, phòng chờ và hàng ghép. Sao lưu từng cơ sở dữ liệu riêng trước khi dừng dịch vụ. Cập nhật mã nguồn và tài nguyên đồng bộ rồi mở bản cục bộ trước, sau đó mở bản chia sẻ. Mỗi hồ sơ áp dụng `008.sql` một lần để thêm `den-bien`, giữ các trò và lịch sử trước đó. Không sửa tệp SQL đã áp dụng.
+
+Kiểm tra sảnh có tám trò nếu tất cả đều bật. Vào Đèn Biển, chọn **Chơi với máy**, úp một lá, tải lại trang và đợi dòng **Lật bài ngày 1**. Khi chia sẻ, gửi mã phòng cho bạn sau khi chọn **Ghép nhanh**. Hai hồ sơ dùng dữ liệu riêng nên cả nhóm cần mở cùng địa chỉ chia sẻ.
+
 ### Phiên bản phần mềm
 
 XAMPP Portable 8.2.12 cung cấp Apache 2.4.58. Mô-đun PHP riêng là 8.2.36 Thread Safe x64. MySQL 8.0.45 chạy với InnoDB và `utf8mb4`. Node 24.14.1 chạy Socket.IO 4.8.4. Composer 2.11.4 tải PHPMailer 7.5.0 và firebase/php-jwt 7.3.1. Giao diện dùng Bootstrap 5.3.9, Lucide 0.548.0, Be Vietnam Pro và Baloo 2. Hình bàn, lá bài, linh vật và quân cờ dùng các tệp đồ họa của dự án trong `public/assets`.
@@ -157,7 +163,21 @@ Khi chỉ còn HTTP, nhãn **Dự phòng** cho biết bàn đang đọc lại đ
 
 Bài thử `invite_socket.py` chạy trên hồ sơ QA đã mở. Một cổng tạm ở 127.0.0.1 giữ kết nối của riêng cửa sổ Edge kiểm thử chậm ít nhất 1,3 giây. Bài thử kiểm tra mở vé bằng tên khách hoặc tài khoản, bỏ qua lời mời, vào nhanh từ trang chủ và nhận tin nhắn gửi lúc kênh trực tiếp đang mở. Cổng tạm đóng khi bài thử kết thúc. [Đối chiếu trước và sau khi sửa](ra-soat/ket-noi-cham.json).
 
-Bài thử `touch.py` mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo bảy ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ `trial` khi thử bản cài độc lập.
+Bài thử `touch.py` mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo tám ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ `trial` khi thử bản cài độc lập.
+
+### Thử Đèn Biển
+
+Chạy lần lượt trong thư mục dự án khi hồ sơ QA đã sẵn sàng. Đặt `BANHOI_DATA` trỏ tới thư mục `.local/qa` khi chạy PHP trực tiếp.
+
+```powershell
+$env:BANHOI_DATA = (Resolve-Path .local/qa).Path
+.local/php/php.exe tests/beacon.php
+node tests/beacon.mjs
+python -X utf8 tests/beacon_ui.py qa chrome 4
+python -X utf8 tests/beacon_ui.py qa webkit 6
+```
+
+Bài PHP đối chiếu kho cá, dầu và điểm với sổ tính độc lập. Bài API chạy ba người và một khán giả, thử hết giờ thật, phục hồi, xem lại, lịch sử và Elo. Bài giao diện chơi đủ sáu ngày và mở báo cáo cuối. WebKit trên máy tính mô phỏng cảm ứng.
 
 ### Thử Cờ tướng
 

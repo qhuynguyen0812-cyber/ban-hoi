@@ -1,11 +1,11 @@
-import {$,$$,h,icon,clockGame,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,whenReadable,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,theme,refresh,sound,now,setMain,error} from './ui.js'
+import {$,$$,h,icon,clockGame,state,avatar,userName,game,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,whenReadable,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,theme,refresh,sound,now,setMain,error,updateHTML} from './ui.js'
 import {header,livebar,home,stats,leaders,cards,roomList,catalogPage,playOptions,enterRoom,arrangeRoom,rulesField,rulesData,botField,botHint,pinOption,guide,suggest} from './browse.js'
 import {authPage,signup,socialPage,settings,editPage,profile,historyPage,friendsPage,inbox,share,commentBox,detail,reportForm,tokenPage} from './account.js'
 import {tableMarkup,redrawTable,connectionBadge,loadChat,sendChat,inviteDialog,ruleDialog,playersDialog,finalBox,replayPage,dmPage} from './room.js'
 import {ticks,boardOps,boardClick} from './boards.js'
 import {dashboard,manage,adminSubmit} from './admin.js'
 let navigation=0,tableSeq=0,replayTimer=null,socketTimer=null,pulseTime=0,homeTimer=0,searchTimer=0,latestResult=0,queuedBefore=false,bootSeq=0,connectedOnce=false,authContinuation=null
-let openingTicket=null
+let openingTicket=null,pulseSeq=0
 // Các thẻ cùng trình duyệt dùng chung cookie. Chỉ phát tín hiệu, không truyền thông tin đăng nhập.
 const sessions=typeof BroadcastChannel==='function'?new BroadcastChannel('banhoi-session'):null
 sessions?.addEventListener('message',()=>bootstrap().catch(error))
@@ -28,7 +28,10 @@ async function ensureUser(name=''){
 }
 function syncBadge(){
  const badge=$('#table-head .connection')
- if(badge)badge.outerHTML=connectionBadge()
+ if(!badge)return
+ const next=document.createElement('template')
+ next.innerHTML=connectionBadge()
+ if(!badge.isEqualNode(next.content.firstChild))badge.replaceWith(next.content.firstChild)
 }
 function wire(t){
  clearTimeout(socketTimer)
@@ -99,6 +102,7 @@ function wire(t){
 }
 async function bootstrap(draw=true,renew=true){
  const id=++bootSeq
+ ++pulseSeq
  const initial=draw&&is('home')?{home:1}:{}
  let o
  try{
@@ -142,9 +146,9 @@ window.addEventListener('expired',expired)
 let nextRenew=0
 async function pulse(){
  if(!state.user)return
- const uid=state.user.id
+ const uid=state.user.id,seq=++pulseSeq
  const data=await get('pulse')
- if(state.user?.id!==uid)return
+ if(state.user?.id!==uid||seq!==pulseSeq)return
  if(data.uid!==uid){await bootstrap();return}
  const wasQueued=!!state.queued
  Object.assign(state,data)
@@ -169,7 +173,7 @@ function updateShelf(list){
  if(signature!==shelfSignature){
   const active=document.activeElement
   const id=active.closest('[data-box]')?.dataset.box
-  root.innerHTML=showcase?showcase.games(list):cards(list)
+  updateHTML(root,showcase?showcase.games(list):cards(list))
   shelfSignature=signature
   if(id){
     const same=$$('[data-box]',root).find(el=>el.dataset.box===id)
@@ -183,20 +187,19 @@ function updateShelf(list){
   const g=list.find(g=>g.slug===$('[data-game]',el)?.dataset.game)
   if(!g)continue
   const stars=$('.rating',el),rooms=$('.meta a',el)||$('.meta',el).lastElementChild
-  if(stars)stars.outerHTML=rating(g)
-  if(rooms)rooms.lastChild.textContent=' '+fmt(g.rooms)+' phòng mở'
+  const score=g.stars?Number(g.stars).toFixed(1):'Chưa đánh giá'
+  if(stars&&(stars.title!==g.reviews+' đánh giá'||stars.textContent.trim()!==score))stars.outerHTML=rating(g)
+  const count=' '+fmt(g.rooms)+' phòng mở'
+  if(rooms&&rooms.lastChild.textContent!==count)rooms.lastChild.textContent=count
  }
 }
 // Tránh thay các nút khi máy chủ báo cùng một danh sách. Nếu thứ tự
 // thay đổi, bám theo đúng phòng hoặc hồ sơ, không bám theo số thứ tự.
 function refreshList(root,html){
- const next=root.cloneNode(false)
- next.innerHTML=html
- if(next.isEqualNode(root))return
  const active=document.activeElement
  const held=root.contains(active)
- root.replaceChildren(...next.childNodes)
- if(!held)return
+ updateHTML(root,html)
+ if(!held||document.activeElement===active)return
  const target=$$('a,button',root).find(el=>el.tagName===active.tagName&&
    (el.matches('a')?el.href===active.href:
      el.dataset.action===active.dataset.action&&el.dataset.code===active.dataset.code&&el.dataset.mode===active.dataset.mode))
@@ -218,7 +221,7 @@ async function updateLists(){
  if(current!==location.hash||token!==navigation||!$('#stats'))return
  const slug=$('#home-filter .selected')?.dataset.game||''
  state.games=info.games
- $('#stats').innerHTML=stats(info.stats)
+ updateHTML($('#stats'),stats(info.stats))
  updateShelf(state.games)
  refreshList($('#home-rank'),leaders(info.leaders,'all',0,true))
  await filterHome(slug,info.rooms)
@@ -309,12 +312,21 @@ async function afterMove(res){
  }
  return syncTable()
 }
+// Giữ hộp chọn trên màn hình cho tới khi bàn đã sẵn sàng. Vẫn khóa nút gửi
+// trong suốt lần chuyển trang, kể cả khi mạng chậm.
+function openTable(id){
+ const path='#room/'+id
+ if(is('invite')||location.hash===path)history.replaceState(null,'',location.pathname+path)
+ else history.pushState(null,'',path)
+ return navigate()
+}
 async function navigate(reset=true,firstHome=null){
  const token=++navigation
  const [name='home',id,mode,watchToken]=route(),page=name||'home'
  const watch=mode==='watch',inv=watch?watchToken:mode
  if(page!=='replay'||reset){state.autoplay=false;clearTimeout(replayTimer)}
- if(reset && $('#modal').open)close()
+ const entering=page==='room'&&$('#modal[open] form[data-busy]:is([data-form=play-options],[data-form=join],[data-form=room-options])')
+ if(reset && !entering && $('#modal').open)close()
  if(reset)header()
  if(page!=='room'||Number(id)!==state.table?.id)state.table=null
  if(['dm','room','profile','replay','result'].includes(page)&&id&&!/^[1-9]\d{0,15}$/.test(id)){
@@ -345,7 +357,12 @@ async function navigate(reset=true,firstHome=null){
     case 'game':html=await detail(id);break
     case 'room':{
      const r=await get('room',{id})
-     if(token!==navigation)return
+     if(token!==navigation||started!==location.hash)return
+     if(!r.watching&&r.seats.some(p=>p.user_id===state.user?.id)){
+       const {id,code,state:status,version,mode,slug}=r
+       state.room={id,code,state:status,version,mode,slug}
+       state.queued=null
+     }
      html=tableMarkup(r)
      pulse().catch(()=>{})
      break
@@ -373,10 +390,15 @@ async function navigate(reset=true,firstHome=null){
     default:html=empty('Không tìm thấy trang','','map',link('#home','Về trang chủ'))
   }
   if(token!==navigation||started!==location.hash)return
+  if(entering?.isConnected)close()
+  const incremental=!reset&&(
+    (page==='replay'&&$('.replay .board-label')?.dataset.match===id)||
+    (['games','rooms'].includes(page)&&$('.filters')?.dataset.path===page))
   setMain(html,page==='game'?game(id)?.name:titles[page],
-    page==='home'&&showcase?()=>showcase.start(playOptions):null)
-  if(reset)scrollTo(0,0)
+    page==='home'&&showcase?()=>showcase.start(playOptions):null,incremental)
+  if(page==='replay')$('#time-control').value=state.replay.seq
   livebar();ticks()
+  if(reset)scrollTo({top:0,left:0,behavior:'instant'})
   if($('#chat'))loadChat().catch(error)
   if(page==='invite'&&/^\d{6}$/.test(id)&&/^[\w-]{43}$/.test(inv))enterRoom(id,'invite',watch,inv)
   if(page==='replay'&&state.autoplay){
@@ -389,7 +411,8 @@ async function navigate(reset=true,firstHome=null){
    if(token===navigation&&started===location.hash)return navigate(reset)
    return
   }
-  if(page==='room'&&(e.status===403||e.status===404))pulse().catch(()=>{})
+  if(entering?.isConnected)close()
+  if(page==='room')pulse().catch(()=>{})
   setMain(empty('Chưa mở được trang',e.message,'circle-alert',action('retry','Thử lại','refresh-cw','primary')+link('#home','Trang chủ')))
  }
 }
@@ -454,7 +477,7 @@ async function runAction(b){
    state.closing=r.id;tableSeq++
    try{
      await post(op==='close-room'?'close':op,{id:r.id})
-     state.room=null;state.table=null;go('#rooms')
+     ++pulseSeq;state.room=null;state.table=null;go('#rooms')
    }finally{state.closing=null}
    break
  }
@@ -469,7 +492,7 @@ async function runAction(b){
  case 'load-chat':return loadChat()
  case 'to-chat':case 'to-board':{
    const target=$(op==='to-chat'?'#chat':'#board-zone')
-   if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}
+   if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'})}
    break
  }
  case 'seek':return seek(+d.seq)
@@ -530,22 +553,21 @@ async function submitForm(f){
  case 'join':{
    await ensureUser(a.name)
    const r=await post(a.watch?'watch':'join',a)
-   close()
-   // Dọn liên kết dùng một lần khỏi lịch sử sau khi vào bàn thành công.
-   if(is('invite'))history.replaceState(null,'',location.pathname+'#room/'+r.id)
-   await pulse();go('#room/'+r.id);break
+   return openTable(r.id)
  }
  case 'play-options':{
    if(a.mode==='ranked'&&!member())return dialogForAuth('login',()=>playOptions(a.game,'ranked'))
    await ensureUser(a.name)
    const r=await post(a.mode==='ranked'?'ranked':'quick',{game:a.game,capacity:+a.capacity,solo:a.mode==='solo',...(a.mode==='solo'?{botLevel:a.botLevel}:{})})
-   close();await pulse();if(r.id)go('#room/'+r.id);break
+   if(r.id)return openTable(r.id)
+   close();await pulse();break
  }
  case 'room-options':{
    const room=await post(f.dataset.id?'settings':'create',{...a,id:f.dataset.id,seconds:+a.seconds,capacity:+a.capacity,spectators:!!a.spectators,rules:rulesData(f)})
-   close();await pulse();if(f.dataset.id)await syncTable();else go('#room/'+room.id);break
+   if(!f.dataset.id)return openTable(room.id)
+   close();await pulse();await syncTable();break
  }
- case 'message':return sendChat(a.body)
+ case 'message':return sendChat(a.body,true)
  case 'profile.save':case 'preferences':{
    if(op==='profile.save')a.favorites=new FormData(f).getAll('favorites')
    if(op==='preferences')for(const key of ['web_on','sound_on','newsletter','email_invites'])a[key]=!!a[key]
@@ -574,9 +596,17 @@ document.addEventListener('click',async ev=>{
    if($('#modal').open)close()
    if(a.hash===location.hash){ev.preventDefault();navigate()}
  }
- if(!btn || btn.disabled || btn.dataset.busy)return
- btn.dataset.busy='1'
- try{await runAction(btn)}catch(e){error(e)}finally{delete btn.dataset.busy;if(btn.dataset.sent)btn.disabled=true}
+ if(!btn||btn.disabled)return
+ // Các ô giữ nguyên qua nhiều lượt. Socket có thể báo lượt mới trước khi
+ // phản hồi HTTP cũ về, nên mỗi lệnh chỉ khóa nút trong phiên bản của nó.
+ const match=boardOps.includes(btn.dataset.action)&&state.table?.match
+ const lock=match?match.id+'/'+match.version:'1'
+ if(btn.dataset.busy===lock)return
+ btn.dataset.busy=lock
+ try{await runAction(btn)}catch(e){error(e)}finally{
+   if(btn.dataset.busy===lock)delete btn.dataset.busy
+   if(btn.dataset.sent)btn.disabled=true
+ }
 })
 document.addEventListener('submit',async e=>{
  const f=e.target

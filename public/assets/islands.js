@@ -3,12 +3,7 @@ import {h,icon,action} from './ui.js'
 
 const cellName=p=>'ABCDEF'[p%6]+(1+Math.floor(p/6))
 const tileNames={cloud:'Đảo mây',wind:'Đảo gió',gold:'Đèn vàng',home:'Nhà'}
-const gemShapes=[
- '<circle cx="30" cy="29" r="21" fill="#b6d8e8"/><circle cx="27" cy="25" r="17" fill="#fffaf2" stroke="none"/><path d="M16 26q1-8 10-11" stroke="#b1f5eb"/>',
- '<path d="M5 24 17 9h26l12 15-25 28Z" fill="#ff8d83"/><path d="M7 24h46L31 50Z" fill="#e6546f"/><path d="M30 10 19 24l11 26 11-26Z" fill="#ffb6a0"/><path d="M13 21l6-8h7" stroke="#fff6d9"/>',
- '<path d="M30 3 49 21 45 43 30 55 14 43 10 21Z" fill="#52a0eb"/><path d="M30 5 19 24 30 53 40 24Z" fill="#93e3fe"/><path d="M16 21 27 10" stroke="#dffff5"/>'
-]
-const gem=k=>`<svg aria-hidden="true" class="pearl" viewBox="0 0 60 60" stroke="#143952" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${gemShapes[k]}</svg>`
+const gem=k=>`<svg aria-hidden="true" class="pearl" viewBox="0 0 100 100"><use href="#bh-jewels-pearl-${k}"/></svg>`
 const cargoGems=(s,i)=>s.gems[i].map((count,k)=>`<span role="img" class="gem-slot ${count?'collected':''}" title="${count} ${h(s.reefs[k].gem)}" aria-label="${count} ${h(s.reefs[k].gem)}">${gem(k)}${count>1?`<b>${count}</b>`:''}</span>`).join('')
 export function islandStats(slug,s,i){
  if(slug==='cau-may')return `<span class="sky-stats">${s.score[i]} điểm · ${icon('wind',15)} ${s.wind[i]} gió</span>`
@@ -17,16 +12,15 @@ export function islandStats(slug,s,i){
 }
 
 function tileSymbol(type){
- if(type==='wind')return icon('wind',28)
- if(type==='gold')return `<svg class="lamp" aria-hidden="true" viewBox="0 0 40 44" fill="#ffbd38" stroke="#744015" stroke-linecap="round" stroke-width="2.6"><path d="M20 3v7m0 21v10m-7-5h14M12 8h16"/><rect x="6" y="10" width="28" height="23" rx="10"/><ellipse cx="20" cy="21.5" rx="7" ry="11" fill="#fff39b"/><path d="M6 21h28" stroke-width="1.6"/></svg>`
- return icon('cloud',26)
+ const id=['gold','wind','flag'].includes(type)?type:'cloud'
+ return `<svg class="sky-token ${id==='gold'?'lamp':''}" aria-hidden="true" viewBox="0 0 80 80"><use href="#bh-sky-tokens-${id}"/></svg>`
 }
 function skyCell(s,p,can){
  const type=s.tiles[p],owner=s.owner[p],coord=cellName(p),move=s.legal[p]
  const free=owner===null,far=move?.far,last=s.last?.cell===p
  const desc=[coord,tileNames[type],free?(move?`Từ ${cellName(move.from)} · +${move.points} điểm${move.bonus?' (gồm '+move.bonus+' điểm nối cầu)':''} · ${far?'Tốn 1 gió':'Đi gần'}${type==='wind'?' · Nhận 1 gió':''}`:'Chưa tới được'):'Cờ '+(owner+1),last?'Nước mới nhất':''].filter(Boolean).join(' · ')
  const joins=free?'':(p%6&&s.owner[p-1]===owner?'<i class="joined west"></i>':'')+(p>=6&&s.owner[p-6]===owner?'<i class="joined north"></i>':'')
- const flag=`<span class="sky-flag">${icon('flag',32)}<b>${owner+1}</b></span>`
+ const flag=`<span class="sky-flag">${tileSymbol('flag')}<b>${owner+1}</b></span>`
  return `<button type="button" class="sky-tile ${type} ${free?'free':'claimed team-'+owner} ${move?'reachable':''} ${far?'far':''} ${last?'just-placed':''}"
     data-action="move" data-type="bridge" data-cell="${p}" ${move?`data-from="${move.from}"`:''} aria-label="${desc}" title="${desc}" ${can&&move?'':'disabled'}>
     ${joins}<span class="island-top">${free?tileSymbol(type):flag}

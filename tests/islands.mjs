@@ -4,17 +4,17 @@ import {Client,delay,eventually,suffix} from './client.mjs';
 
 const [host,peer,third,watch,admin]=await Promise.all(['member','member','guest','guest','admin'].map(role=>new Client().open(role)));
 const games=await host.get('games');
-assert.deepEqual(games.map(g=>g.slug),['chess','sac','ludo','pho','cau-may','dao-ngoc','co-tuong']);
+assert.deepEqual(games.map(g=>g.slug),['chess','sac','ludo','pho','cau-may','dao-ngoc','co-tuong','den-bien']);
 const favorites=games.map(g=>g.slug);
 await host.post('profile.save',{avatar:'fox',name:'Người sưu tầm',favorites});
 assert.deepEqual((await host.get('profile')).person.favorites,favorites);
-for(const [q,slug] of [['cau may','cau-may'],['Đảo Ngọc','dao-ngoc']]){
+for(const [q,slug] of [['cau may','cau-may'],['Đảo Ngọc','dao-ngoc'],['den bien','den-bien']]){
  const results=await host.get('search',{q});
  assert.deepEqual(results.games.map(g=>g.slug),[slug]);
 }
 assert((await host.get('games',{players:6})).some(g=>g.slug==='dao-ngoc'));
 assert(!(await host.get('games',{players:3})).some(g=>g.slug==='cau-may'));
-console.log('Đạt • lọc 2–6 người, tìm theo tên, lưu cả bảy trò yêu thích.');
+console.log('Đạt • lọc 2–6 người, tìm theo tên, lưu cả tám trò yêu thích.');
 const act=(p,m,action,code=200,command=crypto.randomUUID())=>p.post('play',{match:m.id,version:m.version,command,action},code);
 const touch=()=>Promise.all([host,peer,third,watch].map(p=>p.get('pulse')));
 for(const [slug,custom,bad] of [['cau-may',{wind:3},{wind:4}],['dao-ngoc',{voyages:6},{voyages:5}]]){

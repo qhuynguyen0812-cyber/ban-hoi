@@ -28,7 +28,7 @@ def run(profile='trial'):
                 p.on('pageerror',lambda e:errors.append(type(e).__name__))
                 p.set_default_timeout(14500)
                 p.goto(base)
-                p.wait_for_selector('.shelf .box:nth-child(7)')
+                p.wait_for_selector('.shelf .box:nth-child(8)')
                 p.wait_for_function("async()=>(await import('./assets/ui.js')).state.live")
             box=guest.locator('#home-games [data-box=chess]')
             before=box.locator('.meta a').inner_text().strip()

@@ -134,6 +134,24 @@ def run(engine):
             press(a,'f1c4')
             same(5)
             assert len(posts)==6 and not errors,errors
+            # Cùng nút ở lượt mới vẫn dùng được khi HTTP của lượt trước chưa tới.
+            late=hold(b,'g8f6')
+            response=late.fetch()
+            try:
+                assert response.ok and response.json()['data']['view']['version']==6
+                same(6)
+                press(a,'d2d3')
+                same(7)
+                click(b,'[data-square=f6]')
+                assert b.locator('[data-square=f6].selected').count()==1,'Ô đích bị khóa sang lượt mới'
+                expect(b.locator('[data-square=d5].legal')).to_have_count(1)
+            finally:
+                late.fulfill(response=response)
+            same(7)
+            click(b,'[data-square=d5].legal')
+            same(8)
+            assert [x['move'] for x in posts[6:]]==['g8f6','d2d3','f6d5'] and not errors,errors
+            print('Đạt · Chọn lại quân vừa đi trong lúc biên nhận HTTP cũ đến chậm.')
         finally:
             for p in (a,b):
                 p.unroute(PLAY)

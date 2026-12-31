@@ -85,7 +85,11 @@ export function modal(title,html,wide=false){
  const first=$('.pick-games input:checked',el)||$('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea',el)
  first?.focus({preventScroll:true})
 }
-export const close=()=>$('#modal').close()
+export function close(){
+ const dialog=$('#modal')
+ dialog.close()
+ document.body.classList.toggle('dialog-open',dialog.open)
+}
 export function error(err){
  if(err?.name==='AbortError')return
  const msg=err?.message||String(err)
@@ -280,11 +284,69 @@ export const printBoard=slug=>['cau-may','dao-ngoc'].includes(slug)
 export const gameTag=g=>`<span class="tag">${icon('users',15)} ${g.max_players===2?'2':'2–'+g.max_players} người</span><span class="tag">${icon('clock-3',15)} ${g.duration_min} phút</span>`
 export const rating=g=>`<span class="rating" title="${g.reviews} đánh giá">${icon('star',16)} ${g.stars?Number(g.stars).toFixed(1):'Chưa đánh giá'}</span>`
 export const profileLink=p=>p.role==='guest'||(!p.user_id&&!p.id)?h(userName(p)):`<a class="person-link" href="#profile/${p.user_id||p.id}">${h(userName(p))}</a>`
+// Đồng bộ những vùng thay đổi theo lượt, giữ nguyên ô bàn, tiêu điểm và hình
+// SVG đang vẽ. Chỉ nhận HTML do các hàm dựng giao diện của ứng dụng tạo ra.
+function nodeKey(el){
+ if(el.nodeType!==1)return el.nodeName
+ const d=el.dataset
+ const key=el.id||d.key||d.square||d.pony||d.token||d.card||d.code||d.game||d.box||
+   (d.action?[d.action,d.type,d.horse,d.mode].join('/'):el.localName==='a'?el.getAttribute('href'):'')
+ return el.nodeName+'|'+(el.classList[0]||'')+'|'+(key||'')
+}
+function syncNode(el,next){
+ if(el.nodeType!==1){el.nodeValue=next.nodeValue;return}
+ // Khóa đang gửi thuộc về lần bấm, không thuộc về phản hồi của máy chủ.
+ for(const attr of el.getAttributeNames()){
+   if(!next.hasAttribute(attr)&&attr!=='data-busy'&&!(attr==='open'&&el.matches('.play-log')))el.removeAttribute(attr)
+ }
+ for(const attr of next.attributes){
+   if(attr.name==='open'&&el.matches('.play-log'))continue
+   let value=attr.value
+   if(attr.name==='class'){
+     for(const name of ['moving','toss','urgent']){
+       if(el.classList.contains(name))value+=' '+name
+     }
+   }
+   if(el.getAttribute(attr.name)!==value)el.setAttribute(attr.name,value)
+ }
+ // Đồng hồ được cập nhật ngay sau khi gắn dữ liệu, không xóa số giữa hai nhịp.
+ if(el.hasAttribute('data-until')||el.hasAttribute('data-clock'))return
+ syncChildren(el,next)
+}
+function syncChildren(root,next){
+ let cursor=root.firstChild
+ for(const child of [...next.childNodes]){
+   if(!cursor){root.append(child);continue}
+   if(cursor.isEqualNode(child)){cursor=cursor.nextSibling;continue}
+   const key=nodeKey(child)
+   let same=cursor
+   while(same&&nodeKey(same)!==key)same=same.nextSibling
+   if(!same){root.insertBefore(child,cursor);continue}
+   if(same!==cursor){
+     if(root.moveBefore)root.moveBefore(same,cursor)
+     else root.insertBefore(same,cursor)
+   }
+   if(same===cursor||!same.isEqualNode(child))syncNode(same,child)
+   cursor=same.nextSibling
+ }
+ while(cursor){
+   const old=cursor
+   cursor=cursor.nextSibling
+   old.remove()
+ }
+}
+export function updateHTML(root,html){
+ const template=document.createElement('template')
+ template.innerHTML=html
+ syncChildren(root,template.content)
+}
+
 let leavePage
-export function setMain(html,title,enter){
+export function setMain(html,title,enter,incremental=false){
  leavePage?.()
  leavePage=null
- $('#main').innerHTML=html
+ if(incremental)updateHTML($('#main'),html)
+ else $('#main').innerHTML=html
  $('#main').classList.toggle('with-table',!!$('.table-grid'))
  document.body.classList.toggle('in-game',!!$('#board-zone .play-panel'))
  document.title=title?title+' · Bàn Hội':'Bàn Hội · Chơi boardgame trực tuyến'

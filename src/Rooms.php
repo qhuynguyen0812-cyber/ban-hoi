@@ -10,7 +10,8 @@ final class Rooms {
             'ludo'=>['safe'=>flag($a['safe']??false)],
             'pho'=>['rounds'=>choice(num($a['rounds']??18),[8,12,18,25,40])],
             'cau-may'=>['wind'=>choice(num($a['wind']??2),[1,2,3])],
-            'dao-ngoc'=>['voyages'=>choice(num($a['voyages']??9),[6,9,12])]
+            'dao-ngoc'=>['voyages'=>choice(num($a['voyages']??9),[6,9,12])],
+            'den-bien'=>['days'=>choice(num($a['days']??6),[4,6,8])]
         };
     }
     public static function room(int $id,bool $lock=true): array {

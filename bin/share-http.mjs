@@ -6,7 +6,7 @@ import { isIP } from 'node:net';
 const loop='127.0.0.1';
 export function makeShareServer(web,realtime){
   const assets=new Set(
-    'account.js admin.js app.js boards.js browse.js islands.js islands.css cau-may.svg dao-ngoc.svg archipelago.svg ban-choi.pdf chess.svg hero.svg logo.svg ludo.svg motion.js people.css pho-skyline.svg pho.svg pieces.svg play.css room.js sac.svg share.png style.css ui.js landing.css landing.js ban-hoi.webp doi-ban.webp cup-vang.webp box-cau-may.webp box-dao-ngoc.webp box-sac.webp box-ludo.webp box-chess.webp box-pho.webp box-co-tuong.webp co-tuong.svg ban-tuong.svg'
+    'account.js admin.js app.js boards.js browse.js islands.js islands.css beacon.css beacon.js den-bien.svg box-den-bien.webp cau-may.svg dao-ngoc.svg archipelago.svg ban-choi.pdf chess.svg hero.svg logo.svg ludo.svg motion.js people.css pho-skyline.svg pho.svg pieces.svg play.css room.js sac.svg share.png style.css ui.js landing.css landing.js ban-hoi.webp doi-ban.webp cup-vang.webp box-cau-may.webp box-dao-ngoc.webp box-sac.webp box-ludo.webp box-chess.webp box-pho.webp box-co-tuong.webp co-tuong.svg ban-tuong.svg card-back.svg cloudline.svg felt.svg jewels.svg paddock.svg panda-chat.svg pony.svg seasons.svg sky-tokens.svg voyages.svg walnut.svg'
     .split(' ').map(f=>'/assets/'+f)
   );
   const library=/^\/lib\/(?:tableau\.js|icons\.svg|bootstrap\.min\.css|socket\.io\.min\.js|baloo-2-(?:latin|vietnamese)-wght-normal\.woff2|be-vietnam-pro-(?:latin|vietnamese)-[4567]00-normal\.woff2)$/;

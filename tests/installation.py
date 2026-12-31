@@ -40,7 +40,7 @@ def page(browser,width):
     p.on('pageerror', lambda e: errors.append(type(e).__name__))
     p.on('response', lambda r:errors.append(r.status) if r.status>=500 else None)
     p.goto(URL)
-    expect(p.locator('#home-games .game-card')).to_have_count(7)
+    expect(p.locator('#home-games .game-card')).to_have_count(8)
     return p
 
 def act(p,key):
@@ -81,8 +81,8 @@ def main():
         assert http.get(URL+'health.php').json()['ok']
         assert http.get(cfg['originSocket']+'/health').text()=='banhoi-ws'
         boot=http.get(URL+'api.php?op=boot').json()['data']
-        assert not boot['providers'] and not boot['user'] and len(boot['games'])==7
-        passed('Bảy trò, PHP, MySQL và Socket.IO sẵn sàng')
+        assert not boot['providers'] and not boot['user'] and len(boot['games'])==8
+        passed('Tám trò, PHP, MySQL và Socket.IO sẵn sàng')
         user='thu'+secrets.token_hex(6)
         address=user+'@example.test'
         password=secrets.token_hex(16)

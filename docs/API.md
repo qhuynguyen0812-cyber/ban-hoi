@@ -69,7 +69,7 @@ Thêm các tham số vào chuỗi truy vấn. `id` là khóa số trong cơ sở
 
 ## Ghi dữ liệu bằng POST
 
-Các trường kiểu cờ dùng JSON `true` hoặc `false`. Trong bảng, `game` nhận một trong `chess, sac, ludo, pho, cau-may, dao-ngoc, co-tuong`. Các lựa chọn luật mặc định đã có trong `boot.games[].default_rules`.
+Các trường kiểu cờ dùng JSON `true` hoặc `false`. Trong bảng, `game` nhận một trong `chess, sac, ludo, pho, cau-may, dao-ngoc, co-tuong, den-bien`. Các lựa chọn luật mặc định đã có trong `boot.games[].default_rules`.
 
 | op | Thân yêu cầu và hành vi |
 | --- | --- |
@@ -105,7 +105,14 @@ Thời gian mỗi lượt là 15, 30, 45, 60, 90 hoặc 120 giây. `match.deadli
 | Cờ cá ngựa | `safe` kiểu cờ | `roll` hoặc `horse` với `horse` từ 0–3. |
 | Phố hội | `rounds` 8, 12, 18, 25 hoặc 40 | `roll, bail, buy, end` hoặc `sell, build` với `lot` từ 0–39. Giao diện hiển thị ô từ 1 đến 40. |
 | Cầu Mây | `wind` 1, 2 hoặc 3, mặc định 2 | `bridge` với `cell` từ 0 (A1) đến 35 (F6), đánh số từ trái sang phải rồi xuống hàng. |
+| Đèn Biển | `days` 4, 6 hoặc 8, mặc định 6 | `seal` với `card` là `net, oil, wreck, watch`. Lá `watch` cần thêm `target`. |
 | Đảo Ngọc | `voyages` 6, 9 hoặc 12, mặc định 9 | `dive` với `reef` là 0, 1 hoặc 2. `bank` chỉ khi có điểm trên thuyền. |
+
+Ở `den-bien`, `turn` và `target` trong hành động dùng chỉ số từ 0 trong `match.people`. Ví dụ `{"type":"seal","card":"watch","target":2}` canh người thứ ba. Không dùng số ghế vật lý khi phòng có ghế trống. Cấm canh chính mình hoặc người đã rời.
+
+Trong trạng thái bàn, `target` là **đích dầu**. `food, oil, weather, rates, day, days, crew, ready, score, counts` là dữ liệu chung. Khi chưa lật, `ready` chỉ cho biết ai đã úp. Chỉ người còn chơi nhận `myCard, myTarget, goal, progress` của mình. Phản hồi, nhật ký và Socket.IO không công bố lá úp của người khác, nhiệm vụ kín hoặc dự báo thời tiết.
+
+Sau khi lật, `last.picks` liệt kê lá, mục tiêu canh và điểm từng người. Đêm cuối thêm `goal, bonus` và trả `rescue` trong `summary` nếu đêm đã lật. Khi xem lại, đọc `snapshot.last` tại đúng bước đang xem. Nếu `stranded=true`, những người còn lại đều thua. Elo giữ nguyên khi không ai bỏ cuộc.
 
 Với `co-tuong`, `state.board` gồm 90 ký tự theo thứ tự a9 tới i9, rồi a8 tới i8, cuối cùng a0 tới i0. Đỏ là ghế có chỉ số 0 và đi trước. `K A B N R C P` lần lượt là Tướng, Sĩ, Tượng, Mã, Xe, Pháo, Tốt đỏ. Đen dùng chữ thường. Dấu chấm là giao điểm trống. `state.legal` là mảng các chuỗi bốn ký tự từ điểm đi tới điểm đến. Ví dụ `{"type":"move","move":"h2e2"}` đưa Pháo vào giữa. PHP loại nước tự chiếu và lộ mặt Tướng. Máy chủ giữ lịch sử lặp thế và lệnh UCI nội bộ. Khi `state.legal` trống, bên tới lượt thua dù có bị chiếu hay không.
 
@@ -119,8 +126,8 @@ Trường `botLevel` ở cấp ngoài cùng của `POST quick` khi `solo=true`, 
 
 | Giá trị | Phạm vi | Cách chọn nước |
 | --- | --- | --- |
-| `expert` | Mặc định cả bảy trò | PHP nâng cao, Stockfish 19 cho Cờ vua, Fairy-Stockfish 14 Largeboard cho Cờ tướng |
-| `practice` | Cả bảy trò | Máy cơ bản |
+| `expert` | Mặc định cả tám trò | PHP nâng cao, Stockfish 19 cho Cờ vua, Fairy-Stockfish 14 Largeboard cho Cờ tướng |
+| `practice` | Cả tám trò | Máy cơ bản |
 | `club`, `strong` | Cờ vua khi `boot.stockfish=true` | Mục tiêu UCI 1.600 và 2.200 Elo |
 
 Phòng dùng mặc định giữ nguyên JSON luật để ghép được với bàn cũ. Ván có ghế máy lưu `match.state.botLevel` từ lúc bắt đầu. Mỗi lượt máy ghi `lastBotEngine` là `basic`, `php`, `stockfish` hoặc `fairy-stockfish`. Tình trạng tệp Stockfish lúc khởi động không bảo đảm tiến trình bên ngoài luôn đáp ứng. Khi cần, PHP sẽ chọn nước dự phòng. Kết quả ván với máy để trống `elo_before` và `elo_after`.

@@ -79,6 +79,9 @@
 <p>Khi cài mới trên Windows x64, <code>bin/install.ps1</code> thử tải Fairy-Stockfish 14 Largeboard về <code>.local/fairy-stockfish-14-lb.exe</code>. Bản phát hành và mã nguồn theo giấy phép GPL có trong kho <code>fairy-stockfish/Fairy-Stockfish</code> trên GitHub, nhãn <code>fairy_sf_14</code>. Tệp thực thi không nằm trong kho ứng dụng. Trình cài và máy chủ kiểm tra SHA-256. Chế độ Cao thủ dùng một luồng, tối đa 180.000 nút hoặc 300 ms suy nghĩ mỗi nước. Thời gian nạp lần đầu, chờ đến lượt và truyền mạng tính riêng. Không gán Elo ước đoán cho máy.</p>
 <p>Nếu không có máy cờ này hoặc tiến trình không trả về nước hợp lệ, máy PHP sẽ tiếp tục ván. Chế độ Tập chơi chỉ dùng PHP. Cờ tướng và Cờ vua dùng hai tiến trình riêng. Mỗi kết quả phải đúng ván, phiên bản và danh sách nước do PHP tính.</p>
 <p>Với bản đang chạy, đợi hết ván rồi sao lưu dữ liệu. Dừng và mở lại từng hồ sơ bằng tệp lệnh tương ứng. Trình cài cơ sở dữ liệu sẽ chạy thêm <code>007.sql</code> cho từng hồ sơ, giữ nguyên các tệp SQL cũ. Nếu vừa nâng cấp từ bản sáu trò và muốn bổ sung máy cờ, dùng trình cài trong mục cài mới trước khi mở lại. Kiểm tra thẻ <strong>Cờ tướng</strong> trên sảnh và thử nước đầu ở mức <strong>Cao thủ</strong>.</p>
+<h3 id="them-den-bien">Thêm Đèn Biển vào bản đang chạy</h3>
+<p>Đợi hết ván, phòng chờ và hàng ghép. Sao lưu từng cơ sở dữ liệu riêng trước khi dừng dịch vụ. Cập nhật mã nguồn và tài nguyên đồng bộ rồi mở bản cục bộ trước, sau đó mở bản chia sẻ. Mỗi hồ sơ áp dụng <code>008.sql</code> một lần để thêm <code>den-bien</code>, giữ các trò và lịch sử trước đó. Không sửa tệp SQL đã áp dụng.</p>
+<p>Kiểm tra sảnh có tám trò nếu tất cả đều bật. Vào Đèn Biển, chọn <strong>Chơi với máy</strong>, úp một lá, tải lại trang và đợi dòng <strong>Lật bài ngày 1</strong>. Khi chia sẻ, gửi mã phòng cho bạn sau khi chọn <strong>Ghép nhanh</strong>. Hai hồ sơ dùng dữ liệu riêng nên cả nhóm cần mở cùng địa chỉ chia sẻ.</p>
 <h3 id="phien-ban-phan-mem">Phiên bản phần mềm</h3>
 <p>XAMPP Portable 8.2.12 cung cấp Apache 2.4.58. Mô-đun PHP riêng là 8.2.36 Thread Safe x64. MySQL 8.0.45 chạy với InnoDB và <code>utf8mb4</code>. Node 24.14.1 chạy Socket.IO 4.8.4. Composer 2.11.4 tải PHPMailer 7.5.0 và firebase/php-jwt 7.3.1. Giao diện dùng Bootstrap 5.3.9, Lucide 0.548.0, Be Vietnam Pro và Baloo 2. Hình bàn, lá bài, linh vật và quân cờ dùng các tệp đồ họa của dự án trong <code>public/assets</code>.</p>
 <h2 id="quan-ly-dich-vu-va-du-lieu">Quản lý dịch vụ và dữ liệu</h2>
@@ -184,7 +187,16 @@ python -X utf8 tests/cache.py
 <p>Để kiểm tra việc gia hạn thật, <code>tables.py cau-may 2 --long</code> đi hết ván trong hơn 16 phút. Bỏ <code>--long</code> khi chỉ cần thử luật và đồng bộ. Các nhóm dùng chung giới hạn tài khoản và ghế. Chạy lần lượt và kiểm tra số lần tạo khách, đăng ký gần đây trước khi thử tải.</p>
 <p>Khi chỉ còn HTTP, nhãn <strong>Dự phòng</strong> cho biết bàn đang đọc lại định kỳ. <strong>Đang nối lại</strong> báo chưa đọc được bàn. Nếu thấy <strong>Ngoại tuyến</strong>, kiểm tra mạng và trở về cùng trình duyệt. Trước khi đi lại một nước bị mất phản hồi, kiểm tra lượt và nhật ký. Thử riêng khi QA không có ván bằng <code>powershell.exe -NoProfile -File tests/recovery.ps1</code>. Phép thử tạm dừng riêng worker và dịch vụ thư của QA rồi kiểm tra khôi phục, không chạm vào bản chơi chung.</p>
 <p>Bài thử <code>invite_socket.py</code> chạy trên hồ sơ QA đã mở. Một cổng tạm ở 127.0.0.1 giữ kết nối của riêng cửa sổ Edge kiểm thử chậm ít nhất 1,3 giây. Bài thử kiểm tra mở vé bằng tên khách hoặc tài khoản, bỏ qua lời mời, vào nhanh từ trang chủ và nhận tin nhắn gửi lúc kênh trực tiếp đang mở. Cổng tạm đóng khi bài thử kết thúc. <a href="ra-soat/ket-noi-cham.json">Đối chiếu trước và sau khi sửa</a>.</p>
-<p>Bài thử <code>touch.py</code> mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo bảy ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ <code>trial</code> khi thử bản cài độc lập.</p>
+<p>Bài thử <code>touch.py</code> mô phỏng cảm ứng bằng Playwright trên Chrome và WebKit. Mỗi trình duyệt tạo tám ván với máy, dùng thao tác chạm để gửi tin và đi lượt đầu, kiểm tra cả màn hình ngang lẫn dọc rồi tải lại. Bài thử kết thúc bằng đầu hàng để kiểm tra lưu ván và đóng phòng. Có thể dùng hồ sơ <code>trial</code> khi thử bản cài độc lập.</p>
+<h3 id="thu-den-bien">Thử Đèn Biển</h3>
+<p>Chạy lần lượt trong thư mục dự án khi hồ sơ QA đã sẵn sàng. Đặt <code>BANHOI_DATA</code> trỏ tới thư mục <code>.local/qa</code> khi chạy PHP trực tiếp.</p>
+<pre><code class="language-powershell">$env:BANHOI_DATA = (Resolve-Path .local/qa).Path
+.local/php/php.exe tests/beacon.php
+node tests/beacon.mjs
+python -X utf8 tests/beacon_ui.py qa chrome 4
+python -X utf8 tests/beacon_ui.py qa webkit 6
+</code></pre>
+<p>Bài PHP đối chiếu kho cá, dầu và điểm với sổ tính độc lập. Bài API chạy ba người và một khán giả, thử hết giờ thật, phục hồi, xem lại, lịch sử và Elo. Bài giao diện chơi đủ sáu ngày và mở báo cáo cuối. WebKit trên máy tính mô phỏng cảm ứng.</p>
 <h3 id="thu-co-tuong">Thử Cờ tướng</h3>
 <p>Chạy từ thư mục dự án, với PHP trong PATH hoặc thay <code>php</code> bằng <code>.local/php/php.exe</code>. Chỉ bài đầu chạy độc lập. Những bài còn lại dùng hồ sơ QA đã bật, gửi thư ở chế độ xem trước.</p>
 <pre><code class="language-powershell">php tests/xiangqi.php

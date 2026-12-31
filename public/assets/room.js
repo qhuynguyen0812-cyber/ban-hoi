@@ -1,4 +1,4 @@
-import {$,$$,h,icon,clockGame,state,avatar,userName,game,printBoard,botNames,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,sound,now} from './ui.js'
+import {$,$$,h,icon,clockGame,state,avatar,userName,game,printBoard,botNames,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,post,gameTag,rating,gamesList,member,admin,profileLink,results,route,formData,modal,copy,close,confirmBox,toast,sound,now,updateHTML} from './ui.js'
 import {reportBtn} from './account.js'
 import {board,ticks,mark} from './boards.js'
 import {transition} from './motion.js'
@@ -23,30 +23,62 @@ export async function loadChat(before=null){
  const el=$('#chat')
  if(!currentChat(el))return
  const seq=++chatSeq
- const o=await get('messages',{...el.dataset,...before?{before}:{}})
- if(seq!==chatSeq||!currentChat(el))return
- const list=$('#messages')
- const prev=list.scrollHeight,atEnd=list.scrollTop+list.clientHeight+50>=prev
+ const page=id=>get('messages',{...el.dataset,...id?{before:id}:{}})
+ const current=()=>seq===chatSeq&&currentChat(el)
+ const o=await page(before)
+ if(!current())return
+ const list=$('#messages',el),rows=$$('.msg',list)
+ const atEnd=()=>list.scrollTop+list.clientHeight+50>=list.scrollHeight
+ // Giữ tin đang đọc ở đúng vị trí. Nếu nó nằm ở trang trước, đọc lại cả
+ // trang đó để vẫn loại được tin đã bị ẩn. Không truy vấn quá số trang đã mở.
+ const visible=()=>{
+   const top=list.getBoundingClientRect().top
+   return rows.find(node=>node.getBoundingClientRect().bottom>top)
+ }
+ if(!before&&o.more&&!atEnd()){
+   const anchor=Number(visible()?.dataset.key.slice(4))
+   let remaining=Math.ceil(rows.length/o.items.length)
+   while(o.more&&o.items[0].id>anchor&&remaining>0){
+     remaining--
+     const older=await page(o.items[0].id)
+     if(!current())return
+     o.items.unshift(...older.items)
+     o.more=older.more
+   }
+ }
+ const prev=list.scrollHeight
  const html=(o.more?action('older','Xem tin cũ','history','plain mini',`data-id="${o.items[0].id}"`):'')+o.items.map(m=>{
    const own=m.sender_id===state.user.id
-   return `<div class="msg ${own?'own':''}">${own?'':avatar(m,'small')}<div class="bubble"><div><b>${own?'Bạn':m.role==='guest'?h(m.display_name):`<a href="#profile/${m.sender_id}">${h(m.display_name)}</a>`}</b><small>${date(m.sent_at,true)}</small>${own?'':reportBtn(m.sender_id,`data-message="${m.id}"`)}</div><p>${h(m.body)}</p></div></div>`
+   return `<div data-key="msg-${m.id}" class="msg ${own?'own':''}">${own?'':avatar(m,'small')}<div class="bubble"><div><b>${own?'Bạn':m.role==='guest'?h(m.display_name):`<a href="#profile/${m.sender_id}">${h(m.display_name)}</a>`}</b><small>${date(m.sent_at,true)}</small>${own?'':reportBtn(m.sender_id,`data-message="${m.id}"`)}</div><p>${h(m.body)}</p></div></div>`
  }).join('')
  if(before){
    $('[data-action="older"]',list)?.remove()
    list.insertAdjacentHTML('afterbegin',html)
    list.scrollTop+=list.scrollHeight-prev
  }else{
-   const wasEmpty=!$('.msg',list)
-   list.innerHTML=html||'<small class="chat-empty">Chưa có tin nhắn. Chào mọi người nhé!</small>'
-   if(atEnd||wasEmpty||o.items.at(-1)?.sender_id===state.user.id)list.scrollTop=list.scrollHeight
+   const last=rows.at(-1)?.dataset.key,latest=o.items.at(-1)
+   const sent=latest?.sender_id===state.user.id&&last!=='msg-'+latest.id
+   const follow=atEnd()||!last||sent
+   const keys=new Set(o.items.map(m=>'msg-'+m.id))
+   const top=list.getBoundingClientRect().top
+   const anchor=!follow&&rows.find(n=>keys.has(n.dataset.key)&&n.getBoundingClientRect().bottom>top)
+   const y=anchor&&anchor.getBoundingClientRect().top
+   for(const row of rows)if(!keys.has(row.dataset.key))row.remove()
+   updateHTML(list,html||'<small class="chat-empty">Chưa có tin nhắn. Chào mọi người nhé!</small>')
+   if(follow)list.scrollTop=list.scrollHeight
+   else if(anchor)list.scrollTop+=anchor.getBoundingClientRect().top-y
  }
 }
-export async function sendChat(body){
+export async function sendChat(body,fromInput=false){
  const target=$('#chat')
  if(!currentChat(target)||!body.trim())return
+ // Trả tiêu điểm ngay khi bấm Gửi. Phản hồi muộn không được kéo người
+ // đã quay về bàn xuống ô nhập hoặc xóa bản nháp khi chỉ gửi biểu tượng.
+ const input=fromInput&&$('input[name="body"]',target)
+ if(input)input.focus({preventScroll:true})
  await post('message',{...target.dataset,body})
  if(!currentChat(target))return
- const input=$('input[name="body"]',target);if(input&&input.value===body){input.value='';input.focus()}
+ if(input&&input.value===body)input.value=''
  await loadChat()
 }
 export async function dmPage(uid){
@@ -62,7 +94,7 @@ export function ruleText(r){
  const v=r.rules
  if(clockGame(r.slug))return v.clock/60+' phút mỗi bên'
  return ({sac:v.hand+' lá ban đầu',ludo:v.safe?'Vạch an toàn':'Đá trên mọi ô',pho:v.rounds+' vòng',
-  'cau-may':v.wind+' gió mỗi bên','dao-ngoc':v.voyages+' vòng đi biển'})[r.slug]
+  'cau-may':v.wind+' gió mỗi bên','dao-ngoc':v.voyages+' vòng đi biển','den-bien':v.days+' ngày trên đảo'})[r.slug]
 }
 export function connectionBadge(){
  const [kind,symbol,label,hint]=!navigator.onLine
@@ -76,14 +108,16 @@ export function connectionBadge(){
    : ['','wifi-off','Đang nối lại','Đang kiểm tra kết nối đến bàn.']
  return `<span class="connection ${kind}" title="${hint}" aria-label="${label}. ${hint}" role="status">${icon(symbol,16)} ${label}</span>`
 }
+const roomArt=JSON.parse($('#landing-style')?.dataset.art||'{}')
 export function roomHead(r){
+ const art=Object.hasOwn(roomArt,r.slug)&&roomArt[r.slug]
  const live=r.state==='playing',ranked=r.mode==='ranked'
  const level=r.match?.state.botLevel||r.rules.botLevel||'expert'
  const bot=r.seats.some(p=>!p.user_id)
  const engine=r.match?.state.lastBotEngine
  const badge=bot?' · Máy '+botNames[level]+(clockGame(r.slug)&&level!=='practice'&&engine?(engine==='stockfish'?' (Stockfish)':engine==='fairy-stockfish'?' (Fairy-Stockfish)':' (PHP)'):''):''
  return `<div class="table-heading"><div class="row-flex grow">
- <img src="assets/${r.slug}.svg" alt="" width="84" height="61" class="thumb">
+ <img src="${h(art||'assets/'+r.slug+'.svg')}" alt="" width="84" height="61" class="thumb${art?' tabletop':''}">
  <div class="grow"><small>${h(r.game)} · ${ranked?'Xếp hạng':r.access_mode==='public'?'Công khai':'Riêng tư'} ${r.watching?'· Đang xem':''}${h(badge)}</small>
  <h1>${h(r.name)}</h1></div></div>
  <div class="actions">${connectionBadge()}
@@ -117,7 +151,7 @@ function logs(m,which=null){
  return `<details class="panel play-log" ${which!==null?'open':''}><summary>Diễn biến ván ${m.id?'#'+m.id:''}</summary>
  ${m.log.map(e=>{
    const person=m.people.find(t=>t.seat_no===e.seat_no)
-   return `<div class="log-item ${which===e.seq?'active':''}"><small>${e.seq}</small><div class="grow"><b>${h(userName(person))} ${e.source==='timer'?'· Hết giờ':e.source==='bot'?'· Máy':''}</b>${h(e.note)}</div></div>`
+   return `<div data-key="log-${e.seq}" class="log-item ${which===e.seq?'active':''}"><small>${e.seq}</small><div class="grow"><b>${h(userName(person))} ${e.source==='timer'?'· Hết giờ':e.source==='bot'?'· Máy':''}</b>${h(e.note)}</div></div>`
  }).join('')||'<small>Chưa có lượt nào.</small>'}</details>`
 }
 function matchPanel(r){
@@ -143,17 +177,15 @@ export function redrawTable(r){
  })
  const different=presence||prev.version!==r.version||prev.match?.version!==r.match?.version||prev.match?.id!==r.match?.id||prev.spectators!==r.spectators||prev.seats.length!==r.seats.length||prev.seats.some((p,i)=>p.online!==r.seats[i]?.online||p.display_name!==r.seats[i]?.display_name||p.avatar_url!==r.seats[i]?.avatar_url)
  if(!different)return
- if(prev.match&&r.match?.version!==prev.match.version && $('#modal [data-action="wild"],#modal [data-action="promote"],#modal .lot-info'))close()
+ if(prev.match&&r.match?.version!==prev.match.version && $('#modal [data-action="wild"],#modal [data-action="promote"],#modal .lot-info,#modal .be-targets'))close()
  if(prev.match&&r.match?.state.turn===r.match?.me&&prev.match.state.turn!==prev.match.me)sound()
- const open=$('.play-log')?.open
  const animate=transition(prev,r)
- const handY=$('.hand')?.scrollTop||0
  state.table=r
- $('#table-head').innerHTML=roomHead(r)
- $('#board-zone').innerHTML=r.match?matchPanel(r):slots(r)
+ updateHTML($('#table-head'),roomHead(r))
+ const zone=$('#board-zone'),html=r.match?matchPanel(r):slots(r)
+ if(prev.match?.id===r.match?.id)updateHTML(zone,html)
+ else zone.innerHTML=html
  document.body.classList.toggle('in-game',!!r.match)
- if(open && $('.play-log'))$('.play-log').open=true
- if(handY && $('.hand'))$('.hand').scrollTop=handY
  if(r.match&&clockGame(r.slug))mark()
  animate?.()
  ticks()
@@ -177,10 +209,12 @@ export function ruleDialog(slug){
  const g=game(slug)
  modal(g?.name||'Luật chơi',`<article class="prose">${(g?.instructions||'Luật được giữ nguyên theo cấu hình khi bắt đầu ván.').split('\n').map(t=>'<p>'+h(t)+'</p>').join('')}${printBoard(slug)}</article>`,true)
 }
+import {dayReport} from './beacon.js'
 export function finalBox(o,summary=false){
  const self=o.people.find(p=>p.user_id===state.user?.id)
  const title=summary?'Kết quả ván #'+o.id:self?({win:'Bạn thắng!',loss:'Bạn thua ván này',draw:'Ván hòa',void:'Ván đã hủy'}[self.outcome]):'Kết thúc ván'
  return `<div class="final-box"><div class="medal">${icon(self?.outcome==='win'?'trophy':'flag',36)}</div><h2>${title}</h2><p>${h(o.name)} · ${h(o.reason)}</p></div>
+ ${o.rescue?`<details class="be-finale"><summary>Xem bài và nhiệm vụ đêm cuối</summary>${dayReport(o.rescue,o.people,true)}</details>`:''}
  <div>${o.people.map(p=>`<div class="person">${avatar({...p,avatar_url:p.avatar_url||'bot'})}<div class="grow"><strong>${h(userName(p))}</strong><small>${p.score!==null?p.score+' điểm':''} ${p.elo_after!==null?fmt(p.elo_after)+' Elo ('+(p.elo_after>p.elo_before?'+':'')+(p.elo_after-p.elo_before)+')':''}</small></div><b>${results[p.outcome]}</b></div>`).join('')}</div>
  <div class="actions center mt-3">${self?link('#replay/'+o.id,'Xem lại','history','primary'):''}${action('share','Chia sẻ','share-2','soft',`data-url="${location.origin}/?result=${o.id}#result/${o.id}"`)}
  ${!summary?action('dismiss','Đóng','','plain'):link('#game/'+o.slug,'Xem trò chơi','gamepad-2','pale')}</div>`

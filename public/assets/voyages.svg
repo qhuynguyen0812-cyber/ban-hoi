@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 124" preserveAspectRatio="none">
+ <title>Đèn Biển · Bốn công việc trên đảo</title>
+ <defs>
+  <linearGradient id="a" x2=".17" y2="1"><stop stop-color="#0b88c3"/><stop offset=".7" stop-color="#46ddd7"/><stop offset="1" stop-color="#05778a"/></linearGradient>
+  <linearGradient id="b" x2="0" y2="1"><stop stop-color="#ff9528"/><stop offset=".75" stop-color="#fff1a4"/></linearGradient>
+  <linearGradient id="c" x2=".2" y2="1"><stop stop-color="#632f5b"/><stop offset=".62" stop-color="#f7967a"/><stop offset="1" stop-color="#ffda69"/></linearGradient>
+  <linearGradient id="d" x2=".4" y2="1"><stop stop-color="#292165"/><stop offset=".67" stop-color="#7165cd"/><stop offset="1" stop-color="#efa6a9"/></linearGradient>
+  <g id="fish" fill="#075977">
+   <path d="M-8 0L-17 -7L-15 0L-17 6L-8 2Q2 12 15 0Q2 -9 -8 0Z"/>
+   <circle cx="7" cy="0" r="1.6" fill="#cfecff"/>
+  </g>
+  <path id="light" d="M0 -9L2 -2L8 0L2 2L0 9L-2 2L-8 0L-2 -2Z" fill="#fffab1"/>
+  <g id="cut">
+   <path d="M0 95L12 76L27 94L39 71L69 101L139 119L176 83L182 87L200 50V124H0Z" fill="#472347" opacity=".74"/>
+   <path d="M0 112L26 95L41 111L80 124H0ZM150 124L176 101L181 104L200 86V124Z" fill="#371e42"/>
+  </g>
+  <g id="coin">
+   <ellipse rx="9" ry="6" fill="#ffca3d" stroke="#a64926" stroke-width="2.4"/>
+   <ellipse cy="-2" rx="6" ry="2" fill="#fff995"/>
+  </g>
+ </defs>
+ <path d="M0 0H200V124H0Z" fill="url(#a)"/>
+ <path d="M18 0H43L128 124H101ZM61 0H79L154 124H140ZM183 0H195L155 91Z" fill="#deffef" opacity=".32"/>
+ <use href="#fish" x="37" y="38"/><use href="#fish" x="162" y="70"/>
+ <use href="#fish" transform="translate(173 49) scale(.6)"/>
+ <g fill="none" stroke="#dbfff0" stroke-width="2.2">
+  <circle cx="24" cy="64" r="6"/><circle cx="34" cy="80" r="3"/><circle cx="20" cy="50" r="2"/>
+  <circle cx="141" cy="30" r="3"/><circle cx="146" cy="21" r="2"/>
+ </g>
+ <path d="M0 105Q20 56 66 97L134 111Q170 49 200 78V124H0Z" fill="#0a84b3"/>
+ <path d="M0 105Q20 56 66 97M134 111Q170 49 200 78" fill="none" stroke="#bffefb" stroke-width="4"/>
+ <path d="M0 106Q38 94 86 116T200 88V124H0Z" fill="#065987"/>
+ <g transform="translate(200 0)">
+  <rect width="200" height="124" fill="url(#b)"/>
+  <path d="M15 0H48L100 68L74 0H102L100 68L124 0H158L100 68L200 4V31L100 68L200 58V79L100 68L0 86V64L100 68L0 34V13L100 68Z" fill="#ffe284"/>
+  <circle cx="100" cy="70" r="45" fill="#fff49d"/>
+  <path d="M0 73H200V124H0Z" fill="#f29939"/>
+  <path d="M0 96L34 82L73 98L141 93L163 86L200 91V124H0" fill="#b4592d"/>
+  <path d="M0 110L37 90H169L200 109V124H0" fill="#e58a38"/>
+  <path d="M0 109H200M29 124L54 99M153 102L182 124" fill="none" stroke="#ac4b2e" stroke-width="3"/>
+  <use href="#light" x="31" y="49"/><use href="#light" x="166" y="62"/>
+ </g>
+ <g transform="translate(400 0)">
+  <rect width="200" height="124" fill="url(#c)"/>
+  <path d="M0 0H76L36 14L32 34L19 29L0 76ZM200 0H116L136 10L178 18L174 50L188 27L200 85" fill="#481f45"/>
+  <use href="#cut"/>
+  <use href="#coin" x="26" y="109"/><use href="#coin" x="57" y="100"/><use href="#coin" x="155" y="98"/><use href="#coin" x="170" y="107"/>
+  <use href="#light" x="30" y="58"/><use href="#light" x="67" y="26"/>
+ </g>
+ <g transform="translate(600 0)">
+  <rect width="200" height="124" fill="url(#d)"/>
+  <path d="M184 19A19 19 0 1 0 189 49A18 18 0 0 1 184 19Z" fill="#fff6ab"/>
+  <use href="#light" x="62" y="26"/><use href="#light" x="26" y="54"/>
+  <use href="#light" x="174" y="74"/><use href="#light" x="92" y="16"/>
+  <path d="M0 96L33 72L50 83L71 71L127 105L158 72L200 94V124H0Z" fill="#475dae"/>
+  <path d="M0 102H200V124H0" fill="#243272"/>
+  <path d="M18 108H53M143 111H186" fill="none" stroke="#ad98ed" stroke-width="3"/>
+  <use href="#cut"/>
+ </g>
+</svg>

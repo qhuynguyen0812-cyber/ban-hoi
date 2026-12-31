@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+ <title>Quần đảo giữa tầng mây</title>
+ <defs>
+  <linearGradient id="sky" x1=".63" y1=".05" x2=".3" y2="1">
+   <stop stop-color="#2176aa"/><stop offset=".36" stop-color="#47abc7"/><stop offset=".62" stop-color="#8cbee0"/>
+   <stop offset=".83" stop-color="#d4ace2"/><stop offset="1" stop-color="#facc99"/>
+  </linearGradient>
+  <radialGradient id="sun"><stop stop-color="#fffada"/><stop offset=".29" stop-color="#ffd6a7" stop-opacity=".92"/><stop offset="1" stop-color="#ffeabb" stop-opacity="0"/></radialGradient>
+  <linearGradient id="white" x2=".25" y2="1"><stop stop-color="#fffdfa"/><stop offset="1" stop-color="#fdf2f6" stop-opacity=".53"/></linearGradient>
+  <g id="cloud">
+   <path d="M0 75Q0 49 34 51Q38 27 63 32Q79 -15 129 10Q151 22 153 55Q182 27 202 55Q230 41 248 75Z" fill="url(#white)"/>
+   <path d="M26 65Q48 42 68 54Q67 21 92 9Q60 51 123 51Q107 61 139 65L77 66Q60 51 26 65Z" fill="#d6c9ec" opacity=".62"/>
+  </g>
+  <g id="spark">
+   <path d="M0 -10L2 -2L10 0L2 2L0 10L-2 2L-10 0L-2 -2Z" fill="#fff6bc"/>
+  </g>
+ </defs>
+ <rect width="600" height="600" fill="url(#sky)"/>
+ <circle cx="494" cy="91" r="194" fill="url(#sun)"/><circle cx="489" cy="85" r="75" fill="#fffac9"/>
+ <g opacity=".26" fill="#fff8d6"><path d="M0 265L490 86L0 333ZM512 88L600 201V271ZM485 90L388 600H296Z"/></g>
+ <g opacity=".65">
+  <use href="#cloud" x="-105" y="97"/><use href="#cloud" transform="translate(137 143) scale(.64)"/>
+  <use href="#cloud" x="425" y="102"/><use href="#cloud" x="320" y="285"/>
+ </g>
+ <g fill="none" stroke="#e8fcff" stroke-width="2.3" opacity=".59">
+  <path d="M0 218Q60 236 142 200T289 205M3 225Q43 240 123 215M220 380Q403 306 603 378M446 346Q552 349 606 368"/>
+  <path d="M-12 393Q178 454 237 403Q263 385 242 378C230 375 218 392 233 393M377 230Q514 203 615 256"/>
+ </g>
+ <path d="M0 357L78 459L142 384L180 449L212 431L293 552L429 381L468 417L564 348L600 410V600H0" fill="#766bb1" opacity=".41"/>
+ <path d="M0 406L71 503L160 453L301 592L426 468L479 503L586 390L600 403V600H0" fill="#5963a9" opacity=".49"/>
+ <use href="#cloud" x="-120" y="417"/><use href="#cloud" transform="translate(261 423) scale(.95)"/>
+ <use href="#cloud" transform="translate(461 390) scale(1.45)"/>
+ <use href="#cloud" transform="translate(160 465) scale(1.7)"/>
+ <use href="#cloud" transform="translate(-117 477) scale(1.88)"/><use href="#cloud" transform="translate(365 485) scale(1.6)"/>
+ <use href="#spark" x="24" y="28"/><use href="#spark" x="481" y="284"/><use href="#spark" x="206" y="108"/>
+ <use href="#spark" x="300" y="365"/><use href="#spark" x="116" y="293"/>
+</svg>

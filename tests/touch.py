@@ -8,7 +8,7 @@ from browser_log import Journal
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'output/playwright'
 BOARDS={'chess':'.chess-board','sac':'.color-table','ludo':'.ludo-board','pho':'.town-board',
-        'cau-may':'.sky-grid','dao-ngoc':'.sea-map','co-tuong':'.xq-board'}
+        'cau-may':'.sky-grid','dao-ngoc':'.sea-map','co-tuong':'.xq-board','den-bien':'.be-hand'}
 
 def target(profile,engine):
     if not __debug__ or profile not in ('qa','trial') or engine not in ('chrome','webkit'):
@@ -77,6 +77,8 @@ def run(profile,engine):
                 page.goto(base)
                 tap(f'#home-games button[data-game="{slug}"]')
                 expect(page.locator('[data-form=play-options] input[value=solo]')).to_be_checked()
+                if slug=='den-bien':
+                    page.locator('#capacity select').select_option('2')
                 tap('[data-form=play-options] [type=submit]')
                 page.wait_for_selector('.connection.ok')
                 page.wait_for_selector('.turn-label.mine')
@@ -99,6 +101,8 @@ def run(profile,engine):
                     action('flip')
                     tap('[data-square=h2]')
                     first=play('[data-square=e2].legal')
+                elif slug=='den-bien':
+                    first=play('.be-card[data-card="oil"]:enabled')
                 elif slug=='cau-may':
                     first=play('.sky-tile.far:enabled')
                 elif slug=='dao-ngoc':
@@ -130,6 +134,8 @@ def run(profile,engine):
                     assert play('.dock:enabled')['version']==3
                     page.wait_for_selector('.board-label[data-version="4"]',timeout=12000)
                     expect(page.locator('.dock')).to_be_disabled()
+                if slug=='den-bien':
+                    expect(page.locator('.be-report')).to_contain_text('Lật bài ngày 1')
                 tap('button[data-type=resign]')
                 last=play('#confirm-ok')
                 assert last['match']==match and last['finished'] and last['version']>1

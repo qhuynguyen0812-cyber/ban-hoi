@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 namespace BanHoi;
-use BanHoi\Games\{Chess,Xiangqi,Colors,Ludo,Town,Skyways,Pearls};
+use BanHoi\Games\{Chess,Xiangqi,Colors,Ludo,Town,Skyways,Pearls,Beacon};
 
 final class Play {
     public static function engine(string $slug): string {
         return match($slug){'chess'=>Chess::class,'co-tuong'=>Xiangqi::class,'sac'=>Colors::class,'ludo'=>Ludo::class,'pho'=>Town::class,
-            'cau-may'=>Skyways::class,'dao-ngoc'=>Pearls::class};
+            'cau-may'=>Skyways::class,'dao-ngoc'=>Pearls::class,'den-bien'=>Beacon::class};
     }
     private static function roster(int $mid): array {
         return rows("SELECT p.seat_no,p.user_id,p.controller,p.disconnected_at,p.outcome,p.score,p.elo_before,p.elo_after,
@@ -86,7 +86,7 @@ final class Play {
         foreach($people as $i=>$p){
             $eliminated=array_search($i,$s['out'],true);
             $winner=in_array($i,$s['winners'],true);
-            $results[$i]=$void?'void':($eliminated!==false?'loss':(!$s['winners']||($winner && count($s['winners'])>1)?'draw':($winner?'win':'loss')));
+            $results[$i]=$void?'void':($eliminated!==false || !empty($s['stranded'])?'loss':(!$s['winners']||($winner && count($s['winners'])>1)?'draw':($winner?'win':'loss')));
             // Một ván hòa toàn bàn không phân thắng bại bằng điểm phụ (ví dụ số ngựa
             // đã vào đích). Người đã bị loại vẫn xếp sau những người còn chơi.
             $order[$i]=$eliminated!==false?(-100+($s['exitRank'][$i]??$eliminated))
@@ -107,7 +107,8 @@ final class Play {
                         $actual=($order[$i]<=>$order[$j])/2+0.5;
                         $sum+=$actual-1/(1+10**(($elo-$points[$i])/400));
                     }
-                    $change=(int)round(32*$sum/(count($points)-1));
+                    // Thất bại chung của Đèn Biển không trao Elo khi cả nhóm còn đủ.
+                    if(empty($s['stranded']) || $s['out'])$change=(int)round(32*$sum/(count($points)-1));
                 }
                 [$before,$after]=self::adjust($uid,$m['game_id'],$results[$i],$ranked,$change);
             }
@@ -130,7 +131,7 @@ final class Play {
             $s['winners']=$active;$s['reason']=$reason;
             // Không gắn lời đầu hàng cho người vừa đi nước trước khi xem lại.
             if($engine===Skyways::class)$s['last']=['by'=>$i,'type'=>'resign'];
-            if($engine===Pearls::class)Pearls::withdraw($s,$i);
+            if($engine===Pearls::class || $engine===Beacon::class)$engine::withdraw($s,$i);
             return;
         }
         $engine::withdraw($s,$i);
@@ -140,6 +141,7 @@ final class Play {
         return match($engine){
             Colors::class=>['type'=>'draw'],
             Pearls::class=>Pearls::timeout($s),
+            Beacon::class=>Beacon::timeout($s),
             Town::class=>match($s['phase']){
                 'roll'=>['type'=>'roll'], // Không tự trả phí ra trạm thay người hết giờ.
                 'debt'=>$engine::bot($s),
@@ -402,18 +404,26 @@ final class Play {
             FROM matches m JOIN games g ON m.game_id=g.id WHERE m.id=? AND m.state<>'live'",[$mid]);
         demand($m,'Chưa có kết quả.',404);
         $m['people']=self::roster($mid);
+        // Chỉ công bố báo cáo ngày cuối khi cả nhóm đã lật. Lá úp khi hủy hoặc đầu hàng vẫn kín.
+        if($m['slug']==='den-bien' && $m['state']==='finished'){
+            $final=decode(val('SELECT server_state FROM matches WHERE id=?',[$mid]));
+            if(isset($final['stranded']))$m['rescue']=$final['last'];
+        }
         foreach($m['people'] as &$p)unset($p['disconnected_at']);
         return $m;
     }
     public static function replay(array $a,array $u): array {
         $summary=self::summary($a);
+        // Khi tua về trước lúc lật bài, chỉ đưa các lá đã mở ở chính mốc đó.
+        unset($summary['rescue']);
         $mid=$summary['id'];
         $i=self::who($summary['people'],$u['id']);
         demand($i!==null,'Chỉ người trong ván có thể xem lại diễn biến.',403);
         $engine=self::engine($summary['slug']);
         $seq=num($a['seq']??0,0,$summary['version']);
         $start=max(1,$seq-8);
-        $events=rows("SELECT seq,source,seat_no,server_payload FROM match_events WHERE match_id=? AND seq BETWEEN ? AND ? ORDER BY seq",[$mid,$start,$seq+12]);
+        $until=$summary['slug']==='den-bien'?$seq:$seq+12;
+        $events=rows("SELECT seq,source,seat_no,server_payload FROM match_events WHERE match_id=? AND seq BETWEEN ? AND ? ORDER BY seq",[$mid,$start,$until]);
         $state=null;
         if(!$seq)$state=decode(val('SELECT initial_state FROM matches WHERE id=?',[$mid]));
         $tracks=[];

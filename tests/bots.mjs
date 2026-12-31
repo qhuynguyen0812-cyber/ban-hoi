@@ -51,7 +51,7 @@ for(const level of levels){
    console.log('Đạt • Cờ vua',level,reply.state.lastBotEngine,'phản hồi trong',600000-reply.state.clocks[1],'ms, PHP giữ lượt và đồng hồ.');
  }finally{await close(r);}
 }
-for(const game of ['cau-may','dao-ngoc','sac','ludo','pho','co-tuong']){
+for(const game of ['cau-may','dao-ngoc','sac','ludo','pho','co-tuong','den-bien']){
  const r=await a.post('quick',{game,capacity:2,solo:true});
  try{
    const m=(await a.get('room',r)).match;
@@ -92,4 +92,4 @@ try{
  assert.equal(done.people[1].outcome,'win');
 }finally{await close(fresh);}
 assert.deepEqual(await elo(),before);
-console.log('Đạt • cả 7 trò giữ nguyên Elo và số ván hạng, máy không đi sau khi ván kết thúc.');
+console.log('Đạt • cả 8 trò giữ nguyên Elo và số ván hạng, máy không đi sau khi ván kết thúc.');

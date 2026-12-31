@@ -10,6 +10,12 @@ Tại [trang chủ](http://127.0.0.1:8785/), chọn **Chơi ngay** để đấu 
 
 Gấu trúc đỏ và bàn cờ là một cảnh Three.js. Thử di chuột, chạm vào gấu hoặc cuộn xuống kệ trò chơi. Sảnh có ảnh tĩnh cho trình duyệt thiếu WebGL, người dùng giảm chuyển động và kết nối tiết kiệm dữ liệu. [Xem cách dựng cảnh, xuất ảnh và kiểm thử](docs/Sanh-3D.md).
 
+## [Đèn Biển · 2–6 người](http://127.0.0.1:8785/#game/den-bien)
+
+Cùng nuôi cả đảo và thắp đèn gọi tàu. Mỗi ngày, bàn với nhau rồi úp một lá. Bạn sẽ ép dầu như đã hứa, đi săn kho báu hay canh người vừa hứa giúp mình? Khi mọi người đã chọn, cả bàn lật bài cùng lúc.
+
+Chọn **Chơi ngay** để thử với ba máy. Để chơi cùng bạn, chọn **Ghép nhanh** rồi gửi mã phòng cho nhóm. Đủ dầu sau bữa tối cuối cùng, người nhiều điểm nhất thắng. Thiếu dầu, cả đảo thua. [Luật và một ngày ví dụ](docs/Bat-dau.html#den-bien).
+
 ## [Cờ tướng · 2 người](http://127.0.0.1:8785/#game/co-tuong)
 
 Chọn **Chơi ngay** ở thẻ Cờ tướng để đấu máy, ghép nhanh hoặc đấu hạng. Đỏ đi trước. Bấm một quân rồi chọn chấm xanh để đi, vòng đỏ để bắt. Nút **Tên Việt** đổi chữ Hán thành tên quân tiếng Việt. Có thể xoay bàn và dùng phím mũi tên với Enter.
@@ -27,7 +33,7 @@ Cả hai trò có luật riêng do Bàn Hội thiết kế. [In hai tờ A4](pub
 
 ## Thử sức với máy
 
-Chọn **Chơi với máy** và xem ô **Độ khó máy**. Cả bảy trò mặc định ở mức **Cao thủ**. Chọn **Tập chơi** để làm quen. Cờ tướng dùng Fairy-Stockfish 14 Largeboard khi có sẵn và máy PHP dự phòng. Khi có Stockfish 19, Cờ vua còn có **Câu lạc bộ** và **Thi đấu** với mục tiêu lần lượt là 1.600 và 2.200 Elo. Đây là tham số của máy, chưa phải xếp hạng đo được. Xem [kết quả đối chứng và giới hạn](docs/Sau-tro.html).
+Chọn **Chơi với máy** và xem ô **Độ khó máy**. Cả tám trò mặc định ở mức **Cao thủ**. Chọn **Tập chơi** để làm quen. Cờ tướng dùng Fairy-Stockfish 14 Largeboard khi có sẵn và máy PHP dự phòng. Khi có Stockfish 19, Cờ vua còn có **Câu lạc bộ** và **Thi đấu** với mục tiêu lần lượt là 1.600 và 2.200 Elo. Đây là tham số của máy, chưa phải xếp hạng đo được. Xem [kết quả đối chứng và giới hạn](docs/Sau-tro.html).
 
 Chủ phòng có thể đặt mức chung khi tạo bàn hoặc đổi trong phòng chờ. Các trận với máy không ảnh hưởng Elo. PHP kiểm tra nước đi, tính thời gian và kết quả. Nếu thiếu Stockfish, Cờ vua vẫn có máy Cao thủ bằng PHP. [Cách cài và thử lại](docs/Van-hanh.html).
 
@@ -80,22 +86,22 @@ Trên máy Windows x64 mới, cần Node.js 20 trở lên kèm npm, MySQL Server
 
 | Giai đoạn | Mã và tài liệu chính |
 | --- | --- |
-| 2 · Cấu trúc và giao tiếp | `database/001.sql` đến `007.sql`, `src/bootstrap.php`, `public/api.php`, `bin/realtime.mjs`, [API](docs/API.html) |
+| 2 · Cấu trúc và giao tiếp | `database/001.sql` đến `008.sql`, `src/bootstrap.php`, `public/api.php`, `bin/realtime.mjs`, [API](docs/API.html) |
 | 3 · Tài khoản và phòng | `src/Auth.php`, `src/Rooms.php`, `src/Catalog.php`, `src/Relay.php` |
 | 4 · Giao diện tiếng Việt | `public/index.php`, `public/assets/app.js`, `ui.js`, `browse.js`, `account.js` và các tệp CSS cùng thư mục |
-| 5 · Bảy trò | `src/Games/`, `src/Play.php`, `bin/worker.php`, `public/assets/boards.js`, `islands.js`, `motion.js`, `room.js` |
+| 5 · Tám trò | `src/Games/`, `src/Play.php`, `bin/worker.php`, `public/assets/boards.js`, `islands.js`, `beacon.js`, `motion.js`, `room.js` |
 | 6 · Cộng đồng, thành tích | `src/Community.php`, `src/Catalog.php`, `src/Play.php` |
 | 7 · Thư, xã hội, quản trị | `src/Mail.php`, `bin/mail.php`, `src/Social.php`, `public/oauth.php`, `src/Admin.php`, `public/assets/admin.js` |
 | 8 · Đóng gói và kiểm thử | `bin/install.ps1`, `bin/site.ps1`, `tests/` và `docs/` |
 
 ## Tiêu chí nghiệm thu giai đoạn 2–8
 
-Từ một bản cài trên Windows, mở được website bằng một lần nháy đúp, chơi trọn ván trực tuyến và xem lại kết quả cả bảy trò bằng giao diện tiếng Việt. Không cần dịch vụ đám mây để trình diễn.
+Từ một bản cài trên Windows, mở được website bằng một lần nháy đúp, chơi trọn ván trực tuyến và xem lại kết quả cả tám trò bằng giao diện tiếng Việt. Không cần dịch vụ đám mây để trình diễn.
 
 | Hạng mục | Tiêu chí đạt |
 | --- | --- |
 | Phòng chơi | Hai trình duyệt vào cùng một phòng, đồng bộ sẵn sàng và nước đi, người xem không có quyền chơi. Hai người giành ghế cuối chỉ một người vào được. |
-| Bảy trò | Cờ tướng, Cầu Mây, Đảo Ngọc, Cờ vua, Sắc màu, Cờ cá ngựa và Phố hội đều có luật kiểm chứng phía máy chủ, đồng hồ, bot, xử lý mất mạng, kết quả và lịch sử. |
+| Tám trò | Đèn Biển, Cờ tướng, Cầu Mây, Đảo Ngọc, Cờ vua, Sắc màu, Cờ cá ngựa và Phố hội đều có luật kiểm chứng phía máy chủ, đồng hồ, bot, xử lý mất mạng, kết quả và lịch sử. |
 | Tài khoản và cộng đồng | Khách chơi thử, thành viên có hồ sơ, bạn bè, chat, báo cáo, đánh giá, xếp hạng và thông báo. Quản trị viên có tài khoản và quyền riêng. |
 | An toàn dữ liệu | Kiểm tra phân quyền, giới hạn đăng nhập, từ chối lệnh sai lượt hoặc gửi trùng, che bài kín. Thư thử chỉ lưu trên máy. |
 | Hiệu năng | 100 người mô phỏng ở 35 bàn trong 10 phút, 95% lệnh được xác nhận dưới 500 ms. Ít nhất 95% lượt tải trang chính có nội dung trong 3 giây theo điều kiện ghi trong báo cáo. |

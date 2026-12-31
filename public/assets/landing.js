@@ -3,7 +3,7 @@ import {$,h,icon,state,action,link,rating,fmt,empty} from './ui.js'
 
 const art=JSON.parse($('#landing-style').dataset.art)
 const box=game=>Object.hasOwn(art,game.slug)?art[game.slug]:game.image_url
-const newGames=['co-tuong','cau-may','dao-ngoc']
+const newGames=['den-bien','co-tuong','cau-may','dao-ngoc']
 
 // Đường đi của quân cờ, nét phấn và viền bàn được vẽ theo khổ của cảnh.
 const path=`<svg class="felt-path" viewBox="0 0 1440 565" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">

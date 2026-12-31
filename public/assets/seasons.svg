@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 170">
+ <title>Lá, Sóng, Đào, Nắng và Cầu vồng</title>
+ <defs>
+  <clipPath id="frame"><rect width="120" height="170"/></clipPath>
+  <path id="star" d="M0 -8L2 -2L7 0L2 2L0 8L-2 2L-7 0L-2 -2Z" fill="#ffedab"/>
+  <path id="leaf" d="M0 0Q-4 -25 23 -41Q34 -13 0 0" fill="#53d59e"/>
+  <g id="bough">
+   <use href="#leaf"/>
+   <use href="#leaf" transform="rotate(-72) scale(.75)"/>
+   <path d="M-14 13L0 0L15 -25M-1 0L-18 -17" fill="none" stroke="#f5e588" stroke-width="1.6"/>
+  </g>
+  <g id="curl">
+   <path d="M0 19C22 21 34 4 40 -10C47 -30 70 -42 83 -28Q58 -31 67 -12Q78 -2 104 -9L110 18Z" fill="#4ddef2"/>
+   <path d="M11 22Q40 14 48 -6Q58 -25 66 -25Q59 -12 69 -3Q81 5 106 1L102 12L51 35Z" fill="#1782d3"/>
+   <path d="M38 -8Q39 -22 54 -25Q58 -45 86 -30Q97 -28 92 -16Q84 -24 79 -19Q75 -27 65 -20Q59 -24 54 -16Z" fill="#fff0bb"/>
+   <path d="M19 20Q59 10 54 -10M72 7Q85 11 108 6" stroke="#6fd6ea" stroke-width="2" fill="none"/>
+   <circle cx="82" cy="-9" r="2.5" fill="#fff8c3"/><circle cx="99" cy="-24" r="2" fill="#fff8c3"/>
+  </g>
+  <path id="petal" d="M0 0Q-19 -16 -4 -23L0 -20L4 -23Q18 -17 0 0Z" fill="#ffbbaf"/>
+  <g id="peach">
+   <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+   <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+   <path d="M0 -12V12M-10 4L10 -5M-9 -6L8 6" stroke="#ee6864" stroke-width="2"/>
+   <circle r="5" fill="#ffe29b"/>
+  </g>
+  <g id="peaks">
+   <path d="M-6 42L17 -4L26 6L46 -29L68 6L86 -9L101 7L131 -2V42Z" fill="#f08932"/>
+   <path d="M26 6L45 -28L40 -2L32 -4L28 13L16 -2L6 26Z" fill="#ffe4a1"/>
+   <path d="M0 24L38 6L50 18L84 -5L111 15L122 7V40H0Z" fill="#c65732"/>
+   <path d="M6 32L40 14L52 26L85 5L114 30" stroke="#ffb844" fill="none" stroke-width="2"/>
+  </g>
+  <g id="rainbow" fill="none" stroke-width="7">
+   <path d="M0 0Q23 -19 22 -45T62 -82" stroke="#ff6f63"/>
+   <path d="M5 5Q31 -16 29 -44T66 -75" stroke="#ffca54"/>
+   <path d="M10 10Q39 -12 36 -43T72 -68" stroke="#56dba6"/>
+   <path d="M15 15Q46 -8 43 -42T80 -61" stroke="#61c5fe"/>
+  </g>
+  <g id="fillet" fill="none" stroke="#ffedb5" stroke-width="1.5" opacity=".87">
+   <rect x="5" y="5" width="110" height="160" rx="11"/>
+   <path d="M9 46L16 39M19 36L25 30M94 142L110 126M10 126L26 142"/>
+   <circle cx="60" cy="83" r="41" stroke-dasharray="2 5"/>
+   <use href="#star" x="60" y="34"/><use href="#star" x="60" y="132"/>
+  </g>
+ </defs>
+ <g clip-path="url(#frame)">
+  <rect width="120" height="170" fill="#06644e"/>
+  <path d="M0 63Q35 82 23 114Q39 117 52 170H0ZM120 0H63Q75 47 120 55Z" fill="#119673"/>
+  <use href="#bough" transform="translate(20 148) rotate(-34)"/>
+  <use href="#bough" transform="translate(27 122) rotate(-49) scale(.64)"/>
+  <use href="#bough" transform="translate(86 31) rotate(36)"/>
+  <use href="#bough" transform="translate(103 62) rotate(52) scale(.66)"/>
+  <use href="#leaf" transform="translate(86 154) rotate(31)"/><use href="#leaf" transform="translate(46 29) rotate(4) scale(.6)"/>
+  <use href="#fillet"/>
+ </g>
+ <g transform="translate(120)" clip-path="url(#frame)">
+  <rect width="120" height="170" fill="#174d99"/>
+  <use href="#curl" transform="translate(-46 133) scale(1.15)"/>
+  <use href="#curl" transform="translate(141 33) scale(-.9 .9)"/>
+  <use href="#curl" transform="translate(166 139) scale(-.93 .94)"/>
+  <path d="M2 65Q23 39 44 36M0 76Q12 60 24 55M95 94L121 71" fill="none" stroke="#60d6ee" stroke-width="3"/>
+  <use href="#fillet"/>
+ </g>
+ <g transform="translate(240)" clip-path="url(#frame)">
+  <rect width="120" height="170" fill="#b62d49"/>
+  <path d="M-6 88Q35 105 25 171L-8 178M121 43L36 -4L121 -2" fill="#e7474b"/>
+  <path d="M126 6Q101 7 70 40M115 11L101 48M-8 100Q27 135 53 144M28 135L23 165" fill="none" stroke="#722636" stroke-width="4"/>
+  <use href="#peach" transform="translate(92 19) rotate(-25)"/>
+  <use href="#peach" transform="translate(110 48) scale(.54)"/>
+  <use href="#peach" transform="translate(20 134) rotate(18)"/>
+  <use href="#peach" transform="translate(102 121) rotate(-30) scale(.73)"/>
+  <use href="#peach" transform="translate(4 93) scale(.61)"/>
+  <use href="#petal" transform="translate(33 42) rotate(66) scale(.7)"/>
+  <use href="#fillet"/>
+ </g>
+ <g transform="translate(360)" clip-path="url(#frame)">
+  <rect width="120" height="170" fill="#ffd768"/>
+  <g transform="translate(90 20)" stroke="#f68c35" stroke-width="5">
+   <path d="M0 -44V45M-44 0H44M-32 -32L32 32M-32 32L32 -32"/>
+   <circle r="23" fill="#fff7b5"/>
+   <circle r="14" fill="#ffac2c" stroke="none"/>
+  </g>
+  <use href="#peaks" y="131"/>
+  <path d="M10 63H38M98 65H120M6 70H26M37 15H56M33 21H48" stroke="#fffac7" stroke-width="4"/>
+  <use href="#fillet"/>
+ </g>
+ <g transform="translate(480)" clip-path="url(#frame)">
+  <rect width="120" height="170" fill="#513291"/>
+  <use href="#rainbow" transform="translate(-6 161) rotate(-15)"/>
+  <use href="#rainbow" transform="translate(86 80) rotate(-13)"/>
+  <use href="#star" x="83" y="18"/><use href="#star" x="26" y="44"/><use href="#star" x="105" y="111"/><use href="#star" x="86" y="138"/>
+  <use href="#fillet"/>
+ </g>
+</svg>

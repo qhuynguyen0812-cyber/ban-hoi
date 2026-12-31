@@ -47,6 +47,20 @@ export function chessPreview(s,move){
  }
  return {...s,board:cells.join(''),last:move,check:false}
 }
+// Dùng lại quân đã vẽ để bắt đầu trượt ngay và không nhân đôi khi nhận xác nhận.
+export function placeChess(s,move){
+ const {from,to,rook}=chessPath(s,move)
+ const place=(a,b)=>{
+   const start=square(a),end=square(b),man=start&&$('.chessman',start)
+   if(!man||!end)return
+   man.getAnimations?.().forEach(animation=>animation.cancel())
+   $('.chessman',end)?.remove()
+   if(end.moveBefore)end.moveBefore(man,end.firstChild)
+   else end.prepend(man)
+ }
+ place(from,to)
+ if(rook)place(rook.slice(0,2),rook.slice(2))
+}
 export function animateChess(s,move,local=false){
  if(!canAnimate())return
  const {from,to,piece,rook}=chessPath(s,move)
@@ -63,10 +77,28 @@ export function animateChess(s,move,local=false){
 
 export function transition(prev,next){
  const a=prev?.match,b=next.match
- if(!a||!b||b.id!==a.id||b.version!==a.version+1||!canAnimate())return
+ if(!a||!b||b.id!==a.id||b.version!==a.version+1)return
  const old=a.state,fresh=b.state,action=b.log?.[0]?.action
+ if(clockGame(next.slug)&&fresh.ply===old.ply+1){
+   // Nếu máy chủ đã xác nhận nước đang trượt, giữ nguyên hoạt ảnh đó.
+   if($('.chess-board')?.dataset.sending===fresh.last)return
+   placeChess(old,fresh.last)
+   return ()=>animateChess(old,fresh.last)
+ }
+ if(!canAnimate())return
+ if(next.slug==='den-bien'&&fresh.day!==old.day)return ()=>{
+   $$('.be-report .be-results>div').forEach((card,i)=>card.animate([
+     {transform:'perspective(460px) rotateY(-75deg)',opacity:.24},
+     {transform:'perspective(460px) rotateY(0)',opacity:1}
+   ],{duration:280,delay:i*35,fill:'backwards',easing:'ease-out'}))
+   const level=s=>Math.min(100,100*s.oil/s.target)+'%'
+   $('.be-meter i')?.animate([{width:level(old)},{width:level(fresh)}],{duration:470,easing:'ease-out'})
+ }
  if(action==='roll')return ()=>{
-   $$('.dice').forEach(el=>el.classList.add('toss'))
+   $$('.dice').forEach(el=>{
+     el.classList.add('toss')
+     el.addEventListener('animationend',()=>el.classList.remove('toss'),{once:true})
+   })
    if(next.slug==='pho')walkTown(old,fresh)
  }
  if(next.slug==='cau-may'&&action==='bridge'){
@@ -96,18 +128,6 @@ export function transition(prev,next){
         {duration:210,delay:50*i,easing:'ease-out',fill:'backwards'}))
      }
    }
- }
- if(clockGame(next.slug)&&fresh.ply===old.ply+1){
-   if($('.chess-board')?.dataset.sending===fresh.last){
-     // Phản hồi có thể về ngay giữa hoạt ảnh. Giữ các ô đang trượt tới đích,
-     // không kéo quân về ô cũ rồi diễn lại nước vừa bấm.
-     const moving=$$('.chess-board .square-cell.moving')
-     return ()=>moving.forEach(cell=>{
-       const target=square(cell.dataset.square)
-       if(target&&target.getAttribute('aria-label')===cell.getAttribute('aria-label'))target.replaceWith(cell)
-     })
-   }
-   return ()=>animateChess(old,fresh.last)
  }
  if(next.slug==='ludo'){
    if(action!=='horse')return

@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 308" width="600" height="308" fill="none">
+ <title>Đèn Biển · Hải đăng trên ghềnh đá</title>
+ <defs>
+  <linearGradient id="day" x2="0" y2="1">
+   <stop stop-color="#4363ae"/><stop offset=".35" stop-color="#c88abb"/><stop offset=".67" stop-color="#ff9973"/><stop offset=".79" stop-color="#ffc773"/>
+  </linearGradient>
+  <linearGradient id="bay" x2=".13" y2="1">
+   <stop stop-color="#79dbd0"/><stop offset=".55" stop-color="#1595a7"/><stop offset="1" stop-color="#12517b"/>
+  </linearGradient>
+  <linearGradient id="brick" x2="1" y2="0">
+   <stop stop-color="#fffcd0"/><stop offset=".43" stop-color="#fff0b3"/><stop offset=".44" stop-color="#ffd497"/><stop offset="1" stop-color="#e49d88"/>
+  </linearGradient>
+  <linearGradient id="red" x2="1" y2="0">
+   <stop stop-color="#ff7931"/><stop offset=".45" stop-color="#ff4d26"/><stop offset=".46" stop-color="#d4332f"/><stop offset="1" stop-color="#922845"/>
+  </linearGradient>
+  <linearGradient id="glint">
+   <stop stop-color="#ffde86" stop-opacity="0"/><stop offset="1" stop-color="#fff9ae"/>
+  </linearGradient>
+  <path id="bird" d="M0 0Q9 -4 14 2Q19 -5 28 -3Q20 -1 15 6Q8 1 0 0" fill="#482e51"/>
+  <path id="cloud" d="M0 34H176L137 29Q133 16 116 21Q112 8 91 15Q67 -13 47 16Q22 12 18 27Z" fill="#ffe4a3"/>
+  <path id="foam" d="M0 0q14 6 25 0q12 6 24 1" stroke="#d8ffdd" stroke-width="3" stroke-linecap="round"/>
+  <linearGradient id="noon" x2="0" y2="1">
+   <stop stop-color="#0475ba"/><stop offset=".55" stop-color="#5fd0dd"/><stop offset=".71" stop-color="#fff1ac"/>
+  </linearGradient>
+  <linearGradient id="night" x2=".25" y2="1">
+   <stop stop-color="#141849"/><stop offset=".49" stop-color="#363d9a"/><stop offset=".8" stop-color="#cd7bad"/>
+  </linearGradient>
+  <linearGradient id="fog" x2="0" y2="1">
+   <stop stop-color="#476b86"/><stop offset=".53" stop-color="#87b9c7"/><stop offset=".71" stop-color="#fbdbc9"/>
+  </linearGradient>
+  <path id="spark" d="M0 -9L2 -2L8 0L2 2L0 9L-2 2L-8 0L-2 -2Z" fill="#fff7cb"/>
+  <g id="stars">
+   <use href="#spark" x="201" y="39"/><use href="#spark" x="386" y="78"/>
+   <use href="#spark" x="506" y="43"/><use href="#spark" x="237" y="95"/>
+   <use href="#spark" x="555" y="91"/><use href="#spark" x="116" y="56"/>
+   <g fill="#fffde8">
+    <circle cx="246" cy="17" r="2"/><circle cx="327" cy="14" r="2"/>
+    <circle cx="487" cy="83" r="2.8"/><circle cx="398" cy="33" r="2.8"/><circle cx="523" cy="77" r="2.4"/>
+    <circle cx="183" cy="99" r="3"/><circle cx="65" cy="104" r="2.5"/><circle cx="293" cy="70" r="2.6"/>
+    <circle cx="579" cy="22" r="2.3"/><circle cx="359" cy="118" r="2.2"/>
+   </g>
+  </g>
+  <g id="coast">
+ <path d="M0 170L39 160L72 169L114 156L194 195L225 206L344 199L398 166L523 172L599 125V251H0" fill="#9374a2"/>
+ <path d="M0 157L42 173L108 182L172 205L266 214L324 200L386 153L470 169L600 146V226H0Z" fill="#5e6594"/>
+ <path d="M0 194L67 187L130 210L270 218H344L474 189L575 170L600 162V225H0Z" fill="#344a75"/>
+ <path d="M0 215Q140 211 278 215T600 212V308H0Z" fill="url(#bay)"/>
+ <path d="M184 215H331L313 221H211L249 225H287L338 233L212 235L282 240L192 244L251 247L212 250L297 252L274 244L321 239L305 234L372 228L270 219Z" fill="#ffdc80"/>
+ <g stroke-linecap="round" stroke-width="4" stroke="#ffd78f"><path d="M166 221h23m34 39h79m-76 9h36m26-11h30m-140-18h22m60 39h17"/></g>
+ <g stroke="#9ff7d6" stroke-linecap="round" stroke-width="3"><path d="M3 231h70m38-14h53m-15 19h11m155-16h35m223 8h35M33 251h44m77-5h46m-94 18h72"/></g>
+ <use href="#bird" transform="translate(278 71) rotate(-9)"/><use href="#bird" transform="translate(311 56) scale(.73)"/>
+ <use href="#bird" transform="translate(326 81) rotate(9) scale(.55)"/><use href="#bird" transform="translate(228 127) scale(.54)"/>
+ <g transform="translate(123 226)">
+  <path d="M-16 -15L4 -7L54 -12L35 2L-6 3Z" fill="#142e4f"/>
+  <path d="M-26 -19L4 -12L57 -17L54 -11L-14 -10Z" fill="#fb9f31"/>
+  <path d="M10 -67V-12" stroke="#18314a" stroke-width="4"/>
+  <path d="M8 -63Q-15 -49 -18 -24L8 -21Z" fill="#fffbd6"/>
+  <path d="M14 -57V-21L44 -24Z" fill="#ff6c33"/>
+  <path d="M9 -68L-12 -63L9 -58Z" fill="#ff542c"/>
+ </g>
+
+ <g stroke-linejoin="round" stroke="#193452" stroke-width="4">
+  <path d="M348 178L396 156L474 151L536 179L580 194L600 227V273H279L312 214Z" fill="#153c59"/>
+  <path d="M352 179L332 210L366 208L392 179L437 167L376 164Z" fill="#ad6970" stroke="none"/>
+  <path d="M334 207L317 218L306 246L333 234L351 207M417 190L399 201L379 244L409 217M470 201L491 209L508 247L486 226Z" fill="#51708a" stroke="none"/>
+  <path d="M393 171L409 87L453 87L466 171Q430 184 393 171Z" fill="url(#brick)"/>
+  <path d="M403 105Q430 112 455 105L459 124Q430 132 400 124ZM397 143Q430 152 460 143L464 162Q431 171 394 162Z" fill="url(#red)" stroke="none"/>
+  <path d="M411 178V162A9 9 0 0 1 429 162V178Z" fill="#173752"/>
+  <path d="M416 139v-6m3-15v-5m18 25v-6m-1-33v-4" stroke-linecap="round"/>
+  <path d="M410 88V56H452V88Z" fill="#ffd64c"/>
+  <path d="M410 59L410 85M421 57V88M441 57V88M452 57V88" stroke-width="3"/>
+  <ellipse cx="431" cy="72" rx="8" ry="12" fill="#ffffd6" stroke="none"/>
+  <path d="M400 85H463V91L452 96H411L400 91Z" fill="#263f5b"/>
+  <path d="M397 86V77M465 86V77M397 77H409M453 77H465" stroke-width="3"/>
+  <path d="M399 55Q426 43 431 33Q440 46 463 55L456 59H405Z" fill="url(#red)"/>
+  <path d="M431 35V22" stroke-linecap="round"/><circle cx="431" cy="21" r="4" fill="#ffd552" stroke-width="2"/>
+  <path d="M456 168V142L477 125L504 143V173Z" fill="url(#brick)"/>
+  <path d="M447 145L476 118L510 143L507 149L477 130L452 151Z" fill="#ed482a"/>
+  <path d="M469 155h12v15h-12Z" fill="#7acaaa"/>
+ </g>
+ <path d="M354 176C338 145 367 140 370 163C366 124 390 119 388 156C406 142 409 168 396 169L364 182M505 181Q486 161 513 163C502 130 527 131 525 163C538 130 560 152 541 173L534 186Z" fill="#167965"/>
+ <path d="M326 196Q348 168 370 172L399 166L432 175L478 165Q515 165 548 184L572 193L540 190L521 200L498 189L450 187L424 182L405 193L366 182L344 196Z" fill="#51ba73"/>
+ <path d="M350 182L391 168L426 177L470 169L480 173L423 182L389 175Z" fill="#ffe079"/>
+ <path d="M261 257L291 239L337 236L351 259L459 257L507 238L547 219L577 231L600 229V289H274Z" fill="#122e53"/>
+ <path d="M265 257L297 236L338 235L305 246L300 253M480 258L525 228L546 218L540 233L521 234L509 247Z" fill="#42768f"/>
+ <path d="M0 259Q50 238 98 260T185 266Q251 250 285 263T369 262Q429 232 486 260Q545 274 600 245V308H0" fill="#0f647f"/>
+ <path d="M0 260Q50 240 98 262T185 268Q251 252 285 265T369 264Q429 234 486 262Q545 276 600 247" stroke="#93ead2" stroke-width="5"/>
+ <path d="M0 288Q20 268 100 284Q173 306 235 280Q283 300 330 284T421 280Q473 297 508 283Q565 262 600 279V308H0" fill="#113b5d"/>
+ <use href="#foam" x="72" y="275"/><use href="#foam" x="365" y="272"/><use href="#foam" x="513" y="294"/><use href="#foam" x="192" y="299"/>
+  </g>
+  <g id="dawn">
+   <path fill="url(#day)" d="M0 0H600V308H0Z"/>
+   <path d="M0 130H600V192H0Z" fill="#ffd279" opacity=".26"/>
+  </g>
+  <g id="bank">
+   <use href="#cloud" x="15" y="86"/><use href="#cloud" transform="translate(248 129) scale(.7)"/>
+   <use href="#cloud" x="489" y="68"/>
+  </g>
+  <g id="boatLight">
+   <path d="M134 33L426 68V76L78 166Z" fill="url(#glint)" opacity=".9"/>
+   <path d="M434 68L600 16V122L434 76Z" fill="#fff6aa" opacity=".39"/>
+  </g>
+  <g id="flying">
+   <path d="M-16 3Q-6 -16 20 -3Q9 10 -8 7L-19 17Z" fill="#40cdd7" stroke="#0e4165" stroke-width="2"/>
+   <circle cx="10" cy="-3" r="2.1" fill="#0e4165"/>
+   <path d="M-18 10L-26 22M-29 18L-31 21" stroke="#fffadf" stroke-linecap="round" stroke-width="3.8"/>
+  </g>
+ </defs>
+ <path fill="url(#day)" d="M0 0H600V308H0Z"/>
+ <g opacity=".46"><use href="#cloud" transform="translate(56 37) scale(.7)"/><use href="#cloud" transform="translate(495 67) scale(.93)"/></g>
+ <circle cx="259" cy="162" r="102" fill="#ffbf90" opacity=".24"/>
+ <circle cx="259" cy="162" r="82" fill="#ffe8a8" opacity=".4"/>
+ <circle cx="259" cy="162" r="67" fill="#fff1ac"/>
+ <g opacity=".77"><use href="#cloud" x="-25" y="111"/><use href="#cloud" transform="translate(154 124) scale(.57)"/><use href="#cloud" transform="translate(511 115) scale(.64)"/></g>
+ <use href="#coast"/><use href="#boatLight"/>
+ <!-- Ảnh bìa ở khung đầu. Bốn khung dưới dùng chung đường bờ và hải đăng. -->
+ <view id="sun" viewBox="0 308 600 308"/>
+ <g transform="translate(0 308)">
+  <use href="#dawn"/>
+  <circle cx="332" cy="98" r="93" fill="#ffcc6b" opacity=".29"/>
+  <circle cx="332" cy="98" r="67" fill="#ffe99c" opacity=".6"/>
+  <circle cx="332" cy="98" r="52" fill="#fff3ad"/>
+  <use href="#bank" opacity=".9"/>
+  <use href="#coast"/>
+ </g>
+ <view id="moon" viewBox="0 924 600 308"/>
+ <g transform="translate(0 924)">
+  <rect width="600" height="308" fill="url(#night)"/>
+  <circle cx="327" cy="88" r="71" fill="#d5caff" opacity=".11"/>
+  <circle cx="327" cy="88" r="50" fill="#d5caff" opacity=".12"/>
+  <path d="M350 49A43 43 0 1 0 367 103A34 34 0 0 1 350 49Z" fill="#fff7bf"/>
+  <use href="#stars"/>
+  <use href="#bank" opacity=".19"/>
+  <use href="#coast"/>
+  <path d="M0 208Q200 240 292 218L266 308H0ZM567 201L600 213V308H555Z" fill="#25255c" opacity=".37"/>
+  <use href="#boatLight"/>
+ </g>
+ <view id="shoal" viewBox="0 616 600 308"/>
+ <g transform="translate(0 616)">
+  <rect width="600" height="308" fill="url(#noon)"/>
+  <use href="#bank" opacity=".74"/>
+  <use href="#cloud" transform="translate(188 40) scale(.93)"/>
+  <use href="#coast"/>
+  <use href="#flying" transform="translate(273 190) rotate(-14) scale(1.57)"/>
+  <use href="#flying" transform="translate(221 206) rotate(-30) scale(1.18)"/>
+  <use href="#flying" transform="translate(323 196) rotate(22)"/>
+ </g>
+ <view id="mist" viewBox="0 1232 600 308"/>
+ <g transform="translate(0 1232)">
+  <rect width="600" height="308" fill="url(#fog)"/>
+  <use href="#bank" opacity=".32"/>
+  <use href="#coast"/>
+  <use href="#boatLight"/>
+  <g fill="#d5f3fb" opacity=".6">
+   <path d="M0 137L275 128L230 142L419 148L212 163H0ZM147 183L399 167L320 184L425 190L125 203Z"/>
+   <path d="M478 111L600 103V136L539 139L580 127L462 121ZM378 234L600 175V219L499 242Z"/>
+   <path d="M16 264L302 239L225 264L341 270L0 306Z"/>
+  </g>
+ </g>
+</svg>

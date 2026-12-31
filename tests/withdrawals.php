@@ -58,6 +58,16 @@ function verifyState(array $s,string $game,array $pack): void {
         }
         ensure(Town::worth($s)===$worth && min($worth)>=0,'Giá trị tài sản');
         if(isset($s['score']))ensure($s['score']===$worth,'Điểm Phố hội');
+    }elseif($game==='den-bien'){
+        $public=Games\Beacon::view($s,null);
+        ensure($s['food']>=0 && $s['oil']>=0 && $s['target']>0,'Kho và đích dầu');
+        ensure($public['crew']===count($alive) && !array_intersect(['sealed','targets','goals','forecast'],array_keys($public)),'Ghế và bài kín');
+        foreach($s['out'] as $i)ensure(!$public['ready'][$i] && $s['targets'][$i]===null,'Thu hồi lá chưa lật');
+        if(isset($s['winners'])){
+            $eligible=array_intersect_key($s['score'],array_flip($alive));
+            $expected=$s['oil']<$s['target']?[]:array_keys($eligible,max($eligible),true);
+            ensure($s['day']===$s['days'] && $s['winners']===$expected && !array_filter($s['sealed']),'Kết quả đêm cuối');
+        }else ensure(!$public['ready'][$s['turn']],'Không được úp hai lần');
     }else{
         ensure(min($s['score'])>=0 && min($s['cargo'])>=0,'Kho âm');
         foreach($s['out'] as $i)ensure(!$s['cargo'][$i] && !array_sum($s['gems'][$i]),'Ngọc của ghế đã rời');
@@ -68,7 +78,7 @@ function verifyState(array $s,string $game,array $pack): void {
     }
 }
 $all=[];
-foreach(['sac'=>6,'ludo'=>4,'pho'=>4,'dao-ngoc'=>6] as $game=>$max){
+foreach(['sac'=>6,'ludo'=>4,'pho'=>4,'dao-ngoc'=>6,'den-bien'=>6] as $game=>$max){
     $class=Play::engine($game);
     $moves=$leaves=$other=$full=$decisions=0;
     for($k=0;$k<240;$k++){
@@ -79,6 +89,7 @@ foreach(['sac'=>6,'ludo'=>4,'pho'=>4,'dao-ngoc'=>6] as $game=>$max){
             'sac'=>['hand'=>4+intdiv($k,4)%6],
             'ludo'=>['safe'=>boolval(intdiv($k,2)%2)],
             'pho'=>['rounds'=>[8,12,18,25,40][intdiv($k,2)%5]],
+            'den-bien'=>['days'=>[4,6,8][intdiv($k,4)%3]],
             'dao-ngoc'=>['voyages'=>[6,9,12][intdiv($k,4)%3]]
         };
         $s=$class::init($n,$rules)+['botLevel'=>'expert'];

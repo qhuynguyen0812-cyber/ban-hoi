@@ -168,7 +168,7 @@
 </tbody>
 </table></div>
 <h2 id="ghi-du-lieu-bang-post">Ghi dữ liệu bằng POST</h2>
-<p>Các trường kiểu cờ dùng JSON <code>true</code> hoặc <code>false</code>. Trong bảng, <code>game</code> nhận một trong <code>chess, sac, ludo, pho, cau-may, dao-ngoc, co-tuong</code>. Các lựa chọn luật mặc định đã có trong <code>boot.games[].default_rules</code>.</p>
+<p>Các trường kiểu cờ dùng JSON <code>true</code> hoặc <code>false</code>. Trong bảng, <code>game</code> nhận một trong <code>chess, sac, ludo, pho, cau-may, dao-ngoc, co-tuong, den-bien</code>. Các lựa chọn luật mặc định đã có trong <code>boot.games[].default_rules</code>.</p>
 <div class="tab" tabindex="0"><table>
 <thead>
 <tr>
@@ -304,12 +304,20 @@
 <td><code>bridge</code> với <code>cell</code> từ 0 (A1) đến 35 (F6), đánh số từ trái sang phải rồi xuống hàng.</td>
 </tr>
 <tr>
+<td>Đèn Biển</td>
+<td><code>days</code> 4, 6 hoặc 8, mặc định 6</td>
+<td><code>seal</code> với <code>card</code> là <code>net, oil, wreck, watch</code>. Lá <code>watch</code> cần thêm <code>target</code>.</td>
+</tr>
+<tr>
 <td>Đảo Ngọc</td>
 <td><code>voyages</code> 6, 9 hoặc 12, mặc định 9</td>
 <td><code>dive</code> với <code>reef</code> là 0, 1 hoặc 2. <code>bank</code> chỉ khi có điểm trên thuyền.</td>
 </tr>
 </tbody>
 </table></div>
+<p>Ở <code>den-bien</code>, <code>turn</code> và <code>target</code> trong hành động dùng chỉ số từ 0 trong <code>match.people</code>. Ví dụ <code>{"type":"seal","card":"watch","target":2}</code> canh người thứ ba. Không dùng số ghế vật lý khi phòng có ghế trống. Cấm canh chính mình hoặc người đã rời.</p>
+<p>Trong trạng thái bàn, <code>target</code> là <strong>đích dầu</strong>. <code>food, oil, weather, rates, day, days, crew, ready, score, counts</code> là dữ liệu chung. Khi chưa lật, <code>ready</code> chỉ cho biết ai đã úp. Chỉ người còn chơi nhận <code>myCard, myTarget, goal, progress</code> của mình. Phản hồi, nhật ký và Socket.IO không công bố lá úp của người khác, nhiệm vụ kín hoặc dự báo thời tiết.</p>
+<p>Sau khi lật, <code>last.picks</code> liệt kê lá, mục tiêu canh và điểm từng người. Đêm cuối thêm <code>goal, bonus</code> và trả <code>rescue</code> trong <code>summary</code> nếu đêm đã lật. Khi xem lại, đọc <code>snapshot.last</code> tại đúng bước đang xem. Nếu <code>stranded=true</code>, những người còn lại đều thua. Elo giữ nguyên khi không ai bỏ cuộc.</p>
 <p>Với <code>co-tuong</code>, <code>state.board</code> gồm 90 ký tự theo thứ tự a9 tới i9, rồi a8 tới i8, cuối cùng a0 tới i0. Đỏ là ghế có chỉ số 0 và đi trước. <code>K A B N R C P</code> lần lượt là Tướng, Sĩ, Tượng, Mã, Xe, Pháo, Tốt đỏ. Đen dùng chữ thường. Dấu chấm là giao điểm trống. <code>state.legal</code> là mảng các chuỗi bốn ký tự từ điểm đi tới điểm đến. Ví dụ <code>{"type":"move","move":"h2e2"}</code> đưa Pháo vào giữa. PHP loại nước tự chiếu và lộ mặt Tướng. Máy chủ giữ lịch sử lặp thế và lệnh UCI nội bộ. Khi <code>state.legal</code> trống, bên tới lượt thua dù có bị chiếu hay không.</p>
 <p>Trong Cầu Mây, <code>state.legal</code> cho biết đường xuất phát, cờ <code>far</code>, điểm và phần thưởng của từng ô. <code>nextGust</code> đếm số cờ mới còn lại tới lượt đổi gió, có giá trị <code>null</code> nếu trong ván không còn mốc. Lượt thưởng nhận đồng hồ mới. Trong Đảo Ngọc, <code>reefs</code> cho biết phần thưởng và nguy cơ hiện tại. <code>cargo</code> là điểm trên thuyền, <code>gems</code> đếm màu, <code>score</code> là điểm đã cất. Máy chủ gieo sau khi xác thực hành động và lưu kết quả vào <code>last</code> để xem lại. Hai trò dùng dữ liệu bàn công khai cho ghế và người xem. Lệnh từ khán giả bị từ chối, chỉ người trong ván có quyền xem lại.</p>
 <p>Tất cả nhận <code>resign</code>. Hành động <code>void</code> chỉ phát sinh từ quản trị. Các thao tác quản trị gồm khóa hoặc mở bằng <code>status</code>, phân quyền <code>role</code>, chỉnh <code>game</code> với <code>enabled, rules</code>, kiểm duyệt <code>comment</code>, ẩn <code>message</code> bị báo cáo, xử lý <code>report</code> với <code>value, reply</code>, <code>close</code> phòng và gửi <code>broadcast, newsletter</code> với <code>title, body</code>. Mỗi lệnh quản trị cần lý do và được ghi nhật ký.</p>
@@ -326,12 +334,12 @@
 <tbody>
 <tr>
 <td><code>expert</code></td>
-<td>Mặc định cả bảy trò</td>
+<td>Mặc định cả tám trò</td>
 <td>PHP nâng cao, Stockfish 19 cho Cờ vua, Fairy-Stockfish 14 Largeboard cho Cờ tướng</td>
 </tr>
 <tr>
 <td><code>practice</code></td>
-<td>Cả bảy trò</td>
+<td>Cả tám trò</td>
 <td>Máy cơ bản</td>
 </tr>
 <tr>

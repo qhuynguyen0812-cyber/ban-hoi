@@ -34,7 +34,7 @@ def run(profile,engine):
         assert not p.evaluate("performance.getEntriesByType('resource').some(r=>/tableau[.]js|ban-hoi[.]webp/.test(r.name))")
         p.locator('.navigation [href="#home"]').click()
         stage(p,'poster')
-        assert p.locator('.shelf .box').count()==7
+        assert p.locator('.shelf .box').count()==8
         assert not p.evaluate("performance.getEntriesByType('resource').some(r=>/tableau[.]js/.test(r.name))")
         check_buttons(p)
         p.locator('#browse-down').click()
@@ -46,15 +46,15 @@ def run(profile,engine):
         p.keyboard.press('Tab')
         expect(p.locator('#lucky')).to_be_focused()
         last=None
-        for _ in range(7):
+        for _ in range(8):
             p.locator('#lucky').click()
             selected=p.locator('[data-form=play-options] input[name=game]:checked').input_value()
             assert selected and selected!=last
             last=selected
             p.keyboard.press('Escape')
         filters=p.locator('#home-filter button')
-        expect(filters).to_have_count(8)
-        for i in [1,2,3,4,5,6,7,0]:
+        expect(filters).to_have_count(9)
+        for i in [1,2,3,4,5,6,7,8,0]:
             with p.expect_response(lambda r:'api.php?op=rooms' in r.url) as res:
                 filters.nth(i).click()
             assert res.value.ok

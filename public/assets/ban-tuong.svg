@@ -1,23 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" preserveAspectRatio="none">
  <defs>
   <linearGradient id="maple" x1=".1" y1="0" x2=".7" y2="1">
-   <stop stop-color="#efa957"/><stop offset=".13" stop-color="#ffd896"/><stop offset=".48" stop-color="#f6bf77"/><stop offset=".78" stop-color="#f8ce8b"/><stop offset="1" stop-color="#e9a45c"/>
+   <stop stop-color="#d38739"/><stop offset=".13" stop-color="#ffdc94"/><stop offset=".48" stop-color="#efb661"/><stop offset=".78" stop-color="#fcd896"/><stop offset="1" stop-color="#db8e44"/>
   </linearGradient>
   <pattern id="grain" width="900" height="186" patternUnits="userSpaceOnUse">
     <path fill="#bf6820" opacity=".08" d="M0 8Q214 28 401 12T900 10V28Q582 14 385 33T0 20ZM0 61C369 69 612 30 900 45V60C609 44 412 76 0 69ZM0 121Q270 89 490 121T900 117V140Q705 170 450 128T0 147ZM0 161Q285 149 529 169T900 168V183Q750 187 529 176T0 170Z"/>
     <path fill="none" stroke="#fff2b8" opacity=".34" stroke-width="3" d="M0 22Q204 42 403 22T900 14M0 83Q422 86 557 69T900 67M0 94Q423 93 562 79T900 78M0 137Q260 101 480 137T900 130M0 155Q270 139 543 164T900 160"/>
   </pattern>
+  <radialGradient id="light" cx=".46" cy=".42" r=".67">
+   <stop stop-color="#fff7c7" stop-opacity=".39"/><stop offset=".8" stop-color="#ffecac" stop-opacity="0"/><stop offset="1" stop-color="#6d260b" stop-opacity=".17"/>
+  </radialGradient>
+  <pattern id="key" width="42" height="15" patternUnits="userSpaceOnUse">
+   <path d="M0 3H32V12H23V7H27M42 12H9V8H15" fill="none" stroke="#9f531e" stroke-width="2.7"/>
+  </pattern>
+  <g id="end">
+   <path d="M70 18H830V32H70Z" fill="url(#key)" opacity=".64"/>
+   <path d="M352 52H548L450 149Z" fill="#992710" opacity=".06"/>
+   <path d="M350 52L450 150L350 248Z" fill="#eaa045" opacity=".31"/>
+  </g>
+  <g id="ridge">
+   <path d="M51 542V522L85 511L92 514L124 487L133 488L147 471L176 494L216 491L255 517L275 512L306 536L324 541Z" fill="#8c4622" opacity=".24"/>
+   <path d="M51 549V517L78 488L94 493L113 472L147 511L176 524L185 522L194 536L227 542L235 549Z" fill="#672617" opacity=".27"/>
+   <path d="M51 530L75 505L80 518L106 497L119 524L128 515L158 544L216 549H51Z" fill="#572817" opacity=".4"/>
+   <path d="M51 460L165 462M255 535L358 534M217 541L304 540M162 543H187" stroke="#984615" stroke-width="2" opacity=".6"/>
+  </g>
+  <g id="bird" fill="#693220"><path d="M0 0Q9 -2 17 5Q18 -2 32 -7Q22 -1 18 10Q7 1 0 0"/></g>
  </defs>
  <rect width="900" height="1000" fill="url(#maple)"/>
  <rect width="900" height="1000" fill="url(#grain)"/>
- <g fill="none" stroke="#783d1e">
+ <rect width="900" height="1000" fill="url(#light)"/>
+ <rect x="9" y="9" width="882" height="982" rx="9" fill="none" stroke="#98481e" stroke-width="3"/>
+ <path d="M50 450H850V550H50Z" fill="#ffefb4" opacity=".47"/>
+ <use href="#end"/><use href="#end" transform="rotate(180 450 500)"/>
+ <use href="#ridge"/><use href="#ridge" transform="translate(900 0) scale(-1 1)"/>
+ <!-- Thuyền buồm trên dòng sông, nằm hoàn toàn giữa hai hàng giao điểm. -->
+ <g fill="#69311a">
+  <circle cx="466" cy="491" r="32" fill="#d65820" opacity=".65"/>
+  <path d="M410 516Q437 524 498 514L481 527H423Z"/>
+  <path d="M442 468Q465 492 458 513L432 514Q448 491 442 468M465 482Q485 495 483 511L465 513Z"/>
+  <path d="M402 532H495M436 538H463M484 536H518M514 528H575M312 527H396M377 540H415" fill="none" stroke="#97461d" stroke-width="2.2"/>
+ </g>
+ <use href="#bird" x="343" y="480"/><use href="#bird" transform="translate(378 491) scale(.66)"/>
+ <use href="#bird" transform="translate(523 473) scale(.8)"/>
+ <g fill="none" stroke="#713416">
   <rect x="40" y="40" width="820" height="920" stroke-width="4"/>
   <path d="M50 50V950M850 50V950M50 50H850M50 150H850M150 50V450M150 550V950M50 250H850M250 50V450M250 550V950M50 350H850M350 50V450M350 550V950M50 450H850M450 50V450M450 550V950M50 550H850M550 50V450M550 550V950M50 650H850M650 50V450M650 550V950M50 750H850M750 50V450M750 550V950M50 850H850M50 950H850M350 50L550 250M550 50L350 250M350 750L550 950M550 750L350 950" stroke-width="2.65"/>
   <path d="M129 242h13v-13M129 258h13v13M171 242h-13v-13M171 258h-13v13M729 242h13v-13M729 258h13v13M771 242h-13v-13M771 258h-13v13M71 342h-13v-13M71 358h-13v13M229 342h13v-13M229 358h13v13M271 342h-13v-13M271 358h-13v13M429 342h13v-13M429 358h13v13M471 342h-13v-13M471 358h-13v13M629 342h13v-13M629 358h13v13M671 342h-13v-13M671 358h-13v13M829 342h13v-13M829 358h13v13M71 642h-13v-13M71 658h-13v13M229 642h13v-13M229 658h13v13M271 642h-13v-13M271 658h-13v13M429 642h13v-13M429 658h13v13M471 642h-13v-13M471 658h-13v13M629 642h13v-13M629 658h13v13M671 642h-13v-13M671 658h-13v13M829 642h13v-13M829 658h13v13M129 742h13v-13M129 758h13v13M171 742h-13v-13M171 758h-13v13M729 742h13v-13M729 758h13v13M771 742h-13v-13M771 758h-13v13" stroke-width="3.4"/>
-  <path stroke-width="3" opacity=".6" d="M361 498Q381 484 402 498T444 498T486 498T528 498M381 515Q394 509 406 515T445 515T481 515T510 515"/>
   <path fill="#8e4b26" d="M97 500l9-9 9 9-9 9zM785 500l9-9 9 9-9 9z"/>
  </g>
- <g fill="#84401e" font-family="Georgia,serif" font-weight="bold" font-size="34" text-anchor="middle" letter-spacing="4">
-  <text x="228" y="514">SỞ HÀ</text><text x="662" y="514">HÁN GIỚI</text>
+ <g fill="#692910" font-family="Georgia,serif" font-weight="bold" font-size="34" text-anchor="middle" letter-spacing="4">
+  <text x="234" y="514">SỞ HÀ</text><text x="658" y="514">HÁN GIỚI</text>
  </g>
 </svg>

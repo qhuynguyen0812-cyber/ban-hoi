@@ -1,33 +1,40 @@
-import { $,h,icon,state,avatar,game,botNames,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal } from './ui.js'
+import { $,h,icon,state,avatar,game,botNames,action,link,only,field,area,select,toggle,submit,top,empty,pager,params,url,fmt,date,get,gameTag,rating,gamesList,numbers,member,admin,profileLink,results,route,formData,modal,updateHTML } from './ui.js'
 export const logo=`<a class="logo" href="#home" aria-label="Bàn Hội · Trang chủ"><img src="assets/logo.svg" alt="" width="42" height="42">Bàn Hội</a>`
 export function header(){
  const page=route()[0]||'home',u=state.user
  const nav=[['home','Trang chủ','house'],['games','Trò chơi','gamepad-2'],['create','Tạo phòng','plus'],['rooms','Tìm phòng','door-open'],['ranking','Xếp hạng','trophy']]
- $('#header').innerHTML=`<div class="wrap headrow">${logo}<nav class="navigation" aria-label="Điều hướng chính">${nav.map(([slug,name,sym])=>slug==='create'?`<button type="button" data-action="create">${icon(sym,18)}${name}</button>`:`<a href="#${slug}" ${page===slug||page==='game'&&slug==='games'?'aria-current="page"':''}>${icon(sym,18)}${name}</a>`).join('')}</nav>
+ updateHTML($('#header'),`<div class="wrap headrow">${logo}<nav class="navigation" aria-label="Điều hướng chính">${nav.map(([slug,name,sym])=>slug==='create'?`<button type="button" data-action="create">${icon(sym,18)}${name}</button>`:`<a href="#${slug}" ${page===slug||page==='game'&&slug==='games'?'aria-current="page"':''}>${icon(sym,18)}${name}</a>`).join('')}</nav>
  <div class="headend"><form id="searchbox" data-form="search" role="search"><label class="lookup">${icon('search')}<input aria-label="Tìm trò, phòng, người chơi" name="q" maxlength="80" placeholder="Tìm kiếm…" autocomplete="off" value="${page==='search'?h(params().q||''):''}"></label><div id="suggest" hidden></div></form>${link('#search',icon('search',21),'','circle small-search','Tìm kiếm')}
  ${u?`<a href="#inbox" aria-label="Thông báo" class="button circle bell">${icon('bell',21)}<b id="unread" ${state.unread?'':'hidden'}>${Math.min(99,state.unread)}</b></a>
  <div class="account-menu">${action('account',avatar(u)+icon('chevron-down',16),'','profile-toggle','aria-label="Tài khoản" aria-expanded="false"')}
  <div class="flyout" id="account-list" hidden><strong>${h(u.display_name)}</strong><small>${u.username?'@'+h(u.username):'Chơi với tư cách khách'}</small>
  ${member()?link('#profile/'+u.id,'Hồ sơ của tôi','user-round','plain')+link('#friends','Bạn bè & tin nhắn','users','plain'):action('register','Tạo tài khoản','user-plus','plain')+action('login','Đăng nhập','log-in','plain')}
  ${link('#history','Lịch sử đấu','history','plain')+link('#settings','Cài đặt','settings','plain')}${admin()?link('#admin','Quản trị','shield-check','plain'):''}${action('logout','Đăng xuất','log-out','plain red')}</div></div>`:
- `<div class="auth-actions">${action('login','Đăng nhập','','plain signin')}${action('register','Đăng ký','','primary signup')}</div>`}</div></div>`
- $('#footer').innerHTML=`<div class="wrap footer-row"><div>${logo}<small>© 2026 Nhóm 5</small></div><div class="actions"><a href="#guide">Hướng dẫn</a><a href="#terms">Điều khoản</a>${state.contact?`<a href="mailto:${h(state.contact)}">Liên hệ</a>`:'<a href="#contact">Liên hệ</a>'}${state.community?.startsWith('https://')?`<a target="_blank" rel="noopener noreferrer" href="${h(state.community)}">Cộng đồng</a>`:''}</div></div>`
+ `<div class="auth-actions">${action('login','Đăng nhập','','plain signin')}${action('register','Đăng ký','','primary signup')}</div>`}</div></div>`)
+ const search=$('#searchbox input')
+ if(search)search.value=search.defaultValue
+ updateHTML($('#footer'),`<div class="wrap footer-row"><div>${logo}<small>© 2026 Nhóm 5</small></div><div class="actions"><a href="#guide">Hướng dẫn</a><a href="#terms">Điều khoản</a>${state.contact?`<a href="mailto:${h(state.contact)}">Liên hệ</a>`:'<a href="#contact">Liên hệ</a>'}${state.community?.startsWith('https://')?`<a target="_blank" rel="noopener noreferrer" href="${h(state.community)}">Cộng đồng</a>`:''}</div></div>`)
  livebar()
 }
 export function livebar(){
  const page=route()[0],q=state.queued,r=state.room
- $('#livebar').innerHTML=q?`<div class="return-bar"><div class="wrap">${icon('radar')} Đang tìm đối thủ · ${h(game(q.slug)?.name)} · ${q.elo} Elo <b data-until="${Number(q.untilMs)}"></b>${action('cancel','Hủy tìm','','mini soft')}</div></div>`:
-   r&&!(page==='room'&&String(r.id)===route()[1])?`<div class="return-bar"><div class="wrap">${icon('gamepad-2')} Bạn đang ở phòng ${h(r.code)} ${link('#room/'+r.id,'Về bàn','arrow-right','soft mini')}</div></div>`:''
- const badge=$('#unread');if(badge){badge.hidden=!state.unread;badge.textContent=Math.min(99,state.unread)}
+ updateHTML($('#livebar'),q?`<div class="return-bar"><div class="wrap">${icon('radar')} Đang tìm đối thủ · ${h(game(q.slug)?.name)} · ${q.elo} Elo <b data-until="${Number(q.untilMs)}"></b>${action('cancel','Hủy tìm','','mini soft')}</div></div>`:
+   r&&!(page==='room'&&String(r.id)===route()[1])?`<div class="return-bar"><div class="wrap">${icon('gamepad-2')} Bạn đang ở phòng ${h(r.code)} ${link('#room/'+r.id,'Về bàn','arrow-right','soft mini')}</div></div>`:'')
+ const badge=$('#unread')
+ if(badge){
+   badge.hidden=!state.unread
+   const count=String(Math.min(99,state.unread))
+   if(badge.textContent!==count)badge.textContent=count
+ }
 }
 export const createBtn=()=>action('create','Tạo phòng','plus','primary')
 export const codeBtn=()=>action('code','Nhập mã phòng','hash','soft')
 const quickBtn=slug=>action('play-options','Chơi ngay','play','primary',`data-game="${h(slug||'')}"`)
-const newGame=g=>g.slug==='co-tuong'
+const newGame=g=>g.slug==='den-bien'
 export function cards(games){
  if(!games.length)return empty('Chưa có trò phù hợp','Thử thay đổi bộ lọc.','gamepad-2',link('#games','Xóa bộ lọc'))
  const list=[...games].sort((a,b)=>Number(newGame(b))-Number(newGame(a)))
- return `<div class="gamegrid">${list.map(g=>`<article class="game-card">
+ return `<div class="gamegrid">${list.map(g=>`<article class="game-card" data-key="game-${h(g.slug)}">
  <a class="game-art" href="#game/${g.slug}" aria-label="Xem ${h(g.name)}"><img width="420" height="216" src="${h(g.image_url)}" alt=""><span>${icon('users',15)} ${g.max_players===2?'2':'2–'+g.max_players}</span>${newGame(g)?'<b class="new-game">Mới</b>':''}</a>
  <div class="game-info"><div class="line"><h3><a href="#game/${g.slug}">${h(g.name)}</a></h3><span title="Thời lượng dự kiến">${icon('clock-3',14)} ${g.duration_min} phút</span></div><p>${h(g.summary)}</p>
  <div class="line meta">${rating(g)}<span>${icon('door-open',15)} ${fmt(g.rooms)} phòng mở</span></div>
@@ -50,7 +57,7 @@ export function roomList(items,home=false,slug=''){
    const watching=r.display!=='waiting',locked=r.access_mode!=='public',mine=r.id===state.room?.id
    const status={waiting:'Đang chờ',playing:'Đang chơi',full:'Đủ người'}[r.display]
    const cover=home&&Object.hasOwn(images,r.slug)?images[r.slug]:null
-   return `<article class="room-line"><img alt="" src="${h(cover||'assets/'+r.slug+'.svg')}" class="thumb${cover?' miniature':''}"${cover?' data-box="'+h(r.slug)+'"':''} width="58" height="48"><div class="grow"><strong>${locked?icon('lock-keyhole',15):''} ${h(r.name)}</strong><small>${h(r.game)} · #${h(r.code)} ${r.mode==='ranked'?'· Xếp hạng':''}</small><small class="room-status">${status}${watching?'':' · Còn '+(r.capacity-r.occupied)+' chỗ'}</small></div><div class="room-amount">${icon('users',16)} ${r.occupied}/${r.capacity}<small>${r.turn_seconds} giây/lượt</small></div><span class="badge-soft ${r.display}">${watching?status:'Còn '+(r.capacity-r.occupied)+' chỗ'}</span>
+   return `<article class="room-line" data-key="room-${r.id}"><img alt="" src="${h(cover||'assets/'+r.slug+'.svg')}" class="thumb${cover?' miniature':''}"${cover?' data-box="'+h(r.slug)+'"':''} width="58" height="48"><div class="grow"><strong>${locked?icon('lock-keyhole',15):''} ${h(r.name)}</strong><small>${h(r.game)} · #${h(r.code)} ${r.mode==='ranked'?'· Xếp hạng':''}</small><small class="room-status">${status}${watching?'':' · Còn '+(r.capacity-r.occupied)+' chỗ'}</small></div><div class="room-amount">${icon('users',16)} ${r.occupied}/${r.capacity}<small>${r.turn_seconds} giây/lượt</small></div><span class="badge-soft ${r.display}">${watching?status:'Còn '+(r.capacity-r.occupied)+' chỗ'}</span>
    ${mine?link('#room/'+r.id,'Về bàn','','primary mini'):!watching||r.allow_spectators?action('enter-room',watching?'Xem':'Vào bàn',watching?'eye':'arrow-right',watching?'soft mini':'pale mini',`data-code="${h(r.code)}" data-access="${r.access_mode}" data-watch="${+watching}"`):'<small class="no-watch">Không nhận<br>khán giả</small>'}</article>`
  }).join('')}</div>`
 }
@@ -123,13 +130,14 @@ export function rulesField(g,rules=g.default_rules){
  case 'sac':return select('hand','Bài ban đầu',numbers(9,4,' lá'),rules.hand)
  case 'ludo':return toggle('safe','Bảo vệ các ô xuất phát',rules.safe)
  case 'cau-may':return select('wind','Gió ban đầu mỗi bên',numbers(3,1,' gió'),rules.wind)
+ case 'den-bien':return select('days','Thời gian trên đảo',[4,6,8].map(n=>[n,n+' ngày']),rules.days)
  case 'dao-ngoc':return select('voyages','Số vòng đi biển',[6,9,12].map(n=>[n,n+' vòng']),rules.voyages)
  case 'pho':return select('rounds','Số vòng tối đa',[8,12,18,25,40].map(n=>[n,n+' vòng']),rules.rounds)
  }
 }
 export function rulesData(f){
  const o=formData(f)
- for(const name of ['wind','voyages','clock','hand','rounds'])if(o[name])return {[name]:+o[name]}
+ for(const name of ['wind','voyages','days','clock','hand','rounds'])if(o[name])return {[name]:+o[name]}
  return {safe:!!o.safe}
 }
 export function botField(g,level='expert'){
@@ -144,7 +152,7 @@ export function botHint(g,level){
    const aim=level==='strong'?'Mục tiêu 2.200 Elo':level==='club'?'Mục tiêu 1.600 Elo':'Sức tối đa trong thời gian mỗi nước'
    return 'Stockfish 19 · '+aim+'. Ván với máy không tính Elo.'
  }
- const tip={'co-tuong':'Tính các đường chiếu, bắt quân và nước phản công.',chess:'Tính nước đáp trả và các đòn bắt quân.',sac:'Tính chuỗi đánh liên tiếp và đoán màu từ các lượt rút.',ludo:'Biết né đòn và chặn ngựa sắp về đích.',pho:'Ước tính tiền thuê trước khi mua hoặc xây.', 'cau-may':'Tính trước lượt đổi gió và chặn đường nối cờ.', 'dao-ngoc':'Cân nhắc cả sóng xoáy và nước đáp trả.'}
+ const tip={'den-bien':'Máy đoán ý từ những lá đã lật. Thử 4 người để có thêm đối thủ.', 'co-tuong':'Tính các đường chiếu, bắt quân và nước phản công.',chess:'Tính nước đáp trả và các đòn bắt quân.',sac:'Tính chuỗi đánh liên tiếp và đoán màu từ các lượt rút.',ludo:'Biết né đòn và chặn ngựa sắp về đích.',pho:'Ước tính tiền thuê trước khi mua hoặc xây.', 'cau-may':'Tính trước lượt đổi gió và chặn đường nối cờ.', 'dao-ngoc':'Cân nhắc cả sóng xoáy và nước đáp trả.'}
  return tip[g.slug]+' Ván với máy không tính Elo.'
 }
 export function arrangeRoom(r=null,slug=''){
@@ -180,7 +188,7 @@ export function playOptions(slug='',mode=''){
    `<img src="${h(t.image_url)}" alt="">`
  modal('Chọn cách chơi',`<form class="stack" data-form="play-options"><div class="play-fields stack"><div class="pick-games">${state.games.map(t=>`<label><input type="radio" name="game" value="${t.slug}" ${g.slug===t.slug?'checked':''}>${thumb(t)}<span>${h(t.name)}</span></label>`).join('')}</div>
  <div class="choices">${[['solo','Chơi với máy','Vào ván ngay, không cần chờ.','bot'],['quick','Ghép nhanh','Tìm bàn công khai hoặc mở bàn mới.','zap'],['ranked','Đấu xếp hạng','Ghép đối thủ gần Elo. Cần tài khoản.','trophy']].map(([k,t,desc,sym])=>`<label><input type="radio" name="mode" value="${k}" ${(mode||'solo')===k?'checked':''}>${icon(sym,24)}<div class="grow"><strong>${t}</strong><small>${desc}</small></div></label>`).join('')}</div>
- <div class="cols2 bot-fields"><div id="capacity">${select('capacity','Số người',numbers(g.max_players),2)}</div>
+ <div class="cols2 bot-fields"><div id="capacity">${select('capacity','Số người',numbers(g.max_players),g.slug==='den-bien'?4:2)}</div>
  <div id="bot-field" ${mode && mode!=='solo'?'hidden':''}>${botField(g)}</div></div>
  <small id="bot-note" aria-live="polite" ${mode && mode!=='solo'?'hidden':''}>${h(botHint(g,'expert'))}</small>
  ${!state.user?field('name','Tên khách (tùy chọn)','','maxlength="32" placeholder="Để trống để lấy tên tự động"'):''}

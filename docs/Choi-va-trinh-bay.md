@@ -28,7 +28,7 @@ Giữ máy chủ có mạng và tránh để máy ngủ. Sau khi chơi xong, k�
 
 | Bước | Thao tác | Dấu hiệu cần nhìn |
 | --- | --- | --- |
-| 1 | Mở Chrome thường và cửa sổ InPrivate của Edge. Ở Chrome đăng ký một tài khoản. | Hai cửa sổ giữ hai phiên độc lập. Trang chủ có bảy trò và số phòng hiện tại. |
+| 1 | Mở Chrome thường và cửa sổ InPrivate của Edge. Ở Chrome đăng ký một tài khoản. | Hai cửa sổ giữ hai phiên độc lập. Trang chủ có tám trò và số phòng hiện tại. |
 | 2 | Tạo bàn Cờ vua, chọn hai người, 60 giây mỗi lượt, cho phép khán giả và đặt mã bảo vệ. Dùng cửa sổ thứ hai nhập mã phòng và mã bảo vệ. | Cả hai thấy cùng số ghế. Trò chuyện hoặc gửi biểu cảm rồi bấm sẵn sàng. |
 | 3 | Chủ phòng bấm **Bắt đầu**. Trắng đi f2 → f3, Đen đi e7 → e5, Trắng đi g2 → g4, Đen đi d8 → h4. | Ván kết thúc bằng chiếu hết sau bốn nửa nước. Có thể tải lại giữa ván để chứng minh nước đi nằm ở máy chủ. |
 | 4 | Mở **Xem lại**, bấm về đầu rồi tự phát. Đóng bàn sau khi xem. Vào trang chi tiết Cờ vua để đánh giá. | Người từng chơi có thể đánh giá. Kết quả trận thường không thay đổi Elo. |
@@ -38,7 +38,7 @@ Giữ máy chủ có mạng và tránh để máy ngủ. Sau khi chơi xong, k�
 
 Mẹo khi không thấy người thứ hai vào phòng — hai thẻ thường dùng chung cookie. Hãy dùng phiên riêng tư hoặc trình duyệt khác. Khi đang có ghế, chọn **Về bàn** rồi rời phòng đó trước khi tìm bàn mới.
 
-## Luật bảy trò
+## Luật tám trò
 
 Một lượt dùng chung một đồng hồ cho tất cả các bước. Ví dụ, với lượt 30 giây, nếu mất 8 giây để tung xúc xắc ở Phố hội, bạn còn khoảng 22 giây để mua đất, xây, bán và kết thúc lượt. Máy chủ quyết định thời điểm hết giờ. Khi xem lại, thanh trượt đi theo từng thao tác đã ghi.
 
@@ -67,6 +67,27 @@ Một lượt dùng chung một đồng hồ cho tất cả các bước. Ví d�
 - **Về bến** tốn một lượt, cất điểm trên thuyền vào kho và hạ cả ba bãi một bậc, thấp nhất là 0. Nếu bạn có 8 điểm trên thuyền, về bến sẽ giữ chắc 8 điểm. Lặn tiếp có thể mất cả 8.
 - **Đủ ba màu** cộng 5 điểm và tự cất ngay. Lặn thành công ở vòng cuối cũng tự cất. Tự cất giữ nguyên sóng sau lần lặn. Gặp xoáy ở vòng cuối vẫn mất ngọc chưa cất.
 - **Hết giờ** thì tự cất nếu thuyền có ngọc, nếu trống thì lặn ở bãi ít nguy hiểm nhất. Những người còn chơi có điểm kho cao nhất cùng hòa nếu bằng điểm nhau.
+
+<a id="den-bien"></a>
+
+### Đèn Biển · 2–6 người
+
+[Mở Đèn Biển](http://127.0.0.1:8785/#game/den-bien). Chọn **Chơi ngay** để thử một ván 6 ngày cùng ba máy. Để chơi chung bằng tài khoản khách, chọn **Ghép nhanh**. Khi có phòng, gửi mã 6 số cho bạn vào bằng **Nhập mã phòng**. Thành viên có thể tạo phòng riêng, chọn 4, 6 hoặc 8 ngày.
+
+**Gọi tàu trước, so điểm sau.** Mỗi người mang lên đảo 1 cá. Mục tiêu mỗi người là 5 dầu cho 4 ngày, 8 dầu cho 6 ngày hoặc 10 dầu cho 8 ngày. Ví dụ, bốn người chơi 6 ngày cần 32 dầu. Đủ dầu sau bữa ăn cuối, người nhiều điểm nhất thắng. Những người cùng dẫn đầu hòa. Thiếu dầu, tất cả đều thua.
+
+**Mỗi ngày**, xem thời tiết và hẹn nhau trong trò chuyện. Đến lượt, úp một lá. Chỉ bạn thấy lựa chọn của mình cho đến khi mọi người đã úp. Ngày sau, cả bốn lá đều dùng lại được.
+
+- **Thả lưới** mang về 3 cá và 2 điểm. Gặp luồng cá, được 4 cá.
+- **Ép dầu** mang về 3 dầu và 2 điểm. Ngày nắng, được 4 dầu.
+- **Săn kho báu** chia 6 điểm cho những người đi săn lọt qua canh gác, làm tròn xuống. Đêm trăng sáng chia 8 điểm. Ai bị bắt mất phần.
+- **Canh gác** một người, góp 1 dầu và 1 cá, hoặc 2 cá khi có sương mù. Đoán trúng người đi săn được 5 điểm. Đoán sai hoặc người đó rời ván chỉ được 1 điểm. Mỗi thợ săn bị bắt mang về 2 dầu, dù có nhiều người cùng canh.
+
+Ví dụ, ngày nắng có ba người. An ép được 4 dầu, Bình canh Chi và Chi đi săn. Đảo thu 1 cá và 7 dầu. An được 2 điểm, Bình được 5, Chi được 0. Nếu kho còn 1 cá từ đầu ngày, bữa tối thiếu 1 cá nên phải đốt 2 dầu, còn tăng ròng 5 dầu.
+
+**Buổi tối**, mỗi người ăn 1 cá. Cá dư giữ lại, thiếu mỗi cá mất 2 dầu và kho không âm. Đêm cuối, làm đúng nhiệm vụ riêng ít nhất một nửa số ngày được thêm 3 điểm. Mở **Xem bài và nhiệm vụ đêm cuối** ở kết quả để đối chiếu từng lá.
+
+Khi hết giờ, máy chọn việc chung. Đầu hàng mất lá chưa lật và bị xử thua. Mục tiêu giảm theo phần dầu của người rời ứng với số ngày chưa lật, làm tròn lên. Người cuối cùng ở lại thắng. Nếu cả nhóm mắc kẹt và không ai bỏ cuộc, ván hạng ghi thua nhưng giữ nguyên Elo.
 
 <a id="co-tuong"></a>
 

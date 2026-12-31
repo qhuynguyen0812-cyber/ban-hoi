@@ -8,8 +8,26 @@ $origin=config('url');$ws=str_replace(['https://','http://'],['wss://','ws://'],
 function assetUrl(string $path): string {
     return $path.'?v='.substr(hash_file('sha256',__DIR__.'/'.$path),0,16);
 }
+// Giữ các nét dùng lại ngay trong tài liệu. Một số trình duyệt vẽ <use>
+// trỏ tới tệp ngoài trễ một khung khi đổi ô, kể cả khi tệp đã được tải.
+// Chỉ lấy định nghĩa từ bộ SVG cố định của dự án, bỏ hình bìa và tiêu đề.
+function boardSymbols(): string {
+    $result='';
+    foreach(['pieces','co-tuong','pony','sky-tokens','jewels'] as $sheet){
+        $svg=file_get_contents(__DIR__.'/assets/'.$sheet.'.svg');
+        preg_match_all('~<(defs|symbol)\b[^>]*>.*?</\1>~s',$svg,$parts);
+        // Các tệp khác nhau có thể dùng cùng id cho màu hoặc đường nét.
+        $prefix='bh-'.$sheet.'-';
+        $result.=strtr(implode("\n",$parts[0]),[
+            ' id="'=>' id="'.$prefix, 'href="#'=>'href="#'.$prefix,
+            'url(#'=>'url(#'.$prefix, 'url(/assets/'.$sheet.'.svg#'=>'url(#'.$prefix,
+            'url(/assets/'.$sheet.'.svg?v=2#'=>'url(#'.$prefix,
+        ]);
+    }
+    return $result;
+}
 $imports=[];
-foreach(['ui','browse','account','room','boards','islands','motion','admin'] as $module){
+foreach(['ui','browse','account','room','boards','islands','beacon','motion','admin'] as $module){
     $path='assets/'.$module.'.js';
     $imports['./'.$path]='./'.assetUrl($path);
 }
@@ -25,6 +43,7 @@ if($studio){
     }
     // Bìa mới là tùy chọn. Nếu tệp chưa sẵn sàng, thẻ sẽ dùng SVG của trò.
     if(is_file(__DIR__.'/assets/box-co-tuong.webp'))$art['co-tuong']='assets/box-co-tuong.webp';
+    if(is_file(__DIR__.'/assets/box-den-bien.webp'))$art['den-bien']='assets/box-den-bien.webp';
     // Khi chép dở một bản cập nhật, dùng sảnh cũ cho tới khi đủ tệp.
     foreach([...array_values($art),'assets/landing.js','assets/landing.css'] as $path){
         if(!is_file(__DIR__.'/'.$path)){$studio=false;break;}
@@ -42,7 +61,7 @@ header('X-Content-Type-Options: nosniff');
 header('Permissions-Policy: microphone=(), camera=(), geolocation=()');
 header('Cache-Control: no-store');
 $title='Bàn Hội · Chơi boardgame trực tuyến';
-$desc='Chơi Cờ tướng, Cầu Mây, Đảo Ngọc và các boardgame khác cùng bạn bè hoặc thử sức với máy.';
+$desc='Chơi Đèn Biển, Cờ tướng, Cầu Mây và các boardgame khác cùng bạn bè hoặc thử sức với máy.';
 $url=$origin.'/';
 if(is_string($_GET['room']??null) && preg_match('/^\d{6}$/D',$_GET['room'])){
     $title='Một lời mời từ Bàn Hội';
@@ -78,7 +97,7 @@ if(is_string($_GET['profile']??null) && ctype_digit($_GET['profile'])){
 <meta property="og:image:alt" content="Gấu trúc đỏ và bàn cờ Bàn Hội">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <script type="importmap"><?=$map?></script>
-<?php foreach(['lib/bootstrap.min.css','assets/style.css','assets/play.css','assets/islands.css','assets/people.css'] as $sheet): ?>
+<?php foreach(['lib/bootstrap.min.css','assets/style.css','assets/play.css','assets/islands.css','assets/beacon.css','assets/people.css'] as $sheet): ?>
 <link rel="stylesheet" href="<?=html(assetUrl($sheet))?>">
 <?php endforeach ?>
 <?php foreach(['be-vietnam-pro-latin-400','be-vietnam-pro-vietnamese-400','baloo-2-latin-wght','baloo-2-vietnamese-wght'] as $font): ?>
@@ -104,5 +123,6 @@ if(is_string($_GET['profile']??null) && ctype_digit($_GET['profile'])){
 <footer id="footer"></footer>
 <dialog id="modal" aria-labelledby="dialog-title"></dialog>
 <div id="alerts" role="status" aria-live="polite"></div>
+<svg id="board-symbols" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;top:0;left:0;pointer-events:none"><?=boardSymbols()?></svg>
 <noscript>Bật JavaScript để tham gia Bàn Hội.</noscript>
 </body></html>

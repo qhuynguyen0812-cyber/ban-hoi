@@ -6,7 +6,7 @@ from subprocess import run
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-IMAGES={name:'box-'+name for name in ['cau-may','dao-ngoc','co-tuong','chess','sac','ludo','pho']}
+IMAGES={name:'box-'+name for name in ['cau-may','dao-ngoc','den-bien','co-tuong','chess','sac','ludo','pho']}
 IMAGES.update(poster='ban-hoi',lobby='doi-ban',trophy='cup-vang')
 
 def render(directory):
