@@ -37,7 +37,7 @@ final class Community {
         return [];
     }
     private static function friendsOf(int $uid): array {
-        $list=rows("SELECT u.id,u.display_name,u.avatar_url,u.username,u.last_seen>NOW(3)-INTERVAL 25 SECOND AS online,f.status,f.requested_by
+        $list=rows("SELECT u.id,u.display_name,u.avatar_url,u.username,(".Auth::ONLINE_SQL.") AS online,f.status,f.requested_by
             FROM friendships f JOIN users u ON u.id=IF(f.low_id=?,f.high_id,f.low_id)
             WHERE (f.low_id=? OR f.high_id=?) AND u.status='active' ORDER BY online DESC,u.display_name",[$uid,$uid,$uid]);
         $blocked=rows("SELECT u.id,u.display_name,u.username,u.avatar_url FROM blocks b JOIN users u ON b.blocked_id=u.id WHERE b.blocker_id=?",[$uid]);

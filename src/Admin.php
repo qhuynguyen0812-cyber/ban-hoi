@@ -7,7 +7,7 @@ final class Admin {
         $type=choice($a['type']??'overview',['overview','users','rooms','games','reports','comments','audit','mail']);
         if($type==='overview'){
             $stats=row("SELECT (SELECT COUNT(*) FROM users WHERE role<>'guest' AND status<>'deleted') AS users,
-                (SELECT COUNT(*) FROM users WHERE status='active' AND last_seen>NOW(3)-INTERVAL 25 SECOND) AS online,
+                (SELECT COUNT(*) FROM users u WHERE ".Auth::ONLINE_SQL.") AS online,
                 (SELECT COUNT(*) FROM matches) AS matches,(SELECT COUNT(*) FROM rooms WHERE state<>'closed') AS rooms,
                 (SELECT COUNT(*) FROM reports WHERE status='pending') AS reports,
                 (SELECT COUNT(*) FROM outbox WHERE channel='email' AND sent_at IS NULL) AS mail");

@@ -66,7 +66,15 @@ export function leaders(list,period='all',from=0,home=false){
  return `<div class="leader-list">${list.map((p,i)=>`<a href="#profile/${p.id}" class="rank-line"><b class="place p${from+i}">${from+i+1}</b>${avatar(p)}<div class="grow"><strong>${h(p.display_name)}</strong><small>${fmt(p.games)} ván hạng</small></div><b>${period!=='all'&&p.points>0?'+':''}${fmt(p.points)} <small>Elo</small></b></a>`).join('')}</div>`
 }
 export function stats(s){
- return `<span><i class="online-dot"></i> <b>${fmt(s.online)}</b> người trực tuyến</span><span>${icon('gamepad-2',19)} <b>${fmt(s.playing)}</b> phòng đang chơi</span>`
+ if(!s)return `<span>${icon('wifi-off',17)} Chưa cập nhật được số người và phòng</span>`
+ const self=s.includesMe?(s.online===1?' (bạn)':' (gồm bạn)'):''
+ const count=fmt(s.online),playing=fmt(s.playing)
+ const long=count.length+playing.length>4?' long-count':''
+ return `<button type="button" class="online-count${long}" data-action="online-info" aria-haspopup="dialog"
+   aria-label="${count} người trực tuyến${self}. Cách tính" title="Cách tính người trực tuyến">
+   <i class="online-dot${s.online?'':' empty-dot'}" aria-hidden="true"></i><b>${count}</b>
+   <span><span class="count-unit">người </span>trực tuyến${self}</span><i class="count-info" aria-hidden="true">i</i></button>
+   <span>${icon('gamepad-2',19)} <b>${playing}</b> phòng đang chơi</span>`
 }
 export function home(o,skin=null){
  const opening=skin?skin.opening(stats(o.stats)):`<section class="hero">

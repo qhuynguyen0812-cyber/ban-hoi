@@ -82,6 +82,9 @@
 <h3 id="them-den-bien">Thêm Đèn Biển vào bản đang chạy</h3>
 <p>Đợi hết ván, phòng chờ và hàng ghép. Sao lưu từng cơ sở dữ liệu riêng trước khi dừng dịch vụ. Cập nhật mã nguồn và tài nguyên đồng bộ rồi mở bản cục bộ trước, sau đó mở bản chia sẻ. Mỗi hồ sơ áp dụng <code>008.sql</code> một lần để thêm <code>den-bien</code>, giữ các trò và lịch sử trước đó. Không sửa tệp SQL đã áp dụng.</p>
 <p>Kiểm tra sảnh có tám trò nếu tất cả đều bật. Vào Đèn Biển, chọn <strong>Chơi với máy</strong>, úp một lá, tải lại trang và đợi dòng <strong>Lật bài ngày 1</strong>. Khi chia sẻ, gửi mã phòng cho bạn sau khi chọn <strong>Ghép nhanh</strong>. Hai hồ sơ dùng dữ liệu riêng nên cả nhóm cần mở cùng địa chỉ chia sẻ.</p>
+<h3 id="cap-nhat-bo-dem-truc-tuyen">Cập nhật bộ đếm trực tuyến</h3>
+<p>Khi các bàn và hàng ghép đều trống, sao lưu riêng từng hồ sơ. Dùng trình nâng cấp của dự án để áp dụng <code>009.sql</code> cho từng cơ sở dữ liệu trước khi phục vụ mã PHP mới. Bản này thêm <code>sessions.last_seen</code>, giữ nguyên các phiên đăng nhập và mốc thời gian của ván. Phiên cũ được tính từ lần kết nối tiếp theo. Khi cần quay lại mã cũ, giữ nguyên cột mới và lịch sử nâng cấp.</p>
+<p>Kiểm tra trên bản thử bằng hai tab cùng tài khoản. Sảnh tính một người. Khi đăng xuất phiên hoạt động cuối cùng, số người giảm ở lần đọc kế tiếp. Khi chỉ đóng tab, có thể mất khoảng nửa phút.</p>
 <h3 id="phien-ban-phan-mem">Phiên bản phần mềm</h3>
 <p>XAMPP Portable 8.2.12 cung cấp Apache 2.4.58. Mô-đun PHP riêng là 8.2.36 Thread Safe x64. MySQL 8.0.45 chạy với InnoDB và <code>utf8mb4</code>. Node 24.14.1 chạy Socket.IO 4.8.4. Composer 2.11.4 tải PHPMailer 7.5.0 và firebase/php-jwt 7.3.1. Giao diện dùng Bootstrap 5.3.9, Lucide 0.548.0, Be Vietnam Pro và Baloo 2. Hình bàn, lá bài, linh vật và quân cờ dùng các tệp đồ họa của dự án trong <code>public/assets</code>.</p>
 <h2 id="quan-ly-dich-vu-va-du-lieu">Quản lý dịch vụ và dữ liệu</h2>

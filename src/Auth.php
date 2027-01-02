@@ -6,6 +6,14 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
 final class Auth {
+    // Dùng bí danh u cho users. Nhiều thiết bị chỉ tính một lần. Rời phiên
+    // cuối có hiệu lực ngay, không cần xóa last_seen dùng cho đồng hồ ván.
+    public const ONLINE_SQL="u.status='active' AND u.last_seen IS NOT NULL
+        AND u.last_seen>NOW(3)-INTERVAL 25 SECOND
+        AND (u.guest_until IS NULL OR u.guest_until>NOW(3))
+        AND EXISTS (SELECT 1 FROM sessions live_session WHERE live_session.user_id=u.id
+            AND live_session.revoked_at IS NULL AND live_session.expires_at>NOW(3)
+            AND live_session.last_seen>NOW(3)-INTERVAL 25 SECOND)";
     public const AVATARS=['fox','panda','tiger','owl','frog','rabbit','cat','bear','penguin','koala','dog','chick'];
     // Trình duyệt dùng chung cookie trên các cổng của cùng một máy. Tách phiên theo địa chỉ website.
     private static function cookieName(string $name): string {
@@ -40,11 +48,14 @@ final class Auth {
         }catch(\Throwable){return null;}
     }
     private static bool $renewSoon=false;
+    // Chỉ phiên đã xác thực của yêu cầu hiện tại mới được ghi nhận.
+    private static ?int $pendingSession=null;
     public static function renewSoon(): bool {return self::$renewSoon;}
     public static function current(bool $required=true,bool $withFavorites=true): ?array {
         $c=self::claims('access');
         $u=$c ? row("SELECT u.id,u.username,u.display_name,u.avatar_url,u.role,u.email,u.email_verified_at,u.bio,u.country,u.experience,u.guest_until,u.created_at,
-            p.sound_on,p.web_on,p.theme,p.email_invites,p.newsletter,s.expires_at AS session_until
+            p.sound_on,p.web_on,p.theme,p.email_invites,p.newsletter,s.expires_at AS session_until,
+            (s.last_seen IS NULL OR s.last_seen<NOW(3)-INTERVAL 4 SECOND) AS session_due
             FROM sessions s JOIN users u ON u.id=s.user_id JOIN preferences p ON p.user_id=u.id
             WHERE s.id=? AND u.id=? AND s.revoked_at IS NULL AND s.expires_at>NOW(3) AND u.status='active'
             AND (u.guest_until IS NULL OR u.guest_until>NOW(3))",[$c->sid,$c->sub]) : null;
@@ -53,12 +64,18 @@ final class Auth {
         // không tự kéo dài hạn tuyệt đối của tài khoản khách hoặc phiên làm mới.
         self::$renewSoon=$u && $c->exp<=time()+90 && millis($u['session_until'])>$c->exp*1000
             && self::readCookie('refresh')!=='';
-        if($u)unset($u['session_until']);
+        self::$pendingSession=$u && $u['session_due']?(int)$c->sid:null;
+        if($u)unset($u['session_until'],$u['session_due']);
         // Các lệnh chơi chỉ cần phiên, không tải lại sở thích sau từng nước.
         if($u && $withFavorites)$u['favorites']=$u['role']==='guest'?[]:Catalog::favorites($u['id']);
         return $u;
     }
     public static function touch(int $id): void {
+        if(self::$pendingSession!==null){
+            query('UPDATE sessions SET last_seen=NOW(3) WHERE id=? AND user_id=? AND revoked_at IS NULL
+                AND (last_seen IS NULL OR last_seen<NOW(3)-INTERVAL 4 SECOND)',[self::$pendingSession,$id]);
+            self::$pendingSession=null;
+        }
         // Nhịp thường không cần khóa bàn. Khi nối lại sau một quãng vắng dài, giữ
         // mốc quá hạn của ván hạng trước khi cập nhật last_seen, kể cả khi worker bị chậm.
         $changed=query('UPDATE users SET last_seen=NOW(3) WHERE id=? AND (last_seen IS NULL OR
@@ -93,12 +110,13 @@ final class Auth {
         $expires??=$user['guest_until']?strtotime($user['guest_until']):$now+30*86400;
         $claims=['iss'=>config('url'),'sub'=>(string)$uid,'aud'=>'banhoi','iat'=>$now,'jti'=>opaque()];
         $refresh=JWT::encode($claims+['typ'=>'refresh','exp'=>$expires],keyFor('refresh'),'HS256');
-        $sid=insert('INSERT INTO sessions(user_id,family_id,refresh_hash,expires_at) VALUES (?,?,?,FROM_UNIXTIME(?))',
+        $sid=insert('INSERT INTO sessions(user_id,family_id,refresh_hash,expires_at,last_seen) VALUES (?,?,?,FROM_UNIXTIME(?),NOW(3))',
             [$uid,$family??random_bytes(16),digest($refresh),$expires]);
         $exp=min($expires,$now+900);
         $access=JWT::encode($claims+['typ'=>'access','sid'=>$sid,'exp'=>$exp],keyFor('access'),'HS256');
         self::cookie('access',$access,$exp);
         self::cookie('refresh',$refresh,$expires);
+        self::$pendingSession=null;
         self::touch($uid);
     }
     public static function refresh(): array {

@@ -54,6 +54,12 @@ Với bản đang chạy, đợi hết ván rồi sao lưu dữ liệu. Dừng v
 
 Kiểm tra sảnh có tám trò nếu tất cả đều bật. Vào Đèn Biển, chọn **Chơi với máy**, úp một lá, tải lại trang và đợi dòng **Lật bài ngày 1**. Khi chia sẻ, gửi mã phòng cho bạn sau khi chọn **Ghép nhanh**. Hai hồ sơ dùng dữ liệu riêng nên cả nhóm cần mở cùng địa chỉ chia sẻ.
 
+### Cập nhật bộ đếm trực tuyến
+
+Khi các bàn và hàng ghép đều trống, sao lưu riêng từng hồ sơ. Dùng trình nâng cấp của dự án để áp dụng `009.sql` cho từng cơ sở dữ liệu trước khi phục vụ mã PHP mới. Bản này thêm `sessions.last_seen`, giữ nguyên các phiên đăng nhập và mốc thời gian của ván. Phiên cũ được tính từ lần kết nối tiếp theo. Khi cần quay lại mã cũ, giữ nguyên cột mới và lịch sử nâng cấp.
+
+Kiểm tra trên bản thử bằng hai tab cùng tài khoản. Sảnh tính một người. Khi đăng xuất phiên hoạt động cuối cùng, số người giảm ở lần đọc kế tiếp. Khi chỉ đóng tab, có thể mất khoảng nửa phút.
+
 ### Phiên bản phần mềm
 
 XAMPP Portable 8.2.12 cung cấp Apache 2.4.58. Mô-đun PHP riêng là 8.2.36 Thread Safe x64. MySQL 8.0.45 chạy với InnoDB và `utf8mb4`. Node 24.14.1 chạy Socket.IO 4.8.4. Composer 2.11.4 tải PHPMailer 7.5.0 và firebase/php-jwt 7.3.1. Giao diện dùng Bootstrap 5.3.9, Lucide 0.548.0, Be Vietnam Pro và Baloo 2. Hình bàn, lá bài, linh vật và quân cờ dùng các tệp đồ họa của dự án trong `public/assets`.
