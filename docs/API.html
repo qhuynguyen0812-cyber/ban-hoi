@@ -91,9 +91,14 @@
 <td>Vé kết nối Socket.IO. Nếu yêu cầu vé cá nhân mà phiên hết hạn, trả 401.</td>
 </tr>
 <tr>
+<td><code>stats</code></td>
+<td>Công khai</td>
+<td>Trả <code>online</code>, <code>includesMe</code> và <code>playing</code>. Mỗi tài khoản có ít nhất một phiên hợp lệ hoạt động trong 25 giây gần nhất được tính một lần, kể cả khách. Máy và người chỉ xem ẩn danh không được tính. <code>includesMe</code> cho biết tổng có bao gồm người xem. <code>playing</code> đếm phòng đang chơi. Đọc số liệu không gia hạn trạng thái trực tuyến.</td>
+</tr>
+<tr>
 <td><code>pulse</code></td>
-<td>Phiên hợp lệ</td>
-<td>Đánh dấu có mặt, trả <code>uid</code>, phòng, hàng chờ và số thông báo chưa đọc.</td>
+<td>Phiên hợp lệ, tùy chọn <code>stats=1</code></td>
+<td>Đánh dấu có mặt, trả <code>uid</code>, phòng, hàng chờ và số thông báo chưa đọc. Với <code>stats=1</code>, trả thêm <code>stats</code> sau khi đã ghi nhận phiên.</td>
 </tr>
 <tr>
 <td><code>games</code>, <code>game</code></td>

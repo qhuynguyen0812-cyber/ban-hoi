@@ -56,14 +56,20 @@ final class Catalog {
             ORDER BY FIELD(v.display_state,'waiting','playing','full'),r.id DESC LIMIT ? OFFSET ?",[...$args,$size,$skip]);
         return compact('total','items','page','size');
     }
-    public static function home(): array {
+    public static function stats(?int $viewer=null): array {
+        $stats=row("SELECT COUNT(*) AS online, COUNT(CASE WHEN u.id=? THEN 1 END) AS includesMe,
+            (SELECT COUNT(*) FROM rooms WHERE state='playing') AS playing
+            FROM users u WHERE ".Auth::ONLINE_SQL,[$viewer]);
+        $stats['includesMe']=(bool)$stats['includesMe'];
+        return $stats;
+    }
+    public static function home(?int $viewer=null): array {
         // Đọc số phòng trên thẻ và danh sách từ cùng một thời điểm. Chỉ đổi mức
         // cô lập cho giao dịch đọc này, giữ nguyên cấu hình của các lệnh chơi.
         if(!db()->inTransaction())db()->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
-        return tx(static function(): array {
+        return tx(static function()use($viewer): array {
             $waiting=self::rooms(['state'=>'waiting']);
-            $stats=row("SELECT (SELECT COUNT(*) FROM users WHERE status='active' AND last_seen>NOW(3)-INTERVAL 25 SECOND) AS online,
-                (SELECT COUNT(*) FROM rooms WHERE state='playing') AS playing");
+            $stats=self::stats($viewer);
             $stats['waiting']=$waiting['total'];
             return ['stats'=>$stats,'games'=>self::games(),'rooms'=>array_slice($waiting['items'],0,5),
                 'leaders'=>array_slice(self::leaders([])['items'],0,5)];
@@ -74,9 +80,9 @@ final class Catalog {
         [$size,$skip,$page]=pageArgs($a,10);
         $login=preg_match('/^[a-z0-9_]*$/iD',$q)?$q:null;
         $args=[$login===null?null:pattern($login),pattern($q)];
-        $sql=" FROM users WHERE role<>'guest' AND status='active' AND (username LIKE ? ESCAPE '!' OR display_name LIKE ? ESCAPE '!')";
+        $sql=" FROM users u WHERE role<>'guest' AND status='active' AND (username LIKE ? ESCAPE '!' OR display_name LIKE ? ESCAPE '!')";
         $total=val("SELECT COUNT(*)".$sql,$args);
-        $items=rows("SELECT id,username,display_name,avatar_url,last_seen>NOW(3)-INTERVAL 25 SECOND AS online".$sql." ORDER BY username=? DESC,username,id LIMIT ? OFFSET ?",[...$args,$login,$size,$skip]);
+        $items=rows("SELECT id,username,display_name,avatar_url,(".Auth::ONLINE_SQL.") AS online".$sql." ORDER BY username=? DESC,username,id LIMIT ? OFFSET ?",[...$args,$login,$size,$skip]);
         return ['games'=>self::games($a),'rooms'=>self::rooms($a),'people'=>compact('total','items','page','size')];
     }
     public static function leaders(array $a): array {
@@ -105,8 +111,8 @@ final class Catalog {
     }
     public static function profile(array $a,?array $u): array {
         $id=num($a['id']??$u['id']??0);
-        $person=row("SELECT id,display_name,username,avatar_url,bio,country,experience,role,created_at,last_seen>NOW(3)-INTERVAL 25 SECOND AS online
-            FROM users WHERE id=? AND status='active' AND (role<>'guest' OR id=?)",[$id,$u['id']??0]);
+        $person=row("SELECT id,display_name,username,avatar_url,bio,country,experience,role,created_at,(".Auth::ONLINE_SQL.") AS online
+            FROM users u WHERE id=? AND status='active' AND (role<>'guest' OR id=?)",[$id,$u['id']??0]);
         demand($person,'Không tìm thấy hồ sơ.',404);
         $person['favorites']=self::favorites($id);
         $me=$u['id']??0;

@@ -51,7 +51,8 @@ Thêm các tham số vào chuỗi truy vấn. `id` là khóa số trong cơ sở
 | --- | --- | --- |
 | `boot`, `home` | `home=1` tùy chọn cho `boot` | `GET /api.php?op=boot&home=1` trả thêm `home` gồm `stats`, `rooms`, `leaders`. Danh sách `games` nằm ở cấp ngoài để tránh gửi hai lần. Cấu hình khởi động hoặc dữ liệu trang chủ. Trong `home`, `games[].rooms` và `stats.waiting` đếm tất cả bàn đang chờ của các trò đang bật. `rooms` và `leaders` hiển thị tối đa 5 mục mỗi nhóm. Các số liệu được đọc cùng thời điểm. |
 | `ticket` | `auth=1` khi đang đăng nhập | Vé kết nối Socket.IO. Nếu yêu cầu vé cá nhân mà phiên hết hạn, trả 401. |
-| `pulse` | Phiên hợp lệ | Đánh dấu có mặt, trả `uid`, phòng, hàng chờ và số thông báo chưa đọc. |
+| `stats` | Công khai | Trả `online`, `includesMe` và `playing`. Mỗi tài khoản có ít nhất một phiên hợp lệ hoạt động trong 25 giây gần nhất được tính một lần, kể cả khách. Máy và người chỉ xem ẩn danh không được tính. `includesMe` cho biết tổng có bao gồm người xem. `playing` đếm phòng đang chơi. Đọc số liệu không gia hạn trạng thái trực tuyến. |
+| `pulse` | Phiên hợp lệ, tùy chọn `stats=1` | Đánh dấu có mặt, trả `uid`, phòng, hàng chờ và số thông báo chưa đọc. Với `stats=1`, trả thêm `stats` sau khi đã ghi nhận phiên. |
 | `games`, `game` | `q, players, level, duration` hoặc `game` | Danh sách đã lọc hoặc chi tiết một trò theo mã. Độ khó 1–3, thời lượng tính theo phút. |
 | `rooms` | `q, game, players, free, state, access, page` | Tìm theo tên tiếng Việt, mã sáu số hoặc trò. `players` là tổng sức chứa từ 2 đến 6, `free` là đúng số ghế còn trống từ 1 đến 5 ở bàn đang chờ. Trạng thái `waiting, full, playing`. Quyền `public, private`. |
 | `search` | `q, page` | Trả các nhóm `people, games, rooms`, dùng cho gợi ý và trang tìm kiếm. |

@@ -49,9 +49,10 @@ function wire(t){
   transports:['websocket'],forceNew:true,reconnectionDelay:750,reconnectionDelayMax:4000
  })
  socket.on('connect',()=>{
-  state.live=true;syncBadge()
+  state.live=true
   // Tin nhắn và nước đi có thể đến trong lúc mở kết nối đầu tiên.
-  if(connectedOnce || (state.user && (is('room')||is('dm')))){pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})}
+  if(connectedOnce || (state.user && (is('room')||is('dm'))))resync()
+  else syncBadge()
   connectedOnce=true
  })
  const renew=async()=>{
@@ -67,6 +68,9 @@ function wire(t){
   if(reason==='io server disconnect'){clearTimeout(socketTimer);socketTimer=setTimeout(renew,500)}
  })
  socket.on('match',e=>{
+   // Tín hiệu cũ có thể tới lúc trình duyệt đã báo ngoại tuyến. Khi có
+   // mạng lại, resync sẽ đọc cả nước mới và kết quả nếu ván đã kết thúc.
+   if(!navigator.onLine)return
    if(is('room')&&+route()[1]===e.id){
     if(e.finished)finished(e.match).catch(error)
     else{
@@ -144,12 +148,35 @@ function expired(){
 }
 window.addEventListener('expired',expired)
 let nextRenew=0
+// Số liệu có thể đến từ trang chủ, nhịp phiên hoặc lần đọc công khai.
+// Cùng dùng một thứ tự để phản hồi chậm không ghi đè số liệu mới.
+let statsSeq=0,statsExpiry=0
+function expireStats(){
+ clearTimeout(statsExpiry)
+ statsExpiry=setTimeout(()=>showStats(null,statsSeq),16000)
+}
+function showStats(value,seq){
+ if(seq!==statsSeq||!is('home')||!$('#stats'))return
+ clearTimeout(statsExpiry)
+ updateHTML($('#stats'),stats(value))
+ if(value)expireStats()
+}
+// Mạng nối lại hoặc có thông báo cũng có thể gọi pulse ngoài lịch định kỳ.
+// Chỉ giữ nhịp nền cho bàn đang mở hoặc khi đang chờ ghép trận.
+const idleInBackground=()=>document.hidden&&!state.room&&!state.queued&&!is('room')
 async function pulse(){
- if(!state.user)return
+ if(!navigator.onLine||idleInBackground())return
+ const visible=is('home')&&!document.hidden&&$('#stats')
+ const request=visible?++statsSeq:0
+ if(!state.user){
+   if(visible)showStats(await get('stats'),request)
+   return
+ }
  const uid=state.user.id,seq=++pulseSeq
- const data=await get('pulse')
+ const {stats:counts,...data}=await get('pulse',visible?{stats:1}:{})
  if(state.user?.id!==uid||seq!==pulseSeq)return
  if(data.uid!==uid){await bootstrap();return}
+ if(counts)showStats(counts,request)
  const wasQueued=!!state.queued
  Object.assign(state,data)
  livebar();pulseTime=now()
@@ -217,11 +244,13 @@ async function updateLists(){
    if(!$('#modal').open&&!$('.filters:focus-within'))await navigate(false)
    return
  }
+ if(document.hidden)return
+ const request=++statsSeq
  const info=await get('home')
  if(current!==location.hash||token!==navigation||!$('#stats'))return
  const slug=$('#home-filter .selected')?.dataset.game||''
  state.games=info.games
- updateHTML($('#stats'),stats(info.stats))
+ showStats(info.stats,request)
  updateShelf(state.games)
  refreshList($('#home-rank'),leaders(info.leaders,'all',0,true))
  await filterHome(slug,info.rooms)
@@ -252,7 +281,7 @@ async function filterHome(slug,initial=null){
  }
 }
 async function syncTable(){
- if(!is('room')||!$('#board-zone')||!state.user)return
+ if(!navigator.onLine||!is('room')||!$('#board-zone')||!state.user)return
  const id=Number(route()[1]),seq=++tableSeq
  if(state.closing===id)return
  try{
@@ -322,6 +351,8 @@ function openTable(id){
 }
 async function navigate(reset=true,firstHome=null){
  const token=++navigation
+ ++statsSeq
+ clearTimeout(statsExpiry)
  const [name='home',id,mode,watchToken]=route(),page=name||'home'
  const watch=mode==='watch',inv=watch?watchToken:mode
  if(page!=='replay'||reset){state.autoplay=false;clearTimeout(replayTimer)}
@@ -396,6 +427,7 @@ async function navigate(reset=true,firstHome=null){
     (['games','rooms'].includes(page)&&$('.filters')?.dataset.path===page))
   setMain(html,page==='game'?game(id)?.name:titles[page],
     page==='home'&&showcase?()=>showcase.start(playOptions):null,incremental)
+  if(page==='home')expireStats()
   if(page==='replay')$('#time-control').value=state.replay.seq
   livebar();ticks()
   if(reset)scrollTo({top:0,left:0,behavior:'instant'})
@@ -428,6 +460,8 @@ async function runAction(b){
  const r=state.table
  switch(op){
  case 'retry':return bootstrap()
+ case 'online-info':
+   return modal('Ai đang trực tuyến?',`<p>Bàn Hội đếm thành viên và người chơi ở chế độ khách có kết nối trong 25 giây gần nhất. Mỗi tài khoản chỉ tính một lần, kể cả khi mở nhiều tab hoặc dùng nhiều thiết bị.</p><p>Đối thủ máy và người chỉ xem sảnh mà chưa đăng nhập hay vào chơi đều không được tính.</p><p>Khi bạn đóng trang, có thể mất khoảng nửa phút để số người giảm.</p>`)
  case 'dismiss':close();authContinuation=null;break
  case 'login':case 'register':case 'guest':case 'forgot':{
    const enter=$('[data-form="join"]')
@@ -650,9 +684,10 @@ document.addEventListener('keydown',e=>{
 })
 $('#skip').onclick=e=>{e.preventDefault();$('#main').focus()}
 window.addEventListener('hashchange',()=>navigate())
-window.addEventListener('offline',()=>{state.roomRead=false;syncBadge()})
+window.addEventListener('offline',()=>{state.roomRead=false;syncBadge();showStats(null,++statsSeq)})
 function resync(){
  syncBadge()
+ if(!navigator.onLine)return
  pulse().catch(()=>{});syncTable().catch(()=>{});loadChat().catch(()=>{})
 }
 window.addEventListener('online',resync)
@@ -662,7 +697,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)resync()})
 // Chỉ rút ngắn nhịp đọc ở thẻ người dùng đang nhìn. Không chồng các đợt đọc lên nhau.
 let pulsing=false,lastPoll=performance.now()
 setInterval(async()=>{
- if(!state.user || pulsing || !navigator.onLine)return
+ if(pulsing||!navigator.onLine)return
+ if(!state.user&&(document.hidden||!is('home')||!$('#stats')))return
+ if(idleInBackground())return
  const fallback=!document.hidden&&((!state.live&&(is('room')||is('dm')||state.queued))||(is('room')&&state.roomRead===false))
  const at=performance.now()
  if(at-lastPoll<(fallback?1450:6450))return

@@ -6,6 +6,8 @@ Mở [Đọc trước](Doc-truoc.html) trong trình duyệt để vào bộ tài
 
 ## Sảnh Bàn Hội
 
+Bộ đếm **Trực tuyến** tính mỗi tài khoản thành viên hoặc khách một lần khi có ít nhất một phiên hợp lệ kết nối trong 25 giây gần nhất. Bấm vào số người để xem cách tính. Phòng đấu máy được tính là một phòng đang chơi, máy không cộng vào số người. Khi nâng cấp, áp dụng `database/009.sql` trước khi chạy mã PHP mới. Chạy `python tests/lobby_presence.py chrome` hoặc `python tests/lobby_presence.py webkit` trên hồ sơ QA trống để kiểm tra.
+
 Tại [trang chủ](http://127.0.0.1:8785/), chọn **Chơi ngay** để đấu máy hoặc ghép nhanh. Nếu bạn đã mở bàn, chọn **Nhập mã phòng** và điền 6 số. Nút xúc xắc bên cạnh **Chọn trò chơi** chọn ngẫu nhiên một trong các trò đang mở.
 
 Gấu trúc đỏ và bàn cờ là một cảnh Three.js. Thử di chuột, chạm vào gấu hoặc cuộn xuống kệ trò chơi. Sảnh có ảnh tĩnh cho trình duyệt thiếu WebGL, người dùng giảm chuyển động và kết nối tiết kiệm dữ liệu. [Xem cách dựng cảnh, xuất ảnh và kiểm thử](docs/Sanh-3D.md).
@@ -86,7 +88,7 @@ Trên máy Windows x64 mới, cần Node.js 20 trở lên kèm npm, MySQL Server
 
 | Giai đoạn | Mã và tài liệu chính |
 | --- | --- |
-| 2 · Cấu trúc và giao tiếp | `database/001.sql` đến `008.sql`, `src/bootstrap.php`, `public/api.php`, `bin/realtime.mjs`, [API](docs/API.html) |
+| 2 · Cấu trúc và giao tiếp | `database/001.sql` đến `009.sql`, `src/bootstrap.php`, `public/api.php`, `bin/realtime.mjs`, [API](docs/API.html) |
 | 3 · Tài khoản và phòng | `src/Auth.php`, `src/Rooms.php`, `src/Catalog.php`, `src/Relay.php` |
 | 4 · Giao diện tiếng Việt | `public/index.php`, `public/assets/app.js`, `ui.js`, `browse.js`, `account.js` và các tệp CSS cùng thư mục |
 | 5 · Tám trò | `src/Games/`, `src/Play.php`, `bin/worker.php`, `public/assets/boards.js`, `islands.js`, `beacon.js`, `motion.js`, `room.js` |

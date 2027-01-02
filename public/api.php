@@ -24,7 +24,7 @@ function pulse(?array $u): array {
     return compact('room','queued','unread')+['uid'=>$id,'renewSoon'=>Auth::renewSoon()];
 }
 function getApi(string $op,array $a): mixed {
-    $required=!in_array($op,['boot','home','games','game','rooms','ranking','search','profile','comments','ticket','summary'],true);
+    $required=!in_array($op,['boot','home','stats','games','game','rooms','ranking','search','profile','comments','ticket','summary'],true);
     // Khi trình duyệt đang có tài khoản, không thay vé cá nhân bằng vé ẩn danh lúc JWT vừa hết hạn.
     if($op==='ticket' && ($a['auth']??'')==='1')$required=true;
     $u=Auth::current($required,$op==='boot');
@@ -33,15 +33,23 @@ function getApi(string $op,array $a): mixed {
         $linked=$u && $u['role']!=='guest'?array_column(rows('SELECT provider FROM identities WHERE user_id=?',[$u['id']]),'provider'):[];
         $enrollment=Social::enrollment($u);
         // Trang chủ lấy một ảnh chụp nhất quán, tránh tải danh mục hai lần qua Internet.
-        $home=($a['home']??'')==='1'?Catalog::home():null;
+        // Ghi nhận người vừa quay lại trước khi chụp số liệu sảnh.
+        $presence=pulse($u);
+        $home=($a['home']??'')==='1'?Catalog::home($u['id']??null):null;
         $games=$home['games']??Catalog::games();
         if($home!==null)unset($home['games']);
         return ['csrf'=>Auth::csrf(),'user'=>$u,'canRefresh'=>!$u && Auth::readCookie('refresh')!=='','socket'=>Auth::ticket($u),
-            'stockfish'=>Stockfish::installed(),'providers'=>$providers,'linked'=>$linked,'enrollment'=>$enrollment,'community'=>config('community'),'contact'=>config('contact'),'games'=>$games,'avatars'=>Auth::AVATARS]+pulse($u)+($home===null?[]:['home'=>$home]);
+            'stockfish'=>Stockfish::installed(),'providers'=>$providers,'linked'=>$linked,'enrollment'=>$enrollment,'community'=>config('community'),'contact'=>config('contact'),'games'=>$games,'avatars'=>Auth::AVATARS]+$presence+($home===null?[]:['home'=>$home]);
+    }
+    if($op==='home' && $u)Auth::touch($u['id']);
+    if($op==='pulse'){
+        $data=pulse($u);
+        if(($a['stats']??'')==='1')$data['stats']=Catalog::stats($u['id']);
+        return $data;
     }
     return match($op){
-        'ticket'=>Auth::ticket($u), 'pulse'=>pulse($u),
-        'home'=>Catalog::home(), 'games'=>Catalog::games($a), 'game'=>Catalog::game($a),
+        'ticket'=>Auth::ticket($u), 'stats'=>Catalog::stats($u['id']??null),
+        'home'=>Catalog::home($u['id']??null), 'games'=>Catalog::games($a), 'game'=>Catalog::game($a),
         'rooms'=>Catalog::rooms($a),'ranking'=>Catalog::leaders($a),'search'=>Catalog::search($a),
         'profile'=>Catalog::profile($a,$u),'history'=>Catalog::history($a,$u),
         'room'=>Rooms::read($a,$u),'receipt'=>Play::receipt($a,$u),'replay'=>Play::replay($a,$u),'summary'=>Play::summary($a),
